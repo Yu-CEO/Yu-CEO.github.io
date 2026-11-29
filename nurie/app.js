@@ -1,4 +1,5 @@
 // 写真 → 線画 → 一区画ずつ色が入る動画。すべて端末の中で処理し、通信はしない
+// 最後の回り込みは angle.js の cameraAt・renderAngleFrame・ANGLE を使う（index.html で angle.js を先に読み込むこと）
 const WIDTH = 720;      // 動画の横幅
 const SECONDS = 12;     // 動画の長さ（アオイの声が長いときは伸ばす）
 const COLOR_END = 7;    // この秒までに塗り終わる
@@ -157,8 +158,9 @@ function prepare(image) {
 
 /* ---------- 描画・音・録画 ---------- */
 
-function drawFrame(sec) {
-  const { w, h, line, color, when, words, frame } = work;
+// 色・線・光をまとめた「絵」を work.frame に描く（吹き出し・キラキラは含まない）
+function paintPicture(sec) {
+  const { w, h, line, color, when, frame } = work;
   const out = frame.data;
   const finish = Math.min(1, Math.max(0, (sec - COLOR_END - .2) / .8)); // 最後は線を消して仕上がりの絵に
   for (let i = 0; i < w * h; i++) {
@@ -172,8 +174,30 @@ function drawFrame(sec) {
     }
     out[i * 4 + 3] = 255;
   }
-  screen2d.putImageData(frame, 0, 0);
-  drawSparkles(sec - COLOR_END);
+}
+
+// work.finalPixels（仕上がりの絵）と work.angleFrame（回り込みの1コマを書く場所）を作る。受け取る・返すものなし
+// COLOR_END + 2 秒にするのは、光（0.35秒）・線の消え（0.8秒）・キラキラ（2秒）が終わった後の見た目にするため
+// 仕上がりの絵を1回だけ作って控えておく（回り込みの全コマがこの絵から作られる）
+function makeFinalPicture() {
+  paintPicture(COLOR_END + 2); // 光・線が消えきった後の見た目
+  work.finalPixels = new Uint8ClampedArray(work.frame.data);
+  work.angleFrame = screen2d.createImageData(work.w, work.h);
+}
+
+// 1コマを描く。sec＝再生開始からの秒数。work.angleStart を過ぎたら angle.js で描いた回り込みの絵、それより前は塗る場面
+// どちらでも最後にアオイの吹き出しを重ねる（吹き出しは動かさない）。返すものなし
+function drawFrame(sec) {
+  const { w, h, words, frame } = work;
+  if (sec >= work.angleStart) { // 最後の「視点が回り込む」場面。動くのは絵だけで、吹き出しは同じ場所に描く
+    const cam = cameraAt(sec - work.angleStart);
+    renderAngleFrame(work.finalPixels, work.angleFrame.data, w, h, cam);
+    screen2d.putImageData(work.angleFrame, 0, 0);
+  } else {
+    paintPicture(sec);
+    screen2d.putImageData(frame, 0, 0);
+    drawSparkles(sec - COLOR_END);
+  }
   drawAoi(screen2d, w, h, words, sec - AOI_AT);
 }
 
@@ -262,7 +286,10 @@ async function play() {
   buttons.forEach((b) => { b.hidden = true; });
   statusText.textContent = "🎨 色が戻っています…（画面はこのまま）";
   const voice = await aoiVoice(work.words);
-  const length = Math.max(SECONDS, AOI_AT + .3 + (voice?.duration ?? 0) + 1);
+  const pictureEnd = Math.max(SECONDS, AOI_AT + .3 + (voice?.duration ?? 0) + 1);
+  const length = pictureEnd + ANGLE.SECONDS; // 回り込みの分だけ動画がのびる
+  work.angleStart = pictureEnd;
+  makeFinalPicture();
 
   const sound = audio.createMediaStreamDestination();
   drawFrame(0);
