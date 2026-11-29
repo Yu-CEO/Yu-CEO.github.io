@@ -10,6 +10,14 @@
 
 const TOOLS_DATA = [
   {
+    name: "AI役員会議おためし",
+    description: "悩みを2つ選ぶと、AI役員（キャラクター）の会議から次の一歩が届きます",
+    url: "https://yu-ceo.github.io/ai-board-trial/",
+    status: "公開中",
+    image: "assets/tool_ai_board.jpg",
+    imageAlt: "AI役員会議おためしの最初の画面"
+  },
+  {
     name: "ぬりえシアター",
     description: "写真が、色の入っていく動画になります",
     url: "https://yu-ceo.github.io/nurie/",
