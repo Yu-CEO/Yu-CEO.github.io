@@ -4,7 +4,7 @@
 // mp4 は「箱（ボックス）」の入れ子。長さは moov の中の mvhd（全体）・tkhd（トラック）・mdhd（トラックの中身）・mehd（分割録画）・elst（再生する区間）に書いてある
 
 const MP4_FIX = {
-  CONTAINERS: ["moov", "trak", "mdia", "mvex", "edts", "moof", "traf"], // 中に箱を持つ箱（この中も探す）
+  CONTAINERS: ["moov", "trak", "mdia", "mvex", "edts", "moof", "traf"], // moof・traf＝分割して書かれた mp4 の断片 // 中に箱を持つ箱（この中も探す）
   TOO_LONG: 3                                    // 本当の秒数のこの倍より長い長さを「壊れている」とみなす
 };
 
@@ -59,7 +59,7 @@ function fixMp4Duration(bytes, seconds) {
   const out = new Uint8Array(bytes);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   let movieScale = 0;
-  let fixed = shiftToZero(out); // 先に時刻を0秒始まりにする
+  let fixed = fixSampleDurations(out) + shiftToZero(out); // 先にマイナスのコマの長さと開始時刻を直す
   walkBoxes(view, 0, out.byteLength, (type, start, header, end) => {
     const body = start + header;           // version（1バイト）と flags（3バイト）から始まる
     if (body + 4 > end) return;
@@ -129,4 +129,41 @@ function shiftToZero(bytes) {
   return fixed;
 }
 
-if (typeof module !== "undefined") module.exports = { fixMp4Duration, shiftToZero, MP4_FIX };
+/**
+ * 1コマの長さがマイナス（iPhone の Safari は最後のコマを −6 と書く）になっている所を、ふつうの1コマの長さに直す
+ * マイナスは符号なしで読むと約43億になり、動画の長さが約2千時間と出る（12-01 実際の動画で確認）
+ * 直す値：直前のコマの長さ（無ければ tfhd の決まった長さ、それも無ければ 1）
+ * @param {Uint8Array} bytes mp4（この中を直接書き直す）
+ * @returns {number} 書き直したコマの数
+ */
+function fixSampleDurations(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let normal = 0;   // いま読んでいるトラックの決まった1コマの長さ（tfhd）
+  let fixed = 0;
+  walkBoxes(view, 0, bytes.byteLength, (type, start, header, end) => {
+    const body = start + header;
+    if (body + 8 > end) return;
+    const flags = view.getUint32(body) & 0xFFFFFF;
+    if (type === "tfhd") {
+      let at = body + 8;                    // version・flags・トラック番号の後
+      if (flags & 0x1) at += 8;             // base_data_offset
+      if (flags & 0x2) at += 4;             // sample_description_index
+      normal = (flags & 0x8) && at + 4 <= end ? view.getUint32(at) : 0;
+    } else if (type === "trun" && (flags & 0x100)) { // 1コマごとに長さが書いてある trun だけ
+      const count = view.getUint32(body + 4);
+      let at = body + 8;
+      if (flags & 0x1) at += 4;             // data_offset
+      if (flags & 0x4) at += 4;             // first_sample_flags
+      const step = 4 * [0x100, 0x200, 0x400, 0x800].filter((f) => flags & f).length;
+      let last = normal;
+      for (let k = 0; k < count && at + 4 <= end; k++, at += step) {
+        const duration = view.getUint32(at);
+        if (duration >= 0x80000000) { view.setUint32(at, last || normal || 1); fixed++; }
+        else last = duration;
+      }
+    }
+  });
+  return fixed;
+}
+
+if (typeof module !== "undefined") module.exports = { fixMp4Duration, shiftToZero, fixSampleDurations, MP4_FIX };
