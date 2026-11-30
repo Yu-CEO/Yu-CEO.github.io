@@ -121,10 +121,10 @@ function schedule(seeds, w, h) {
   rest.sort((a, b) => far.get(a) - far.get(b));
 
   const time = new Float32Array(seeds.length);
-  const pops = first.map((_, i) => .8 + i * .22);
+  const pops = first.map((_, i) => .4 + i * .14);
   first.forEach((k, i) => { time[k] = pops[i]; });
-  rest.forEach((k, i) => { time[k] = 2.7 + 3 * (i / rest.length) ** .6; });
-  stars.sort((a, b) => seeds[b].y - seeds[a].y).forEach((k, i) => { time[k] = 5.9 + (COLOR_END - 6) * (i / stars.length); });
+  rest.forEach((k, i) => { time[k] = 1.6 + 2 * (i / rest.length) ** .6; });
+  stars.sort((a, b) => seeds[b].y - seeds[a].y).forEach((k, i) => { time[k] = 3.7 + (COLOR_END - 3.8) * (i / stars.length); });
   return { time, pops };
 }
 

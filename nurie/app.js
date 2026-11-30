@@ -3,9 +3,9 @@
 // 使うファイル：angle.js（回り込みの計算）・direction.js（向き）・wait_progress.js（待ち時間）・picture.js（線画と塗る順番）・sound.js（音）・recorder.js（録画）・panels.js（画面の切り替え）
 // すべて index.html で app.js より先に読み込む。ここにある const・let（view・work・audio など）は、それらのファイルからも使う
 const WIDTH = 720;      // 動画の横幅
-const SECONDS = 12;     // 動画の長さ（アオイの声が長いときは伸ばす）
-const COLOR_END = 7;    // この秒までに塗り終わる
-const AOI_AT = 8.2;     // この秒からアオイの一言
+const SECONDS = 7;      // 動画の長さ（アオイの声が長いときは伸ばす）。12-01 CEO「15秒は長い」で12→7
+const COLOR_END = 4.5;  // この秒までに塗り終わる
+const AOI_AT = 4.8;    // この秒からアオイの一言（キラキラと重ねて待ち時間を減らす）
 
 const view = document.getElementById("view");
 const screen2d = view.getContext("2d");

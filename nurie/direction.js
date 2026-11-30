@@ -43,7 +43,7 @@ function directionFromButton(name) {
 /**
  * 動画の最後に足す、回り込みの秒数を返す（回り込まないときは足さない）
  * @param {number} direction ANGLE.RIGHT・ANGLE.LEFT・ANGLE.NONE
- * @returns {number} 回り込まないなら 0、それ以外は ANGLE.SECONDS（3秒）
+ * @returns {number} 回り込まないなら 0、それ以外は ANGLE.SECONDS（2秒）
  */
 function angleSecondsFor(direction) {
   return normalizeDirection(direction) === DIRECTION_ANGLE.NONE ? 0 : DIRECTION_ANGLE.SECONDS;

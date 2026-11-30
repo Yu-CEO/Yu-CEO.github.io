@@ -20,7 +20,7 @@ function playSound(outputs) {
     tone.stop(start + at + length);
   };
   work.pops.forEach((at, n) => note(at, pitch(n), .9, .22));
-  for (let n = 0; n < 22; n++) note(2.7 + n * .14, pitch(5 + n % 10), .4, .1);
+  for (let n = 0; n < 22; n++) note(1.6 + n * .09, pitch(5 + n % 10), .4, .1);
   note(AOI_AT, 880, .5, .16); // 吹き出しが出る「ぽん」
   [523.3, 659.3, 784.0, 1046.5].forEach((f, k) => note(COLOR_END + .1 * k, f, 2.4, .15));
 }
