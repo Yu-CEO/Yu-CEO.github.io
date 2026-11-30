@@ -4,7 +4,7 @@
 // mp4 は「箱（ボックス）」の入れ子。長さは moov の中の mvhd（全体）・tkhd（トラック）・mdhd（トラックの中身）・mehd（分割録画）・elst（再生する区間）に書いてある
 
 const MP4_FIX = {
-  CONTAINERS: ["moov", "trak", "mdia", "mvex", "edts"], // 中に箱を持つ箱（この中も探す）
+  CONTAINERS: ["moov", "trak", "mdia", "mvex", "edts", "moof", "traf"], // 中に箱を持つ箱（この中も探す）
   TOO_LONG: 3                                    // 本当の秒数のこの倍より長い長さを「壊れている」とみなす
 };
 
@@ -59,7 +59,7 @@ function fixMp4Duration(bytes, seconds) {
   const out = new Uint8Array(bytes);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   let movieScale = 0;
-  let fixed = 0;
+  let fixed = shiftToZero(out); // 先に時刻を0秒始まりにする
   walkBoxes(view, 0, out.byteLength, (type, start, header, end) => {
     const body = start + header;           // version（1バイト）と flags（3バイト）から始まる
     if (body + 4 > end) return;
@@ -86,4 +86,47 @@ function fixMp4Duration(bytes, seconds) {
   return { bytes: out, fixed };
 }
 
-if (typeof module !== "undefined") module.exports = { fixMp4Duration, MP4_FIX };
+/**
+ * 分割して書かれた mp4 で、時刻が0秒から始まるように直す（iPhone は端末の起動からの時刻で書くことがあり、長さが約2千時間と出た。12-01）
+ * 各断片（moof）の開始時刻（tfdt）から、いちばん早いトラックの開始時刻をひく。トラック同士の時間差（音と絵のずれ）はそのまま
+ * @param {Uint8Array} bytes mp4（この中を直接書き直す）
+ * @returns {number} 書き直した開始時刻の数
+ */
+function shiftToZero(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const scales = {};   // トラック番号 → 1秒をいくつに分けて数えるか
+  const firsts = {};   // トラック番号 → 最初の開始時刻
+  const spots = [];    // 開始時刻の欄 {at, wide, track}
+  let track = 0;
+  walkBoxes(view, 0, bytes.byteLength, (type, start, header, end) => {
+    const body = start + header;
+    if (body + 8 > end) return;
+    const wide = view.getUint8(body) === 1;
+    const t = wide ? 8 : 4;
+    if (type === "tkhd" && body + 4 + t * 2 + 4 <= end) track = view.getUint32(body + 4 + t * 2);
+    else if (type === "mdhd" && body + 4 + t * 2 + 4 <= end) scales[track] = view.getUint32(body + 4 + t * 2);
+    else if (type === "tfhd") track = view.getUint32(body + 4);
+    else if (type === "tfdt" && body + 4 + t <= end) {
+      const at = body + 4;
+      const time = wide ? Number(view.getBigUint64(at)) : view.getUint32(at);
+      if (!(track in firsts)) firsts[track] = time;
+      spots.push({ at, wide, track });
+    }
+  });
+  const tracks = Object.keys(firsts).filter((k) => scales[k]);
+  if (!tracks.length) return 0;
+  const startSec = Math.min(...tracks.map((k) => firsts[k] / scales[k])); // いちばん早いトラックの開始（秒）
+  if (startSec < 1) return 0;                                              // もう0秒近くから始まっている
+  let fixed = 0;
+  for (const { at, wide, track: k } of spots) {
+    if (!scales[k]) continue;
+    const minus = Math.round(startSec * scales[k]);
+    const now = wide ? Number(view.getBigUint64(at)) : view.getUint32(at);
+    const next = Math.max(0, now - minus);
+    if (wide) view.setBigUint64(at, BigInt(next)); else view.setUint32(at, next);
+    fixed++;
+  }
+  return fixed;
+}
+
+if (typeof module !== "undefined") module.exports = { fixMp4Duration, shiftToZero, MP4_FIX };
