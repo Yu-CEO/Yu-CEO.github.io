@@ -1,5 +1,7 @@
 // 写真 → 線画 → 一区画ずつ色が入る動画。すべて端末の中で処理し、通信はしない
-// 最後の回り込みは angle.js の cameraAt・renderAngleFrame・ANGLE を使う（index.html で angle.js を先に読み込むこと）
+// 入口：流れ（写真を選ぶ→向きを選ぶ→再生・録画→できた）だけを書く。主な関数：drawFrame／play／begin／showChoose
+// 使うファイル：angle.js（回り込みの計算）・direction.js（向き）・wait_progress.js（待ち時間）・picture.js（線画と塗る順番）・sound.js（音）・recorder.js（録画）・panels.js（画面の切り替え）
+// すべて index.html で app.js より先に読み込む。ここにある const・let（view・work・audio など）は、それらのファイルからも使う
 const WIDTH = 720;      // 動画の横幅
 const SECONDS = 12;     // 動画の長さ（アオイの声が長いときは伸ばす）
 const COLOR_END = 7;    // この秒までに塗り終わる
@@ -9,152 +11,18 @@ const view = document.getElementById("view");
 const screen2d = view.getContext("2d");
 const statusText = document.getElementById("status");
 const saveLink = document.getElementById("save");
-const buttons = ["again", "other"].map((id) => document.getElementById(id));
+const choosePanel = document.getElementById("choose");   // 再生の前：向きを選ぶ
+const donePanel = document.getElementById("done");       // 終わったあと：保存・作り直し・別の写真
+const waitPanel = document.getElementById("wait");       // 再生中：待ち時間
+const errorPanel = document.getElementById("erronly");   // うまく作れなかったとき
+const nowText = document.getElementById("now");
 
 let work = null;     // 作った線画・色・塗る順番
 let playing = false;
+let pickedDirection = ANGLE.RIGHT; // 再生の前に選んだ向き（選ばなければ右）
+let savedDirection = ANGLE.RIGHT;  // いま保存できる動画の向き（最後に再生した向き）
 let audio = null;
 
-/* ---------- 画像の下ごしらえ ---------- */
-
-// 写真を横720pxにそろえる（縦長すぎる・横長すぎる写真は中央を切り出す）
-function fitImage(image) {
-  const ratio = Math.min(16 / 9, Math.max(9 / 16, image.height / image.width));
-  const w = WIDTH;
-  const h = Math.round(WIDTH * ratio / 2) * 2;
-  const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const scale = Math.max(w / image.width, h / image.height);
-  const pen = canvas.getContext("2d", { willReadFrequently: true });
-  pen.fillStyle = "#fff";
-  pen.fillRect(0, 0, w, h);
-  pen.drawImage(image, (w - image.width * scale) / 2, (h - image.height * scale) / 2, image.width * scale, image.height * scale);
-  return pen.getImageData(0, 0, w, h);
-}
-
-// まわりの平均をとってぼかす（横→縦）
-function blur(values, w, h, radius) {
-  const pass = (src, length, lines, step, lineStep) => {
-    const out = new Float32Array(src.length);
-    for (let l = 0; l < lines; l++) {
-      const start = l * lineStep;
-      const at = (i) => src[start + Math.min(length - 1, Math.max(0, i)) * step];
-      let sum = 0;
-      for (let i = -radius; i <= radius; i++) sum += at(i);
-      for (let i = 0; i < length; i++) {
-        out[start + i * step] = sum / (radius * 2 + 1);
-        sum += at(i + radius + 1) - at(i - radius);
-      }
-    }
-    return out;
-  };
-  return pass(pass(values, w, h, 1, w), h, w, w, 1);
-}
-
-// 色の変わり目を線にする（白い紙に黒い線）
-function lineArt(pixels, w, h) {
-  const gray = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) gray[i] = pixels[i * 4] * .3 + pixels[i * 4 + 1] * .59 + pixels[i * 4 + 2] * .11;
-  const fine = blur(gray, w, h, 1);
-  const wide = blur(gray, w, h, 4);
-  const paper = new Uint8ClampedArray(w * h);
-  for (let i = 0; i < w * h; i++) {
-    const dark = wide[i] - fine[i]; // 周りより暗い所ほど大きい
-    paper[i] = 255 - Math.max(0, dark - 2.5) * 38;
-  }
-  return paper;
-}
-
-// 色を明るく、あざやかにする
-function brighten(pixels) {
-  const out = new Uint8ClampedArray(pixels);
-  for (let i = 0; i < out.length; i += 4) {
-    const mean = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
-    for (let c = 0; c < 3; c++) out[i + c] = (mean + (pixels[i + c] - mean) * 1.35) * 1.04 + 8;
-  }
-  return out;
-}
-
-/* ---------- 区画と塗る順番 ---------- */
-
-// 近くて色が似ている点を同じ区画にまとめる
-function regions(pixels, w, h, size = 36) {
-  const cols = Math.ceil(w / size);
-  const rows = Math.ceil(h / size);
-  let seeds = [];
-  for (let gy = 0; gy < rows; gy++) {
-    for (let gx = 0; gx < cols; gx++) {
-      const x = Math.min(w - 1, Math.floor((gx + Math.random()) * size));
-      const y = Math.min(h - 1, Math.floor((gy + Math.random()) * size));
-      const i = (y * w + x) * 4;
-      seeds.push({ x, y, r: pixels[i], g: pixels[i + 1], b: pixels[i + 2] });
-    }
-  }
-  const label = new Int32Array(w * h);
-  for (let round = 0; round < 3; round++) {
-    const sums = seeds.map(() => ({ x: 0, y: 0, r: 0, g: 0, b: 0, n: 0 }));
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const p = y * w + x;
-        const gx = Math.floor(x / size);
-        const gy = Math.floor(y / size);
-        let best = Infinity;
-        for (let ny = Math.max(0, gy - 1); ny <= Math.min(rows - 1, gy + 1); ny++) {
-          for (let nx = Math.max(0, gx - 1); nx <= Math.min(cols - 1, gx + 1); nx++) {
-            const k = ny * cols + nx;
-            const s = seeds[k];
-            const far = (x - s.x) ** 2 + (y - s.y) ** 2
-              + ((pixels[p * 4] - s.r) ** 2 + (pixels[p * 4 + 1] - s.g) ** 2 + (pixels[p * 4 + 2] - s.b) ** 2) * .6;
-            if (far < best) { best = far; label[p] = k; }
-          }
-        }
-        const t = sums[label[p]];
-        t.x += x; t.y += y; t.r += pixels[p * 4]; t.g += pixels[p * 4 + 1]; t.b += pixels[p * 4 + 2]; t.n++;
-      }
-    }
-    seeds = seeds.map((s, k) => {
-      const t = sums[k];
-      return t.n ? { x: t.x / t.n, y: t.y / t.n, r: t.r / t.n, g: t.g / t.n, b: t.b / t.n } : s;
-    });
-  }
-  return { label, seeds };
-}
-
-// 各区画の「色が入る秒」：はじめは8つを1つずつ → 一気に広がる → 一番あざやかな所が最後
-function schedule(seeds, w, h) {
-  const vivid = (s) => Math.max(s.r, s.g, s.b) - Math.min(s.r, s.g, s.b);
-  const order = seeds.map((_, k) => k).sort(() => Math.random() - .5);
-  const stars = [...order].sort((a, b) => vivid(seeds[b]) - vivid(seeds[a]))
-    .slice(0, Math.round(seeds.length * .08))
-    .filter((k) => vivid(seeds[k]) > 60);
-  const rest = order.filter((k) => !stars.includes(k));
-  const first = rest.splice(0, 8);
-  const from = { x: Math.random() * w, y: Math.random() * h };
-  const distance = (k) => Math.hypot(seeds[k].x - from.x, seeds[k].y - from.y) + Math.random() * 160;
-  const far = new Map(rest.map((k) => [k, distance(k)]));
-  rest.sort((a, b) => far.get(a) - far.get(b));
-
-  const time = new Float32Array(seeds.length);
-  const pops = first.map((_, i) => .8 + i * .22);
-  first.forEach((k, i) => { time[k] = pops[i]; });
-  rest.forEach((k, i) => { time[k] = 2.7 + 3 * (i / rest.length) ** .6; });
-  stars.sort((a, b) => seeds[b].y - seeds[a].y).forEach((k, i) => { time[k] = 5.9 + (COLOR_END - 6) * (i / stars.length); });
-  return { time, pops };
-}
-
-function prepare(image) {
-  const source = fitImage(image);
-  const { width: w, height: h, data } = source;
-  const line = lineArt(data, w, h);
-  const color = brighten(data);
-  const { label, seeds } = regions(data, w, h);
-  const { time, pops } = schedule(seeds, w, h);
-  const when = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) when[i] = time[label[i]];
-  view.width = w;
-  view.height = h;
-  const words = aoiWords(); // 作った時間に合わせた一言
-  return { w, h, line, color, when, pops, words, frame: screen2d.createImageData(w, h) };
-}
 
 /* ---------- 描画・音・録画 ---------- */
 
@@ -186,12 +54,12 @@ function makeFinalPicture() {
 }
 
 // 1コマを描く。sec＝再生開始からの秒数。work.angleStart を過ぎたら angle.js で描いた回り込みの絵、それより前は塗る場面
-// どちらでも最後にアオイの吹き出しを重ねる（吹き出しは動かさない）。返すものなし
-function drawFrame(sec) {
+// direction＝回り込む向き（ANGLE.RIGHT か ANGLE.LEFT）。どちらでも最後にアオイの吹き出しを重ねる（吹き出しは動かさない）。返すものなし
+function drawFrame(sec, direction = ANGLE.RIGHT) {
   const { w, h, words, frame } = work;
   if (sec >= work.angleStart) { // 最後の「視点が回り込む」場面。動くのは絵だけで、吹き出しは同じ場所に描く
     const cam = cameraAt(sec - work.angleStart);
-    renderAngleFrame(work.finalPixels, work.angleFrame.data, w, h, cam);
+    renderAngleFrame(work.finalPixels, work.angleFrame.data, w, h, cam, direction);
     screen2d.putImageData(work.angleFrame, 0, 0);
   } else {
     paintPicture(sec);
@@ -218,73 +86,18 @@ function drawSparkles(age) {
   }
 }
 
-// 色が入るたびに音階が上がるオルゴール風の合成音
-function playSound(outputs) {
-  const start = audio.currentTime;
-  const scale = [261.6, 293.7, 329.6, 392.0, 440.0];
-  const pitch = (n) => scale[n % 5] * 2 ** Math.floor(n / 5);
-  const note = (at, freq, length, volume) => {
-    const tone = audio.createOscillator();
-    const gain = audio.createGain();
-    tone.frequency.value = freq;
-    gain.gain.setValueAtTime(0, start + at);
-    gain.gain.linearRampToValueAtTime(volume, start + at + .01);
-    gain.gain.exponentialRampToValueAtTime(.001, start + at + length);
-    tone.connect(gain);
-    outputs.forEach((o) => gain.connect(o));
-    tone.start(start + at);
-    tone.stop(start + at + length);
-  };
-  work.pops.forEach((at, n) => note(at, pitch(n), .9, .22));
-  for (let n = 0; n < 22; n++) note(2.7 + n * .14, pitch(5 + n % 10), .4, .1);
-  note(AOI_AT, 880, .5, .16); // 吹き出しが出る「ぽん」
-  [523.3, 659.3, 784.0, 1046.5].forEach((f, k) => note(COLOR_END + .1 * k, f, 2.4, .15));
-}
-
-// アオイの声（埋め込んだ文字データ）を、鳴らせる形にする
-async function aoiVoice(words) {
-  const data = AOI_VOICES[words.join("")];
-  if (!data) return null;
-  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-  return audio.decodeAudioData(bytes.buffer).catch(() => null);
-}
-
-// 吹き出しが出た少し後に読み上げる
-function speak(voice, outputs) {
-  if (!voice) return;
-  const source = audio.createBufferSource();
-  source.buffer = voice;
-  outputs.forEach((o) => source.connect(o));
-  source.start(audio.currentTime + AOI_AT + .3);
-}
-
-// 画面と音をまとめて録画する。対応していない端末では null
-function startRecorder(sound) {
-  if (!window.MediaRecorder || !view.captureStream) return null;
-  const type = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t));
-  if (!type) return null;
-  const stream = new MediaStream([...view.captureStream(30).getTracks(), ...sound.stream.getTracks()]);
-  const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6_000_000 });
-  const chunks = [];
-  recorder.ondataavailable = (e) => chunks.push(e.data);
-  recorder.onstop = () => offerDownload(new Blob(chunks, { type }));
-  recorder.start();
-  return recorder;
-}
-
-function offerDownload(blob) {
-  if (saveLink.href) URL.revokeObjectURL(saveLink.href);
-  saveLink.href = URL.createObjectURL(blob);
-  saveLink.download = `nurie.${blob.type.includes("mp4") ? "mp4" : "webm"}`;
-  saveLink.hidden = false;
-}
-
-async function play() {
+// 塗る場面から最後まで、指定の向きで再生しながら録画する。replay＝向きを変えた作り直しか
+// 録画し直すので、保存できる動画は最後に再生した向きになる
+async function play(direction, replay) {
   if (playing) return;
   playing = true;
-  saveLink.hidden = true;
-  buttons.forEach((b) => { b.hidden = true; });
-  statusText.textContent = "🎨 色が戻っています…（画面はこのまま）";
+  const playDirection = normalizeDirection(direction);
+  discardSavedVideo();
+  showPanel("wait");
+  document.getElementById("rec").hidden = !(window.MediaRecorder && view.captureStream);
+  statusText.textContent = replay
+    ? `${directionName(playDirection)}動画を作り直しています`
+    : `🎨 色が戻っています…（${playDirection === ANGLE.LEFT ? "左" : "右"}から回り込みます）`;
   const voice = await aoiVoice(work.words);
   const pictureEnd = Math.max(SECONDS, AOI_AT + .3 + (voice?.duration ?? 0) + 1);
   const length = pictureEnd + ANGLE.SECONDS; // 回り込みの分だけ動画がのびる
@@ -292,7 +105,7 @@ async function play() {
   makeFinalPicture();
 
   const sound = audio.createMediaStreamDestination();
-  drawFrame(0);
+  drawFrame(0, playDirection);
   const recorder = startRecorder(sound);
   playSound([audio.destination, sound]);
   speak(voice, [audio.destination, sound]);
@@ -300,11 +113,14 @@ async function play() {
 
   const step = (now) => {
     const sec = (now - begin) / 1000;
-    drawFrame(Math.min(sec, length));
+    drawFrame(Math.min(sec, length), playDirection);
+    showWait(Math.min(sec, length), length);
     if (sec < length) return requestAnimationFrame(step);
     playing = false;
     recorder?.stop();
-    buttons.forEach((b) => { b.hidden = false; });
+    savedDirection = playDirection;
+    showPanel("done");
+    markDirections(Boolean(recorder));
     statusText.textContent = recorder ? "✨ できました！" : "✨ できました！（この端末は動画の保存に未対応です）";
     burst("confetti");
   };
@@ -316,9 +132,23 @@ async function play() {
 function showStage() {
   document.getElementById("start").hidden = true;
   document.getElementById("stage").hidden = false;
-  saveLink.hidden = true;
-  buttons.forEach((b) => { b.hidden = true; });
+  discardSavedVideo();
+  showPanel("none");
   statusText.textContent = "✏️ 線画を描いています…";
+  view.style.visibility = "hidden";
+}
+
+// 線画を見せながら、回り込む向きを選ばせる（再生の前）。選ばなければ右
+function showChoose() {
+  pickedDirection = ANGLE.RIGHT;
+  savedDirection = ANGLE.RIGHT;
+  work.angleStart = Infinity; // 回り込みの前の絵（線画）を出すため
+  drawFrame(0);
+  view.style.visibility = "";
+  statusText.textContent = "どっちから回り込む？";
+  showPanel("choose");
+  markDirections(true); // 向きを選ぶ画面では「いまの動画」を使わないので、canSave はどちらでもよい（true にしておく）
+  document.getElementById("stage").scrollIntoView({ block: "start" }); // ボタンまでスマホの1画面に収めるため、カードを上に寄せる
 }
 
 function begin(image) {
@@ -327,12 +157,19 @@ function begin(image) {
   setTimeout(() => {
     try {
       work = prepare(image);
-      play();
+      showChoose();
     } catch {
       statusText.textContent = "うまく作れませんでした。別の写真でためしてください。";
-      document.getElementById("other").hidden = false;
+      showPanel("error");
     }
   }, 60);
+}
+
+// 「別の写真にする」：入口に戻る
+function backToStart() {
+  document.getElementById("stage").hidden = true;
+  document.getElementById("start").hidden = false;
+  burst();
 }
 
 // 音はボタンを押した直後に用意しないと鳴らない
@@ -372,9 +209,18 @@ document.getElementById("file").addEventListener("change", async (e) => {
   }
 });
 document.getElementById("sample").addEventListener("click", () => { readyAudio(); begin(sampleImage()); });
-document.getElementById("again").addEventListener("click", () => { readyAudio(); play(); });
-document.getElementById("other").addEventListener("click", () => {
-  document.getElementById("stage").hidden = true;
-  document.getElementById("start").hidden = false;
-  burst();
+document.getElementById("go").addEventListener("click", () => { readyAudio(); play(pickedDirection, false); });
+document.querySelectorAll("[data-pick]").forEach((button) => {
+  button.addEventListener("click", () => {
+    pickedDirection = directionFromButton(button.dataset.pick);
+    markDirections(true);
+  });
 });
+document.querySelectorAll("[data-dir]").forEach((button) => {
+  button.addEventListener("click", () => {
+    readyAudio();
+    play(directionFromButton(button.dataset.dir), true);
+  });
+});
+document.getElementById("other").addEventListener("click", backToStart);
+document.getElementById("other-error").addEventListener("click", backToStart);

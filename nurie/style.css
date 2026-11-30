@@ -1,5 +1,12 @@
 /* 色は wow.js が開くたびに入れ替える */
-:root { --bg1: #fff3b0; --bg2: #ffc2d9; --main: #ff4f8b; --sub: #2bb7c9; --ink: #33253d; }
+:root {
+  --bg1: #fff3b0; --bg2: #ffc2d9; --main: #ff4f8b; --sub: #2bb7c9; --ink: #33253d;
+  --rec: #e5373f;        /* 「録画中」の点 */
+  --track: #f1e6ef;      /* 待ち時間バーの地 */
+  --chosen-bg: #e6f8fa;  /* 選ばれている向きのボタンの地 */
+  --tap: 48px;           /* 押せる高さの最小（44px以上にするため） */
+  --gap: 10px;           /* ボタン同士のすき間 */
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -55,10 +62,34 @@ h1 span { display: inline-block; animation: drop .7s cubic-bezier(.2, 1.7, .4, 1
 
 .note { font-size: 13px; margin: 16px 0 0; }
 
-#view { display: block; max-width: 100%; max-height: 66vh; margin: 0 auto; border-radius: 18px; background: #fff; }
-#status { font-weight: bold; min-height: 1.5em; }
+/* 絵の下のボタンまでスマホの1画面に収めるため、高さは「画面−360px」までにする */
+#view { display: block; max-width: 100%; max-height: min(66vh, calc(100svh - 360px)); margin: 0 auto; border-radius: 18px; background: #fff; }
+#status { font-weight: bold; font-size: 16px; min-height: 1.5em; margin: 12px 0 0; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
 .row .sub { margin: 0; }
+
+/* 待ち時間（再生・録画のあいだ） */
+.wait { margin: 10px auto 0; max-width: 360px; }
+.bar { height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--main); border-radius: 99px; }
+.waitline { display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px; }
+.rec::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--rec); margin-right: 5px; vertical-align: 1px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* 向きのボタン（再生の前・終わったあと）。左のボタン＝左から、右のボタン＝右から。保存より控えめな白地・細い枠 */
+.choose, .done { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 12px; }
+.choose .cap { font-size: 13px; margin: -4px 0 0; }
+.now { font-size: 13px; margin: 6px 0 0; }
+.dirs { width: 100%; max-width: 360px; }
+.dirs .label { font-size: 13px; font-weight: bold; margin: 0 0 6px; }
+.dirgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.dir { min-height: var(--tap); padding: 6px; border: 2px solid var(--sub); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: bold; cursor: pointer; line-height: 1.2; }
+.dir small { display: block; font-size: 11px; font-weight: normal; }
+.dir small:empty { display: none; }
+.dir[aria-pressed="true"] { background: var(--chosen-bg); border-width: 3px; }
+.choose .dir { min-height: 56px; }
+.textbtn { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+.dir:focus-visible, .textbtn:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 footer { margin-top: 24px; font-size: 12px; }
 footer p { margin: 4px 0; }

@@ -32,11 +32,42 @@
     <section id="stage" class="card" hidden>
       <canvas id="view"></canvas>
       <p id="status" role="status"></p>
-      <div class="row">
-        <a id="save" class="big" hidden>⬇ 動画を保存</a>
-        <button id="again" class="sub" type="button" hidden>もう一度見る</button>
-        <button id="other" class="sub" type="button" hidden>別の写真にする</button>
+
+      <!-- 再生中だけ：待ち時間（録画のあいだ画面を閉じないでもらうため） -->
+      <div id="wait" class="wait" hidden>
+        <div class="bar" role="progressbar" aria-label="動画ができるまで" aria-valuemin="0" aria-valuemax="100"><i id="barfill"></i></div>
+        <div class="waitline"><span id="rec" class="rec">録画中</span><span id="left"></span></div>
       </div>
+
+      <!-- 再生の前：回り込む向きを選ぶ（選ばなければ右） -->
+      <div id="choose" class="choose" hidden>
+        <div class="dirs" role="group" aria-label="回り込む向き">
+          <div class="dirgrid">
+            <button class="dir" type="button" data-pick="left" aria-pressed="false">◀ 左から回り込む<small></small></button>
+            <button class="dir" type="button" data-pick="right" aria-pressed="true">右から回り込む ▶<small>✓ えらんでいます</small></button>
+          </div>
+        </div>
+        <button id="go" class="big" type="button">▶ 再生する</button>
+        <p class="cap">えらばなければ、右から回り込みます</p>
+      </div>
+
+      <!-- 終わったあと：保存 → 向きを変えて作り直す → 別の写真 -->
+      <div id="done" class="done" hidden>
+        <div class="savebox">
+          <a id="save" class="big" hidden>⬇ 動画を保存</a>
+          <p id="now" class="now" hidden></p>
+        </div>
+        <div class="dirs" role="group" aria-labelledby="dirs-h">
+          <p id="dirs-h" class="label">向きを変えて作り直す（約15秒）</p>
+          <div class="dirgrid">
+            <button class="dir" type="button" data-dir="left" aria-pressed="false">◀ 左から<small></small></button>
+            <button class="dir" type="button" data-dir="right" aria-pressed="false">右から ▶<small></small></button>
+          </div>
+        </div>
+        <button id="other" class="textbtn" type="button">別の写真にする</button>
+      </div>
+      <!-- うまく作れなかったとき -->
+      <div id="erronly" class="row" hidden><button id="other-error" class="sub" type="button">別の写真にする</button></div>
     </section>
     <noscript><p>このページは JavaScript を使います。</p></noscript>
 
@@ -52,6 +83,12 @@
   <script src="aoi.js"></script>
   <script src="aoi_voice.js"></script>
   <script src="angle.js"></script>
+  <script src="direction.js"></script>
+  <script src="wait_progress.js"></script>
+  <script src="picture.js"></script>
+  <script src="sound.js"></script>
+  <script src="recorder.js"></script>
+  <script src="panels.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
