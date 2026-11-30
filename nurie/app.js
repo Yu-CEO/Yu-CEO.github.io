@@ -19,6 +19,7 @@ const nowText = document.getElementById("now");
 
 let work = null;     // 作った線画・色・塗る順番
 let playing = false;
+let isRecording = false; // いま録画中か（録画中に「ホームへ」を押したときだけ確認を出すため。home.js が見る）
 let pickedDirection = ANGLE.RIGHT; // 再生の前に選んだ向き（選ばなければ右）
 let savedDirection = ANGLE.RIGHT;  // いま保存できる動画の向き（最後に再生した向き）
 let audio = null;
@@ -54,10 +55,10 @@ function makeFinalPicture() {
 }
 
 // 1コマを描く。sec＝再生開始からの秒数。work.angleStart を過ぎたら angle.js で描いた回り込みの絵、それより前は塗る場面
-// direction＝回り込む向き（ANGLE.RIGHT か ANGLE.LEFT）。どちらでも最後にアオイの吹き出しを重ねる（吹き出しは動かさない）。返すものなし
+// direction＝回り込む向き（ANGLE.RIGHT・ANGLE.LEFT・ANGLE.NONE。NONE は回り込みの場面に入らない）。どちらでも最後にアオイの吹き出しを重ねる（吹き出しは動かさない）。返すものなし
 function drawFrame(sec, direction = ANGLE.RIGHT) {
   const { w, h, words, frame } = work;
-  if (sec >= work.angleStart) { // 最後の「視点が回り込む」場面。動くのは絵だけで、吹き出しは同じ場所に描く
+  if (sec >= work.angleStart && direction !== ANGLE.NONE) { // 最後の「視点が回り込む」場面。動くのは絵だけで、吹き出しは同じ場所に描く
     const cam = cameraAt(sec - work.angleStart);
     renderAngleFrame(work.finalPixels, work.angleFrame.data, w, h, cam, direction);
     screen2d.putImageData(work.angleFrame, 0, 0);
@@ -86,6 +87,19 @@ function drawSparkles(age) {
   }
 }
 
+/**
+ * 再生中に出す状態の文を返す
+ * @param {number} direction ANGLE.RIGHT・ANGLE.LEFT・ANGLE.NONE
+ * @param {boolean} replay 向きを変えた作り直しか
+ * @returns {string} 例：「🎨 色が戻っています…（左から回り込みます）」
+ */
+function playingText(direction, replay) {
+  if (replay) return `${directionName(direction)}の動画を作り直しています`;
+  if (direction === ANGLE.NONE) return "🎨 色が戻っています…（回り込みなし）";
+  const side = direction === ANGLE.LEFT ? "左" : "右";
+  return `🎨 色が戻っています…（${side}から回り込みます）`;
+}
+
 // 塗る場面から最後まで、指定の向きで再生しながら録画する。replay＝向きを変えた作り直しか
 // 録画し直すので、保存できる動画は最後に再生した向きになる
 async function play(direction, replay) {
@@ -95,18 +109,17 @@ async function play(direction, replay) {
   discardSavedVideo();
   showPanel("wait");
   document.getElementById("rec").hidden = !(window.MediaRecorder && view.captureStream);
-  statusText.textContent = replay
-    ? `${directionName(playDirection)}動画を作り直しています`
-    : `🎨 色が戻っています…（${playDirection === ANGLE.LEFT ? "左" : "右"}から回り込みます）`;
+  statusText.textContent = playingText(playDirection, replay);
   const voice = await aoiVoice(work.words);
   const pictureEnd = Math.max(SECONDS, AOI_AT + .3 + (voice?.duration ?? 0) + 1);
-  const length = pictureEnd + ANGLE.SECONDS; // 回り込みの分だけ動画がのびる
+  const length = pictureEnd + angleSecondsFor(playDirection); // 回り込みの分だけ動画がのびる（回り込まないときは足さない）
   work.angleStart = pictureEnd;
   makeFinalPicture();
 
   const sound = audio.createMediaStreamDestination();
   drawFrame(0, playDirection);
   const recorder = startRecorder(sound);
+  isRecording = Boolean(recorder);
   playSound([audio.destination, sound]);
   speak(voice, [audio.destination, sound]);
   const begin = performance.now();
@@ -117,6 +130,7 @@ async function play(direction, replay) {
     showWait(Math.min(sec, length), length);
     if (sec < length) return requestAnimationFrame(step);
     playing = false;
+    isRecording = false;
     recorder?.stop();
     savedDirection = playDirection;
     showPanel("done");
@@ -138,14 +152,14 @@ function showStage() {
   view.style.visibility = "hidden";
 }
 
-// 線画を見せながら、回り込む向きを選ばせる（再生の前）。選ばなければ右
+// 線画を見せながら、最後の回り込み（左から・回り込まない・右から）を選ばせる（再生の前）。選ばなければ右
 function showChoose() {
   pickedDirection = ANGLE.RIGHT;
   savedDirection = ANGLE.RIGHT;
   work.angleStart = Infinity; // 回り込みの前の絵（線画）を出すため
   drawFrame(0);
   view.style.visibility = "";
-  statusText.textContent = "どっちから回り込む？";
+  statusText.textContent = "最後の回り込み、どうする？";
   showPanel("choose");
   markDirections(true); // 向きを選ぶ画面では「いまの動画」を使わないので、canSave はどちらでもよい（true にしておく）
   document.getElementById("stage").scrollIntoView({ block: "start" }); // ボタンまでスマホの1画面に収めるため、カードを上に寄せる

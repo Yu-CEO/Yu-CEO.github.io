@@ -21,7 +21,7 @@ function markDirections(canSave) {
   document.querySelectorAll("[data-pick]").forEach((button) => {
     const isChosen = directionFromButton(button.dataset.pick) === pickedDirection;
     button.setAttribute("aria-pressed", isChosen);
-    button.querySelector("small").textContent = isChosen ? "✓ えらんでいます" : "";
+    button.querySelector("small").textContent = isChosen ? "✓ えらんだ" : "";
   });
   document.querySelectorAll("[data-dir]").forEach((button) => {
     const isSaved = directionFromButton(button.dataset.dir) === savedDirection;
