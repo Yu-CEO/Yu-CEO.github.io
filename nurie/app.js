@@ -5,7 +5,7 @@
 const WIDTH = 720;      // 動画の横幅
 const SECONDS = 7;      // 動画の長さ（アオイの声が長いときは伸ばす）。12-01 CEO「15秒は長い」で12→7
 const COLOR_END = 4.5;  // この秒までに塗り終わる
-const AOI_AT = 4.8;    // この秒からアオイの一言（キラキラと重ねて待ち時間を減らす）
+const AOI_AT = 4.2;    // この秒からアオイの一言（キラキラと重ねて待ち時間を減らす）
 
 const view = document.getElementById("view");
 const screen2d = view.getContext("2d");
@@ -111,8 +111,9 @@ async function play(direction, replay) {
   document.getElementById("rec").hidden = !(window.MediaRecorder && view.captureStream);
   statusText.textContent = playingText(playDirection, replay);
   const voice = await aoiVoice(work.words);
-  const pictureEnd = Math.max(SECONDS, AOI_AT + .3 + (voice?.duration ?? 0) + 1);
-  const length = pictureEnd + angleSecondsFor(playDirection); // 回り込みの分だけ動画がのびる（回り込まないときは足さない）
+  const pictureEnd = SECONDS; // 塗る場面はいつも同じ長さ。アオイの声は回り込みの最中も続けてよい（待ち時間を短くするため）
+  const voiceEnd = AOI_AT + .3 + (voice?.duration ?? 0) + .5; // 声が終わって少し余韻を残す秒
+  const length = Math.max(pictureEnd + angleSecondsFor(playDirection), voiceEnd); // 回り込みの分だけのびる（回り込まないときは足さない）。声が長いときは声に合わせる
   work.angleStart = pictureEnd;
   makeFinalPicture();
 
