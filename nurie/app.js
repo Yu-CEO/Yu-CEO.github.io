@@ -20,8 +20,8 @@ const nowText = document.getElementById("now");
 let work = null;     // 作った線画・色・塗る順番
 let playing = false;
 let isRecording = false; // いま録画中か（録画中に「ホームへ」を押したときだけ確認を出すため。home.js が見る）
-let pickedDirection = ANGLE.RIGHT; // 再生の前に選んだ向き（選ばなければ右）
-let savedDirection = ANGLE.RIGHT;  // いま保存できる動画の向き（最後に再生した向き）
+let pickedDirection = ANGLE.NONE;  // 再生の前に選んだ向き（選ばなければ回り込まない。12-01 CEO指示）
+let savedDirection = ANGLE.NONE;   // いま保存できる動画の向き（最後に再生した向き）
 let audio = null;
 
 
@@ -153,10 +153,10 @@ function showStage() {
   view.style.visibility = "hidden";
 }
 
-// 線画を見せながら、最後の回り込み（左から・回り込まない・右から）を選ばせる（再生の前）。選ばなければ右
+// 線画を見せながら、最後の回り込み（左から・回り込まない・右から）を選ばせる（再生の前）。選ばなければ回り込まない
 function showChoose() {
-  pickedDirection = ANGLE.RIGHT;
-  savedDirection = ANGLE.RIGHT;
+  pickedDirection = ANGLE.NONE;
+  savedDirection = ANGLE.NONE;
   work.angleStart = Infinity; // 回り込みの前の絵（線画）を出すため
   drawFrame(0);
   view.style.visibility = "";

@@ -42,13 +42,13 @@
         <div class="waitline"><span id="rec" class="rec">録画中</span><span id="left"></span></div>
       </div>
 
-      <!-- 再生の前：回り込む向きを選ぶ（選ばなければ右） -->
+      <!-- 再生の前：回り込む向きを選ぶ（選ばなければ回り込まない） -->
       <div id="choose" class="choose" hidden>
         <div class="dirs" role="group" aria-label="最後の回り込み">
           <div class="dirgrid">
             <button class="dir" type="button" data-pick="left" aria-pressed="false">◀ 左から<small></small></button>
-            <button class="dir" type="button" data-pick="none" aria-pressed="false">回り込まない<small></small></button>
-            <button class="dir" type="button" data-pick="right" aria-pressed="true">右から ▶<small>✓ えらんだ</small></button>
+            <button class="dir" type="button" data-pick="none" aria-pressed="true">回り込まない<small>✓ えらんだ</small></button>
+            <button class="dir" type="button" data-pick="right" aria-pressed="false">右から ▶<small></small></button>
           </div>
         </div>
         <button id="go" class="big" type="button">▶ 再生する</button>
