@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" role="img" aria-labelledby="t">
+<title id="t">YouTubeの1日の再生数</title>
+<rect width="300" height="190" rx="12" fill="#f2f3f5"/>
+<text x="150" y="20" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#5b5f66">YouTube・投稿して1日</text>
+<rect x="55" y="115" width="80" height="35" rx="4" fill="#0f1626"/>
+<rect x="165" y="50" width="80" height="100" rx="4" fill="#fff3c4" stroke="#a14a00" stroke-width="2"/>
+<text x="95" y="103" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#0f1626">238回</text>
+<text x="205" y="38" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#a14a00">675回</text>
+<text x="95" y="170" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0f1626">力を入れた漫画</text>
+<text x="205" y="170" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0f1626">おまけの塗り絵</text>
+</svg>
