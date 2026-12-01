@@ -3,9 +3,16 @@
  * 主な関数：showToolbox（検査→問題の報告→カードの表示→PR表示・注意書きの出し分け→0件ならパネルごと隠す、までの流れ）、
  *           groupToolboxByGenre（ジャンルの順に分ける）、buildToolboxDisclaimer（注意書きの文を作る）※この2つは画面に触れない
  * PR表示と注意書きの後半（広告・計測の文）は、表示中の道具から自動で決める（手で切り替える設定は作らない）。
- * main.js から使われる。検査は toolbox_validate.js、リンクの出し方は toolbox_link.js、計測用画像は toolbox_beacon.js。
+ * 紹介リンクは、ASPのタグ（計測用画像を含む）をそのまま置く（asp_tag_place.js）。
+ * main.js から使われる。検査は toolbox_validate.js、リンクの出し方は toolbox_link.js、タグの検査は asp_tag.js・配置は asp_tag_place.js。
  * tests/toolbox_view.test.js でテストする。
  */
+
+// Node.js（テスト）では、ほかのファイルの関数を require で読み込んで、ブラウザと同じ名前で使えるようにする
+if (typeof module !== "undefined" && module.exports) {
+  globalThis.appendAspTag = require("./asp_tag_place.js").appendAspTag;
+  globalThis.hasAspTagImage = require("./asp_tag_place.js").hasAspTagImage;
+}
 
 // ジャンルの表示の順番と見出しの文言（お金・NISA → AI・開発の道具 → ふだん使い）
 const TOOLBOX_GENRE_ORDER = [
@@ -50,14 +57,14 @@ function groupToolboxByGenre(items) {
  * @param {object[]} items 検査を通った道具の一覧
  * @param {object[]} validAsps 検査を通ったASPの一覧
  * @returns {string[]} ASPの表示名の一覧
- * @example collectBeaconAspNames([{ linkType: "affiliate", asp: "moshimo", url: "https://af.moshimo.com/x", beaconUrl: "https://i.moshimo.com/y" }], ASP_LIST)
+ * @example collectBeaconAspNames([{ linkType: "affiliate", asp: "moshimo", tag: '<a href="https://af.moshimo.com/x">名</a><img src="https://i.moshimo.com/y" width="1" height="1" alt="">' }], ASP_LIST)
  *          // ["もしもアフィリエイト"]
  */
 function collectBeaconAspNames(items, validAsps) {
   const names = [];
   validAsps.forEach(function (asp) {
     const hasBeacon = items.some(function (item) {
-      return item.asp === asp.id && planToolboxLink(item).beaconUrl !== "";
+      return item.asp === asp.id && hasAspTagImage(planToolboxLink(item).tag);
     });
     if (hasBeacon) {
       names.push(asp.name);
@@ -101,7 +108,7 @@ function createToolboxElement(tagName, className, text) {
 }
 
 /**
- * カードの下の行（左に「PR」の印、右にボタン）を作る。
+ * カードの下の行（左に「PR」の印、右に公式のボタンか、ASPのタグ）を作る。
  * @param {object} plan planToolboxLink が返したリンクの出し方
  * @returns {HTMLElement} 下の行
  * @example createToolboxCardFoot(planToolboxLink(item))
@@ -113,6 +120,13 @@ function createToolboxCardFoot(plan) {
     prBadge.setAttribute("aria-label", "広告（PR）");
     foot.appendChild(prBadge);
   }
+  if (plan.tag !== "") {
+    // ASPのタグはそのまま置く。見た目だけ css/toolbox.css の .tb-tag で整える
+    const tagArea = createToolboxElement("div", "tb-tag", "");
+    appendAspTag(tagArea, plan.tag);
+    foot.appendChild(tagArea);
+    return foot;
+  }
   const button = createToolboxElement("a", "tb-btn", plan.label);
   button.href = plan.url;
   button.target = plan.target;
@@ -123,7 +137,7 @@ function createToolboxCardFoot(plan) {
 }
 
 /**
- * 道具1件のカード（名前・Yuの一言・リンクがあれば下の行・計測用画像）を作る。
+ * 道具1件のカード（名前・Yuの一言・リンクかタグがあれば下の行）を作る。
  * リンクなしの道具は下の行を作らない（ボタンの場所を空けないため）。
  * @param {object} item 検査を通った道具1件
  * @returns {HTMLElement} カード（<li>）
@@ -134,11 +148,8 @@ function createToolboxCard(item) {
   const card = createToolboxElement("li", "tb-card", "");
   card.appendChild(createToolboxElement("h4", "tb-name", item.name));
   card.appendChild(createToolboxElement("p", "tb-note", item.note));
-  if (plan.showLink) {
+  if (plan.showLink || plan.tag !== "") {
     card.appendChild(createToolboxCardFoot(plan));
-  }
-  if (plan.beaconUrl !== "") {
-    addBeaconImage(card, plan.beaconUrl);
   }
   return card;
 }

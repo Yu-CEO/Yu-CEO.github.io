@@ -149,13 +149,14 @@ function readCsp(html) {
 }
 
 /**
- * そのページの img-src にあるべき外部の場所の一覧（2-5 の表）。入口だけ ASP の計測用画像を含む。
+ * そのページの img-src にあるべき外部の場所の一覧（2-5 の表）。入口と日記1件のページは ASP の計測用画像を含む。
  * @param {string} pageFile ページのファイル
  * @returns {string[]} https:// つきの場所（並べ替え済み）
  */
 function expectedImageSources(pageFile) {
   let hosts = analyticsHosts();
-  if (pageFile === "index.html") {
+  // 入口（道具箱）と日記1件のページ（紹介枠）は、ASP のタグの中の計測用画像を置くので、そのホストを含む
+  if (pageFile === "index.html" || pageFile === "diary/entry.html") {
     hosts = hosts.concat(beaconHosts());
   }
   return hosts.map(function (host) { return "https://" + host; }).concat(GTM_IMAGE_SOURCES, ADSENSE_IMAGE_SOURCES).sort();

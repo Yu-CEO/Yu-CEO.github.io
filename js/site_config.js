@@ -1,8 +1,8 @@
 /*
- * site_config.js：設定値（LINE・TikTok・Zenn のURL・アクセス解析の設定と、道具箱で使うアフィリエイトサービスの一覧 ASP_LIST）をまとめたファイル
+ * site_config.js：設定値（LINE・TikTok・Zenn のURL・アクセス解析の設定と、道具箱と日記の紹介枠で使うアフィリエイトサービスの一覧 ASP_LIST）をまとめたファイル
  * URLを変えるときは、このファイルの該当する1行だけを書き換える。
  * 空（""）にしたり、https:// で始まらない文字にしたりすると、そのボタンは表示されない（link_button.js が判定する）。
- * main.js から使われる（ASP_LIST は toolbox_view.js・toolbox_validate.js、ANALYTICS_* は analytics_main.js も使う）。
+ * main.js から使われる（ASP_LIST は toolbox_validate.js・asp_tag.js・pr_link_validate.js・pr_link_view.js、ANALYTICS_* は analytics_main.js も使う）。
  */
 
 const SITE_CONFIG = {

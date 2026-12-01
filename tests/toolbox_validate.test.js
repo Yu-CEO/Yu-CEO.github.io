@@ -1,11 +1,11 @@
 /*
  * toolbox_validate.test.js：js/toolbox_validate.js（道具箱のデータと ASP_LIST の検査）の自動テスト
- * 紹介リンク・計測用画像のURLは、テスト用のダミー（実在しない a8mat・a_id）を使う。
+ * 紹介リンクのタグは、テスト用のダミー（実在しない a8mat・a_id）を使う。
  * 実行方法：portal フォルダで `node --test`
  */
 const test = require("node:test");
 const assert = require("node:assert");
-const { validateToolbox, validateAspList, findBeaconProblem } = require("../js/toolbox_validate.js");
+const { validateToolbox, validateAspList } = require("../js/toolbox_validate.js");
 
 // テスト用のASPの一覧（本番の ASP_LIST と同じ形）
 const TEST_ASP_LIST = [
@@ -14,10 +14,10 @@ const TEST_ASP_LIST = [
 ];
 // 正しい道具（公式リンク）の見本
 const GOOD_OFFICIAL = { genre: "ai", name: "VS Code", note: "このサイトは、AIと一緒にVS Codeで作っています", linkType: "official", url: "https://code.visualstudio.com/" };
-// 正しい道具（A8.net の紹介リンク・計測用画像つき）の見本。URLはテスト用のダミー
+// 正しい道具（A8.net の紹介リンク・計測用画像つきのタグ）の見本。URLはテスト用のダミー
+const A8_TAG = '<a href="https://px.a8.net/svt/ejp?a8mat=TEST" rel="nofollow">テスト口座</a><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=TEST" alt="">';
 const GOOD_A8 = {
-  genre: "money", name: "テスト口座", note: "テスト用に使っています", linkType: "affiliate", asp: "a8",
-  url: "https://px.a8.net/svt/ejp?a8mat=TEST", beaconUrl: "https://www18.a8.net/0.gif?a8mat=TEST"
+  genre: "money", name: "テスト口座", note: "テスト用に使っています", linkType: "affiliate", asp: "a8", tag: A8_TAG
 };
 
 /**
@@ -50,11 +50,17 @@ test("AC-12：正しくない道具はその1件だけ表示されず、何件�
     withChanges(GOOD_OFFICIAL, { genre: "stock" }),
     withChanges(GOOD_OFFICIAL, { linkType: "ad" }),
     withChanges(GOOD_OFFICIAL, { url: "javascript:alert(1)" }),
-    withChanges(GOOD_A8, { url: "http://px.a8.net/svt/ejp?a8mat=TEST" }),
+    withChanges(GOOD_A8, { tag: A8_TAG.replace("https://px.a8.net", "http://px.a8.net") }),
+    withChanges(GOOD_A8, { tag: "" }),
+    withChanges(GOOD_A8, { tag: undefined }),
+    withChanges(GOOD_A8, { tag: "<script>alert(1)</script>" }),
+    withChanges(GOOD_A8, { url: "https://px.a8.net/svt/ejp?a8mat=TEST" }),
+    withChanges(GOOD_A8, { beaconUrl: "https://www18.a8.net/0.gif?a8mat=TEST" }),
+    withChanges(GOOD_OFFICIAL, { tag: A8_TAG }),
     withChanges(GOOD_A8, { asp: undefined }),
     withChanges(GOOD_A8, { asp: "xyz" }),
-    withChanges(GOOD_A8, { url: "https://af.moshimo.com/af/c/click?a_id=TEST" }),
-    withChanges(GOOD_A8, { url: "https://example.com/" }),
+    withChanges(GOOD_A8, { tag: A8_TAG.replace("px.a8.net", "af.moshimo.com") }),
+    withChanges(GOOD_A8, { tag: A8_TAG.replace("px.a8.net", "example.com") }),
     withChanges(GOOD_OFFICIAL, { note: "あ".repeat(81) }),
     withChanges(GOOD_OFFICIAL, { urll: "https://example.com/" }),
     withChanges(GOOD_OFFICIAL, { note: "必ず儲かると思って使っています" }),
@@ -88,39 +94,24 @@ test("AC-13：リンクなしなのに url がある道具は、リンクなし�
   assert.strictEqual(item.url, "https://example.com/");
 });
 
-test("AC-27：正しくない計測用画像は取り除かれ、道具（リンク・PR）は残る", function () {
-  const badBeacons = [
-    "http://www18.a8.net/0.gif?a8mat=TEST",
-    "javascript:alert(1)",
-    "https://example.com/0.gif",
-    "https://i.moshimo.com/af/i/impression?a_id=TEST"
-  ];
-  badBeacons.forEach(function (beaconUrl) {
-    const result = validateToolbox([withChanges(GOOD_A8, { beaconUrl: beaconUrl })], TEST_ASP_LIST);
-    assert.strictEqual(result.validItems.length, 1, beaconUrl);
-    assert.strictEqual(result.validItems[0].beaconUrl, undefined, beaconUrl);
-    assert.strictEqual(result.validItems[0].url, GOOD_A8.url);
-    assert.strictEqual(result.noticeReports.length, 1, beaconUrl);
-  });
+test("AC-27：紹介リンクのタグに計測用画像がなくてもよい。画像があっても ASP の計測用ホスト以外なら、その道具は止まる", function () {
+  const linkOnly = withChanges(GOOD_A8, { tag: '<a href="https://px.a8.net/svt/ejp?a8mat=TEST" rel="nofollow">テスト口座</a>' });
+  assert.strictEqual(validateToolbox([linkOnly], TEST_ASP_LIST).validItems.length, 1);
+  const badImage = withChanges(GOOD_A8, { tag: A8_TAG.replace("www18.a8.net", "example.com") });
+  assert.strictEqual(validateToolbox([badImage], TEST_ASP_LIST).validItems.length, 0);
 });
 
-test("AC-27：公式リンクの道具に計測用画像を書いても置かれず、注意が返る", function () {
-  const result = validateToolbox([withChanges(GOOD_OFFICIAL, { beaconUrl: "https://www18.a8.net/0.gif" })], TEST_ASP_LIST);
-  assert.strictEqual(result.validItems.length, 1);
-  assert.strictEqual(result.validItems[0].beaconUrl, undefined);
-  assert.strictEqual(result.noticeReports.length, 1);
-});
-
-test("AC-27：正しい計測用画像はそのまま残る", function () {
-  assert.strictEqual(findBeaconProblem(GOOD_A8, TEST_ASP_LIST), "");
-  assert.strictEqual(validateToolbox([GOOD_A8], TEST_ASP_LIST).validItems[0].beaconUrl, GOOD_A8.beaconUrl);
+test("タグ貼り直し待ち：tag が空の紹介リンクは表示せず、貼る場所と手順（日本語）が返る。元のURLから推測してタグを作らない", function () {
+  const result = validateToolbox([withChanges(GOOD_A8, { tag: "" })], TEST_ASP_LIST);
+  assert.strictEqual(result.validItems.length, 0);
+  assert.ok(result.problemReports[0].problems.join("").includes("タグ"));
 });
 
 test("AC-26：もしもアフィリエイトの紹介リンクも通る。3つ目のASPを足すと、その id が使える", function () {
-  const moshimo = withChanges(GOOD_A8, { asp: "moshimo", url: "https://af.moshimo.com/af/c/click?a_id=TEST", beaconUrl: "https://i.moshimo.com/af/i/impression?a_id=TEST" });
-  assert.strictEqual(validateToolbox([moshimo], TEST_ASP_LIST).validItems[0].beaconUrl, moshimo.beaconUrl);
+  const moshimo = withChanges(GOOD_A8, { asp: "moshimo", tag: '<a href="//af.moshimo.com/af/c/click?a_id=TEST" rel="nofollow" referrerpolicy="strict-origin-when-cross-origin" attributionsrc>本</a><img src="//i.moshimo.com/af/i/impression?a_id=TEST" width="1" height="1" style="border:none;" loading="lazy" alt="">' });
+  assert.strictEqual(validateToolbox([moshimo], TEST_ASP_LIST).validItems.length, 1);
   const third = { id: "test3", name: "テストASP", linkHosts: ["link.test-asp.example"], beaconHosts: ["img.test-asp.example"] };
-  const item = withChanges(GOOD_A8, { asp: "test3", url: "https://link.test-asp.example/x", beaconUrl: "https://img.test-asp.example/y" });
+  const item = withChanges(GOOD_A8, { asp: "test3", tag: '<a href="https://link.test-asp.example/x">名</a><img src="https://img.test-asp.example/y" width="1" height="1" alt="">' });
   assert.strictEqual(validateToolbox([item], TEST_ASP_LIST).validItems.length, 0);
   assert.strictEqual(validateToolbox([item], TEST_ASP_LIST.concat([third])).validItems.length, 1);
 });
@@ -135,7 +126,7 @@ test("ASP_LIST の検査：id の重複・ホストの一覧が空・名前が�
   assert.strictEqual(result.validAsps.length, 1);
   assert.deepStrictEqual(result.problemReports.map(function (report) { return report.position; }), [2, 3, 4]);
   // ないものとして扱ったASPの紹介リンクは表示しない
-  const emptyAspItem = withChanges(GOOD_A8, { asp: "empty", url: "https://x.example/" });
+  const emptyAspItem = withChanges(GOOD_A8, { asp: "empty", tag: '<a href="https://x.example/">名</a>' });
   assert.strictEqual(validateToolbox([emptyAspItem], [{ id: "empty", name: "空", linkHosts: [], beaconHosts: [] }]).validItems.length, 0);
 });
 

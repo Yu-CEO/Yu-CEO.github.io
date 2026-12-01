@@ -31,35 +31,46 @@ test("AC-23：ASP_LIST の全部のASPが検査を通る", function () {
   assert.strictEqual(result.validAsps.length, ASP_LIST.length);
 });
 
-test("AC-23：toolbox_data.js の全部の道具が検査を通る（計測用画像も含む）", function () {
+/**
+ * タグの貼り直し待ち（紹介リンクで tag が空）の道具かどうか。表示されないのが正しい状態。
+ * @param {object} item 道具1件
+ * @returns {boolean} 待ちなら true
+ */
+function isWaitingForTag(item) {
+  return item.linkType === "affiliate" && item.tag === "";
+}
+
+test("AC-23：toolbox_data.js の道具は、タグの貼り直し待ちの紹介リンク以外が全部検査を通る。待ちのものは、貼る場所の案内（日本語）が出て表示されない", function () {
   const result = validateToolbox(TOOLBOX_DATA, ASP_LIST);
-  assert.deepStrictEqual(result.problemReports, []);
+  const waiting = TOOLBOX_DATA.filter(isWaitingForTag);
+  assert.strictEqual(result.problemReports.length, waiting.length);
+  result.problemReports.forEach(function (report) {
+    assert.ok(isWaitingForTag(TOOLBOX_DATA[report.position - 1]), report.position + "件目が検査を通りません：" + report.problems.join("／"));
+    assert.ok(report.problems.join("").includes("tag"));
+  });
   assert.deepStrictEqual(result.noticeReports, []);
-  assert.strictEqual(result.validItems.length, TOOLBOX_DATA.length);
+  assert.strictEqual(result.validItems.length, TOOLBOX_DATA.length - waiting.length);
 });
 
-test("公開時の状態：紹介リンクは3件（本＝もしもアフィリエイト・計測用画像つき／ココナラ＝A8.net・計測用画像つき／楽天市場＝A8.net・計測用画像なし）、ほかは公式リンク", function () {
+test("公開時の状態：紹介リンクは3件（本＝もしもアフィリエイト／ココナラ＝A8.net／楽天市場＝A8.net）。元のURLからタグを復元できないため、tag は空で、URL・計測用画像のURLは残していない。ほかは公式リンク", function () {
   const affiliates = TOOLBOX_DATA.filter(function (item) {
     return item.linkType === "affiliate";
   });
   assert.deepStrictEqual(affiliates.map(function (item) { return item.name; }).sort(),
     ["ココナラ", "楽天市場", "田中渓『億までの人 億からの人』"].sort());
-  const book = findByName("田中渓『億までの人 億からの人』");
-  assert.strictEqual(book.asp, "moshimo");
-  assert.ok(book.beaconUrl.startsWith("https://i.moshimo.com/"));
-  const coconala = findByName("ココナラ");
-  assert.strictEqual(coconala.asp, "a8");
-  assert.ok(coconala.url.startsWith("https://px.a8.net/"));
-  assert.ok(coconala.beaconUrl.startsWith("https://www18.a8.net/"));
-  const rakuten = findByName("楽天市場");
-  assert.strictEqual(rakuten.asp, "a8");
-  assert.ok(rakuten.url.startsWith("https://rpx.a8.net/"));
-  assert.strictEqual(rakuten.beaconUrl, undefined);
+  assert.strictEqual(findByName("田中渓『億までの人 億からの人』").asp, "moshimo");
+  assert.strictEqual(findByName("ココナラ").asp, "a8");
+  assert.strictEqual(findByName("楽天市場").asp, "a8");
+  affiliates.forEach(function (item) {
+    assert.strictEqual(item.tag, "", item.name);
+    assert.strictEqual(item.url, undefined, item.name);
+    assert.strictEqual(item.beaconUrl, undefined, item.name);
+  });
   TOOLBOX_DATA.filter(function (item) {
     return item.linkType !== "affiliate";
   }).forEach(function (item) {
     assert.strictEqual(item.linkType, "official", item.name);
-    assert.strictEqual(item.beaconUrl, undefined, item.name);
+    assert.strictEqual(item.tag, undefined, item.name);
   });
 });
 

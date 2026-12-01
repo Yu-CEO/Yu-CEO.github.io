@@ -1,10 +1,16 @@
 /*
  * toolbox_validate.js：道具箱のデータ（toolbox_data.js）と、ASPの一覧（site_config.js の ASP_LIST）が決まった形かを検査する（画面には触れない）
  * 主な関数：validateAspList（ASPの一覧から正しいものだけを選ぶ）、findToolboxItemProblems（道具1件の問題点）、
- *           findBeaconProblem（計測用画像のURLの問題点）、validateToolbox（表示してよい道具と問題の報告に分ける）
- * 形が正しくない道具は表示しない。計測用画像だけが正しくない道具は、画像なしにして表示する。
+ *           validateToolbox（表示してよい道具と問題の報告に分ける）
+ * 形が正しくない道具は表示しない。紹介リンク（affiliate）は、ASPのタグ（tag）の文字を asp_tag.js で検査し、通らなければ表示しない
+ * （タグが未設定のものも表示しない。URLから推測してタグを作ることはしない）。
  * toolbox_view.js から使われる。tests/toolbox_validate.test.js・tests/toolbox_data.test.js でテストする。
  */
+
+// Node.js（テスト）では、タグの検査を require で読み込んで、ブラウザと同じ名前で使えるようにする
+if (typeof module !== "undefined" && module.exports) {
+  globalThis.findAspTagProblems = require("./asp_tag.js").findAspTagProblems;
+}
 
 // genre に使ってよい値（"money"＝お金・NISA／"ai"＝AI・開発の道具／"life"＝ふだん使い）
 const TOOLBOX_GENRES = ["money", "ai", "life"];
@@ -13,7 +19,7 @@ const TOOLBOX_LINK_TYPES = ["affiliate", "official", "none"];
 // 必ず書く項目
 const TOOLBOX_REQUIRED_FIELDS = ["genre", "name", "note", "linkType"];
 // 書いてよい項目の名前。これ以外は書き間違い（例：urll）として止める
-const TOOLBOX_ALLOWED_FIELDS = ["genre", "name", "note", "linkType", "url", "asp", "beaconUrl", "label"];
+const TOOLBOX_ALLOWED_FIELDS = ["genre", "name", "note", "linkType", "url", "asp", "tag", "label"];
 // 文字数の上限（カードからはみ出さず、短い体験談にとどめるため）
 const TOOLBOX_TEXT_LIMITS = { name: 40, note: 80, label: 20 };
 // 道具の文面に使わない言葉（勧誘・成果の約束に見える言い回しを防ぐため）
@@ -41,22 +47,6 @@ function isFilledToolboxText(value) {
  */
 function isSafeToolboxUrl(url) {
   return typeof url === "string" && url.startsWith(TOOLBOX_SAFE_URL_PREFIX);
-}
-
-/**
- * URL からホスト名（「af.moshimo.com」の部分）を取り出す。読めないURLのときは空の文字を返す。
- * 文字を自分で切り分けず、ブラウザと Node.js にある標準の URL を使う（「@」などを使ったごまかしを防ぐため）。
- * @param {string} url URL
- * @returns {string} ホスト名
- * @example getToolboxHostName("https://px.a8.net/svt/ejp?a8mat=x") // "px.a8.net"
- * @example getToolboxHostName("こわれたURL")                       // ""
- */
-function getToolboxHostName(url) {
-  try {
-    return new URL(url).hostname;
-  } catch (error) {
-    return "";
-  }
 }
 
 /**
@@ -170,7 +160,7 @@ function findBannedWordProblems(item) {
 }
 
 /**
- * リンクの部分（url・asp）を調べる。紹介・公式は https:// のURLが必要。紹介はASPとホスト名も合っている必要がある。
+ * リンクの部分を調べる。公式は https:// のURL（url）が必要。紹介は asp と tag（ASPのタグの文字）が必要（findToolboxAffiliateProblems）。
  * @param {object} item 道具1件
  * @param {object[]} validAsps 検査を通ったASPの一覧
  * @returns {string[]} 問題点の説明の一覧
@@ -178,28 +168,48 @@ function findBannedWordProblems(item) {
  */
 function findToolboxLinkProblems(item, validAsps) {
   const problems = [];
-  if (item.linkType !== "affiliate" && item.linkType !== "official") {
-    if (item.asp !== undefined) problems.push("紹介リンクではないのに「asp」が書かれています");
-    return problems;
+  if (item.linkType !== "affiliate" && item.tag !== undefined) {
+    problems.push("紹介リンクではないのに「tag」が書かれています");
   }
-  if (!isSafeToolboxUrl(item.url)) {
-    problems.push("「url」がないか、https:// で始まっていません");
+  if (item.linkType === "affiliate") {
+    return findToolboxAffiliateProblems(item, validAsps);
   }
   if (item.linkType === "official") {
+    if (!isSafeToolboxUrl(item.url)) problems.push("「url」がないか、https:// で始まっていません");
     if (item.asp !== undefined) problems.push("公式リンクなのに「asp」が書かれています");
     return problems;
+  }
+  if (item.asp !== undefined) problems.push("紹介リンクではないのに「asp」が書かれています");
+  return problems;
+}
+
+/**
+ * 紹介リンク（affiliate）の問題点を調べる。asp がASP_LIST にあり、tag（ASPのタグの文字）が asp_tag.js の検査を通ること。
+ * url は使わない（タグをそのまま貼る作りのため）。
+ * @param {object} item 紹介リンクの道具1件
+ * @param {object[]} validAsps 検査を通ったASPの一覧
+ * @returns {string[]} 問題点の説明の一覧
+ * @example findToolboxAffiliateProblems({ linkType: "affiliate", asp: "a8", tag: "" }, validAsps) // ["「tag」が空です（…）"]
+ */
+function findToolboxAffiliateProblems(item, validAsps) {
+  const problems = [];
+  if (item.url !== undefined) {
+    problems.push("紹介リンクに「url」は使いません（ASPのタグを「tag」にそのまま貼ってください）");
   }
   const asp = findAspById(validAsps, item.asp);
   if (asp === undefined) {
     problems.push("「asp」がないか、ASP_LIST にない名前（" + item.asp + "）です");
-  } else if (isSafeToolboxUrl(item.url) && !asp.linkHosts.includes(getToolboxHostName(item.url))) {
-    problems.push("「url」のホスト名が " + asp.name + " の紹介リンクのホスト（" + asp.linkHosts.join("・") + "）ではありません");
+  }
+  if (!isFilledToolboxText(item.tag)) {
+    problems.push("「tag」が空です（ASPの管理画面でタグをコピーして貼ってください。貼るまで表示しません）");
+  } else if (asp !== undefined) {
+    problems.push.apply(problems, findAspTagProblems(item.tag, asp));
   }
   return problems;
 }
 
 /**
- * 道具1件の問題点を調べて、日本語の説明の一覧を返す。問題がなければ空の配列。計測用画像の問題はここでは調べない。
+ * 道具1件の問題点を調べて、日本語の説明の一覧を返す。問題がなければ空の配列。紹介リンクのタグ（中の画像も）は findAspTagProblems で調べる。
  * @param {*} item 道具1件
  * @param {object[]} validAsps 検査を通ったASPの一覧（validateAspList の validAsps）
  * @returns {string[]} 問題点の説明の一覧
@@ -213,40 +223,14 @@ function findToolboxItemProblems(item, validAsps) {
 }
 
 /**
- * 計測用画像のURL（beaconUrl）の問題点を調べる。書かれていなければ問題なし（空の文字）。
- * @param {object} item 形の検査を通った道具1件
- * @param {object[]} validAsps 検査を通ったASPの一覧
- * @returns {string} 問題点の説明。問題がなければ ""
- * @example findBeaconProblem({ linkType: "official", beaconUrl: "https://i.moshimo.com/x" }, []) // "紹介リンクではないので…"
- */
-function findBeaconProblem(item, validAsps) {
-  if (item.beaconUrl === undefined || item.beaconUrl === "") {
-    return "";
-  }
-  if (item.linkType !== "affiliate") {
-    return "紹介リンクではないので、計測用画像（beaconUrl）は置きません";
-  }
-  if (!isSafeToolboxUrl(item.beaconUrl)) {
-    return "計測用画像（beaconUrl）が https:// で始まっていないので、画像なしで表示します";
-  }
-  // 形の検査を通った紹介リンクなので、asp は必ず検査を通った ASP_LIST の中にある
-  const asp = findAspById(validAsps, item.asp);
-  if (!asp.beaconHosts.includes(getToolboxHostName(item.beaconUrl))) {
-    return "計測用画像（beaconUrl）のホスト名が " + asp.name + " の計測用のホストではないので、画像なしで表示します";
-  }
-  return "";
-}
-
-/**
  * 道具1件の、表示に使う写しを作る（元のデータは書き換えない）。
- * リンクなしなのに url がある・計測用画像が正しくない、という「消すほどではない問題」はここで直し、注意の文を返す。
+ * リンクなしなのに url がある、という「消すほどではない問題」はここで直し、注意の文を返す。
  * @param {object} item 形の検査を通った道具1件
- * @param {object[]} validAsps 検査を通ったASPの一覧
  * @returns {{ item: object, notices: string[] }} 表示に使う写しと、注意の文の一覧
- * @example cleanToolboxItem({ genre: "ai", name: "A", note: "B", linkType: "none", url: "https://x" }, [])
+ * @example cleanToolboxItem({ genre: "ai", name: "A", note: "B", linkType: "none", url: "https://x" })
  *          // { item: { genre: "ai", name: "A", note: "B", linkType: "none" }, notices: ["リンクなし（none）なのに…"] }
  */
-function cleanToolboxItem(item, validAsps) {
+function cleanToolboxItem(item) {
   const copy = Object.assign({}, item);
   const notices = [];
   if (copy.linkType === "none" && copy.url !== undefined && copy.url !== "") {
@@ -254,11 +238,6 @@ function cleanToolboxItem(item, validAsps) {
   }
   if (copy.linkType === "none") {
     delete copy.url;
-  }
-  const beaconProblem = findBeaconProblem(copy, validAsps);
-  if (beaconProblem !== "") {
-    notices.push(beaconProblem);
-    delete copy.beaconUrl;
   }
   return { item: copy, notices: notices };
 }
@@ -293,7 +272,7 @@ function validateToolbox(items, aspList) {
       result.problemReports.push({ position: position, problems: problems });
       return;
     }
-    const cleaned = cleanToolboxItem(item, aspResult.validAsps);
+    const cleaned = cleanToolboxItem(item);
     cleaned.notices.forEach(function (notice) {
       result.noticeReports.push({ position: position, notice: notice });
     });
@@ -305,7 +284,7 @@ function validateToolbox(items, aspList) {
 // Node.js（テスト）から require で使えるようにする（ブラウザでは何もしない）
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    TOOLBOX_BANNED_WORDS, getToolboxHostName, validateAspList, findToolboxItemProblems,
-    findBeaconProblem, cleanToolboxItem, validateToolbox
+    TOOLBOX_BANNED_WORDS, validateAspList, findToolboxItemProblems,
+    cleanToolboxItem, validateToolbox
   };
 }

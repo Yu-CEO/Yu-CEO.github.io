@@ -2,9 +2,11 @@
  * analytics_path.js：アクセス解析（GoatCounter）で「送ってよいか」と「送信用のURL」を決める計算だけのファイル（画面には触れない）
  * 主な関数：planPageView（設定とページの情報から、送るか・送信用URL・コンソールに出す文を決める）、
  *   isValidAnalyticsHost（送り先の形の確認）、buildPagePath（送るページの場所）、buildReferrerSite（参照元のサイト名だけ）、
- *   buildCountUrl（送信用URLの組み立て）、readEntryDate（日記の日付だけを取り出す）、isTrackingRefused（「トラッキングしない」の確認）
- * 送るのは「ページの場所（p）」「参照元のサイト名（r）」「キャッシュ回避の乱数（rnd）」の3つだけ（GoatCounter の /count の決まった名前）。
- * analytics_beacon.js から使われる。tests/analytics_path.test.js でテストする。
+ *   buildCountUrl（送信用URLの組み立て）、readEntryDate（日記の日付だけを取り出す）、isTrackingRefused（「トラッキングしない」の確認）、
+ *   planEventCount（リンクが押されたことを「短い名前」だけで数えるときの、送るか・送信用URL）
+ * 閲覧で送るのは「ページの場所（p）」「参照元のサイト名（r）」「キャッシュ回避の乱数（rnd）」の3つだけ（GoatCounter の /count の決まった名前）。
+ * 押された回数（イベント）で送るのは「名前（p）」「イベントの印（e=true）」「乱数（rnd）」だけ。
+ * analytics_beacon.js・pr_link_click.js から使われる。tests/analytics_path.test.js でテストする。
  */
 
 // 送り先として認める形：英小文字・数字・ハイフンのサイトコード ＋ ".goatcounter.com"。
@@ -19,6 +21,8 @@ const ANALYTICS_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // 参照元のサイト名として認める文字（読者の環境から来る値をそのまま外へ送らないため、形を確かめる）
 const ANALYTICS_REFERRER_PROTOCOL_PATTERN = /^[a-z][a-z0-9+.-]*:$/;
 const ANALYTICS_REFERRER_HOST_PATTERN = /^[a-z0-9.-]+$/;
+// 押された回数（イベント）の名前として認める形：英小文字・数字・ハイフンだけ（記事の題名・読者の情報などを名前に混ぜないため）
+const ANALYTICS_EVENT_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 // 送り先の設定が正しくないときに、コンソール（開発者用の画面）に出す文
 const ANALYTICS_HOST_WARNING = "計測の送り先の設定が正しくないため、計測していません。site_config.js の ANALYTICS_HOST を確認してください（例：サイトコード.goatcounter.com）";
 
@@ -161,10 +165,32 @@ function planPageView(config, page) {
   return { send: true, url: url, warning: "" };
 }
 
+/**
+ * リンクが押されたことを数えるかどうかと、送信用URLを決める。閲覧と同じ条件（計測を止めている・公開サイトでない・
+ * 「トラッキングしない」のときは送らない）に加えて、イベント名が決めた形（英小文字・数字・ハイフン）のときだけ送る。
+ * @param {object} config site_config.js の設定（planPageView と同じ）
+ * @param {object} page ページとブラウザの情報（planPageView と同じ）
+ * @param {string} eventName イベントの名前（例 "pr-book-01"）
+ * @returns {{ send: boolean, url: string, warning: string }} 送るか・送信用URL（送らないときは ""）・コンソールに出す文
+ * @example planEventCount(config, page, "pr-book-01") // { send: true, url: "https://abc.goatcounter.com/count?p=pr-book-01&e=true&rnd=a1", warning: "" }
+ */
+function planEventCount(config, page, eventName) {
+  const gate = planPageView(config, page);
+  if (!gate.send || typeof eventName !== "string" || !ANALYTICS_EVENT_NAME_PATTERN.test(eventName)) {
+    return { send: false, url: "", warning: gate.warning };
+  }
+  const url = "https://" + config.ANALYTICS_HOST + ANALYTICS_COUNT_PATH
+    + "?p=" + encodeURIComponent(eventName)
+    + "&e=true"
+    + "&rnd=" + encodeURIComponent(page.randomValue);
+  return { send: true, url: url, warning: "" };
+}
+
 // Node.js（テスト）から require で使えるようにする（ブラウザでは何もしない）
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     planPageView,
+    planEventCount,
     isValidAnalyticsHost,
     buildPagePath,
     readEntryDate,

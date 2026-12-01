@@ -1,5 +1,5 @@
 /*
- * toolbox.css：「Yuの道具箱」（ジャンルごとの折りたたみ・道具の行・PRの印・PR表示・ボタン・計測用画像の置き方・注意書き）。
+ * toolbox.css：「Yuの道具箱」（ジャンルごとの折りたたみ・道具の行・PRの印・PR表示・ボタン・ASPのタグの置き方・注意書き）。
  * 色の値は home_base.css。中身は js/toolbox_view.js が作る。クラス名に広告ブロックに消される言葉（ad・banner など）を使わない。
  */
 .tb-pr-notice{display:flex;gap:8px;align-items:center;margin:12px 0;padding:8px 12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);font-size:13px;font-weight:700}
@@ -16,6 +16,8 @@
 .tb-note{grid-column:1;font-size:var(--fs-note);color:var(--ink-sub);line-height:1.6}
 .tb-foot{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tb-btn{display:inline-flex;align-items:center;justify-content:center;min-width:88px;max-width:9em;min-height:44px;padding:4px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);font-size:var(--fs-note);font-weight:800;line-height:1.4;text-align:center;text-decoration:none}
-/* 計測用画像（1×1）は場所を取らせない。読み込みは止めないので display:none にはしない */
-.tb-beacon{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .tb-disclaimer{margin-top:12px;font-size:var(--fs-note);color:var(--ink-sub)}
+/* ASPのタグ（紹介リンク）を置く場所。a を公式のボタン（.tb-btn）と同じ形に見せる。タグの中身は変えない。計測用の1×1画像は場所を取らせない */
+.tb-tag{position:relative}
+.tb-tag a{display:inline-flex;align-items:center;justify-content:center;min-width:88px;max-width:9em;min-height:44px;padding:4px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--fs-note);font-weight:800;line-height:1.4;text-align:center;text-decoration:none}
+.tb-tag img{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
