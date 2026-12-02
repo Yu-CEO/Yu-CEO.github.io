@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" role="img" aria-labelledby="t">
+<title id="t">案の数と、Yuの答え</title>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2563a8"/></marker>
+</defs>
+<rect width="300" height="190" rx="12" fill="#f2f3f5"/>
+<rect x="40" y="12" width="220" height="42" rx="10" fill="#0f1626"/>
+<text x="150" y="33" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#ffffff">AIの案 25以上</text>
+<line x1="150" y1="56" x2="150" y2="70" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="74" width="220" height="42" rx="10" fill="#ffffff" stroke="#2563a8" stroke-width="1.5"/>
+<text x="150" y="95" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#0f1626">北極星3つに束ねた</text>
+<line x1="150" y1="118" x2="150" y2="132" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="136" width="220" height="42" rx="10" fill="#fff3c4" stroke="#a14a00" stroke-width="2"/>
+<text x="150" y="157" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="#a14a00">Yu「どれも微妙」</text>
+</svg>
