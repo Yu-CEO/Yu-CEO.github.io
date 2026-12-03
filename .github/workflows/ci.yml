@@ -74,17 +74,15 @@ jobs:
   # ---------------------------------------------------------------
   # ここから CD（自動公開）。チェックが合格し、main で、DEPLOY_PAGES が true のときだけ動く
   # ---------------------------------------------------------------
-  deploy:
+  # 公開するファイルをまとめて預けるジョブ（公開は次の deploy ジョブで行う）
+  # 預ける・公開するを1つのジョブで続けて行うと、預けた直後のファイルが見つからず失敗することがある
+  # （actions/deploy-pages の既知の不具合 #451。2026-12-03 に4回続けて失敗）ので、ジョブを2つに分ける
+  build:
     needs: check
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read      # コードを読む
-      pages: write        # GitHub Pages に公開する
-      id-token: write     # 公開のときの本人確認に使う
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -117,6 +115,17 @@ jobs:
         with:
           path: _site
 
+  # build で預けたファイルを GitHub Pages に公開するジョブ
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write        # GitHub Pages に公開する
+      id-token: write     # 公開のときの本人確認に使う
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       # 公開する
       - id: deployment
         uses: actions/deploy-pages@v4
