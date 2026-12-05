@@ -1,0 +1,39 @@
+/*
+ * home_today.css：「今日の1枚」のカード（見出し・塗れる絵・案内とボタン・「明日は別の絵になります」・役員のひとこと）。
+ * 色の値は home_base.css。絵は js/paint_view.js、文字は js/today_card_view.js が入れる。
+ * 動きは、線が描かれる1.1秒・最初の1滴・大ボタンで移ったときの枠1.5秒・塗り終えた紙ふぶきだけ（勝手に動き続けるものは置かない）。
+ */
+.today{border:2.5px solid var(--ink);border-radius:var(--radius);background:var(--card);box-shadow:6px 6px 0 var(--accent);overflow:hidden;scroll-margin-top:calc(var(--bar-h) + 12px)}
+.today.flash{outline:4px solid var(--accent);outline-offset:4px} /* 大ボタンで移ったとき1.5秒だけ枠を出す */
+.today-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px 10px;border-bottom:2.5px solid var(--ink)}
+.today-title{margin:0;font-size:var(--fs-today);font-weight:900;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-note);font-weight:700;color:var(--ink-sub)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+
+/* 塗れる絵。塗る前は白（fill 属性）で、塗ると js が fill を入れ替える */
+.canvas{position:relative}
+/* touch-action:pan-y：縦の指の動きはページのスクロールのまま、横になぞると塗れる */
+.canvas svg{display:block;width:100%;height:auto;max-height:46vh;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.canvas .region{stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;transition:fill .35s}
+.canvas .deco{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.canvas.draw .region,.canvas.draw .deco{stroke-dasharray:1;animation:draw-line 1.1s ease-out both}
+@keyframes draw-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.done{position:absolute;left:12px;right:12px;top:12px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);text-align:center;pointer-events:none}
+.done strong{display:block;font-size:21px;font-weight:900;line-height:1.4}
+.done span{font-size:var(--fs-note);color:var(--ink-sub)}
+.hint{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 6px 4px 14px;border-top:2.5px solid var(--ink);font-size:var(--fs-sub);font-weight:700}
+.hint span{margin-right:auto;min-width:0;line-height:1.4}
+.hint button{flex:none;min-height:var(--tap);padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);font-size:var(--fs-note);font-weight:800;cursor:pointer}
+.tomorrow{padding:8px 14px;border-top:1px solid var(--line);background:var(--accent-soft);font-size:var(--fs-sub);font-weight:700;text-align:center}
+
+/* 役員のひとこと（1日1つ・出典の日付つき） */
+.quote{padding:14px 14px 4px;border-top:2.5px solid var(--ink)}
+.quote-label{font-size:var(--fs-note);font-weight:800;color:var(--accent);letter-spacing:.04em}
+.quote-who{display:flex;align-items:center;gap:10px;margin-top:6px}
+.quote-who img{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.quote-name{min-width:0;font-size:var(--fs-sub);font-weight:800;line-height:1.4}
+.quote-name small{display:block;font-size:12px;font-weight:700;color:var(--ink-sub)}
+.quote-ai{flex:none;margin-left:auto;padding:0 8px;border-radius:6px;background:var(--ink);color:var(--card);font-size:11px;font-weight:800;line-height:1.8}
+.quote blockquote{margin:8px 0 4px;font-size:var(--fs-quote);font-weight:800;line-height:1.6;overflow-wrap:anywhere;word-break:auto-phrase}
+.quote-src{font-size:var(--fs-note);color:var(--ink-sub)}
+.quote a{display:inline-flex;align-items:center;min-height:var(--tap);font-size:var(--fs-sub);font-weight:800;color:var(--accent);text-underline-offset:4px}

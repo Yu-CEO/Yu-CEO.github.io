@@ -57,7 +57,8 @@ function assertNoExternalLoads(html, fileName) {
   const loadTags = html.match(/<(script|link|img)[^>]*>/g) || [];
   loadTags.forEach(function (tag) {
     // <link rel="canonical">（検索用の正式なURLの印）は何も読み込まないので対象外（requirements_seo.md 2-2）
-    if (/rel="canonical"/.test(tag)) {
+    // <link rel="alternate" hreflang>（日本語版・英語版の対応の印）も、何も読み込まないので対象外（requirements_trust.md AC-20）
+    if (/rel="(canonical|alternate)"/.test(tag)) {
       return;
     }
     assert.ok(!/(src|href)="(https?:)?\/\//.test(tag), fileName + " で外部を読み込んでいます：" + tag);
@@ -67,7 +68,8 @@ function assertNoExternalLoads(html, fileName) {
 test("AC-1：タブの名前・小見出し・見出し・説明が文言どおりで、資格の表記と最初の画面のLINEボタンがない", function () {
   assert.ok(INDEX_HTML.includes("<title>" + DISPLAY_NAME + "</title>"));
   const text = stripTags(INDEX_HTML);
-  assert.ok(text.includes("会社員 Yu｜AI仮想会社の社長"));
+  // 運営者の1行（2026-12-05 の信頼感の直し。「会社員 Yu｜…」の札は運営者の1行に替わった。表示名はタブの名前・共有カードに残る）
+  assert.ok(text.includes("会社員のYuが個人で運営しています。"));
   assert.ok(text.includes("会社員が、AI役員と会社を作ってる。"));
   assert.ok(text.includes("面倒な作業をAIと消しながら、小さな道具を作っています。"));
   assert.ok(!text.includes("国家資格"));
@@ -75,9 +77,9 @@ test("AC-1：タブの名前・小見出し・見出し・説明が文言どお�
   assert.ok(!/LINE|line-/.test(hero));
 });
 
-test("2026-11-28：「売上は、まだ0」を日付つきで出し、見送った文言（相談の受付・LINEの別の名前）はない", function () {
+test("2026-12-05：古くなる「売上は、まだ0です（日付）」の行は消え、見送った文言（相談の受付・LINEの別の名前）もない", function () {
   const text = stripTags(INDEX_HTML);
-  assert.ok(text.includes("売上は、まだ0です（2026.11.28時点）。"));
+  assert.ok(!text.includes("売上は、まだ0"));
   assert.ok(!text.includes("表計算の自動化の相談を受けます"));
   assert.ok(!text.includes("別の名前で参加できます"));
 });

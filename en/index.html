@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  en/index.html：英語版の入口。置くのは「運営者の1行・今日の1枚・写真で動画を作るボタン（日本語のページへ）・注意書き」だけ。
+  役員の区画・無料の道具の一覧・道具箱（PR）・広告は置かない（置くときは、英語の PR 表示と広告の注意書きの確認が先）。
+  見た目は ../css/ を日本語版と共有。流れは ../js/main_en.js、英語の文は ../js/paint_text_en.js・paint_names_en.js・officer_quotes_en.js。
+  今日の1枚の決め方は日本語版と同じ関数（../js/daily_today.js）なので、同じ日は同じ絵・同じ色・同じひとこと（英訳）になる。
+  ブラウザの言語で別のページへ移さない。選んだ言語を保存しない（上の帯のリンクを押したときだけ移る）。
+  CSP（読み込んでよい場所の制限）は日本語版から広告用の場所を外したもの。外部は Google タグマネージャーと計測の送り先だけ（広告は読み込まない）。
+  英語の文は日本語の意味を足さない・強めない。
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://yuceo.goatcounter.com https://www.googletagmanager.com https://*.google-analytics.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.google.com; font-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- ページの情報を送る範囲：ほかのサイトへ移るときに送るのはサイト名だけ -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="A personal site by an office worker, Yu. One new picture to color each day, the same for everyone.">
+<meta property="og:title" content="Yu | One new picture to color each day">
+<meta property="og:description" content="A personal site by an office worker, Yu. One new picture to color each day, the same for everyone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yu">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yu-ceo.github.io/assets/og/og_default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yu, an AI-generated avatar, working at a computer in a room at night">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://yu-ceo.github.io/en/">
+<link rel="canonical" href="https://yu-ceo.github.io/en/">
+<!-- 日本語版と英語版の対応（検索エンジン向け）。x-default は日本語版 -->
+<link rel="alternate" hreflang="ja" href="https://yu-ceo.github.io/">
+<link rel="alternate" hreflang="en" href="https://yu-ceo.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://yu-ceo.github.io/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yu | One new picture to color each day</title>
+<link rel="stylesheet" href="../css/home_base.css">
+<link rel="stylesheet" href="../css/home_hero.css">
+<link rel="stylesheet" href="../css/home_today.css">
+<link rel="stylesheet" href="../css/home_note.css">
+<link rel="stylesheet" href="../css/home_motion.css">
+</head>
+<body>
+
+<nav class="bar" aria-label="Site menu">
+  <a class="bar-logo" href="#top"><i aria-hidden="true"></i>Yu</a>
+  <!-- 言語の切り替え。押したときだけ移る（ブラウザの言語で勝手に移さない・選んだ言語は保存しない） -->
+  <a class="bar-link bar-lang" href="../" hreflang="ja" lang="ja">日本語</a>
+</nav>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hero-grid en">
+      <div class="g-intro">
+        <div class="owner">
+          <img src="../assets/yu_icon.webp" alt="Yu's avatar (an AI-generated image)" width="44" height="44">
+          <div class="owner-text">
+            <p class="owner-who">Run by Yu, an office worker, as a personal project.</p>
+            <p class="owner-what">One new picture to color each day, the same for everyone.</p>
+            <p class="owner-meta"><span>Yu's picture is an AI-generated avatar (no real face).</span><span id="last-updated" hidden></span></p>
+          </div>
+        </div>
+      </div>
+      <!-- Today's picture。文字は ../js/today_card_view.js、線画は ../js/paint_view.js が入れる -->
+      <div class="g-today">
+        <div class="today" id="today" tabindex="-1">
+          <div class="today-head">
+            <h1 class="today-title" id="today-title"></h1>
+            <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
+          </div>
+          <div class="canvas" id="canvas">
+            <svg id="art" viewBox="0 0 360 260" role="img" aria-label="Coloring picture"></svg>
+            <div class="done" id="paint-done" role="status" hidden>
+              <strong>See? You did it.</strong>
+              <span>A new picture tomorrow.</span>
+            </div>
+          </div>
+          <div class="hint">
+            <span id="paint-hint" aria-live="polite"></span>
+            <button type="button" id="paint-auto"></button>
+          </div>
+          <p class="tomorrow" id="today-tomorrow"></p>
+          <div class="quote" id="today-quote" hidden>
+            <p class="quote-label" id="today-quote-label"></p>
+            <p class="quote-who">
+              <img id="today-quote-face" src="" alt="" width="40" height="40">
+              <span class="quote-name"><span id="today-quote-name"></span><small id="today-quote-role"></small></span>
+              <span class="quote-ai">AI-generated</span>
+            </p>
+            <blockquote id="today-quote-text"></blockquote>
+            <p class="quote-src" id="today-quote-source"></p>
+            <a id="today-quote-link" href="../diary/" hreflang="ja"></a>
+          </div>
+        </div>
+      </div>
+      <!-- 写真で動画を作る（日本語のページ）と、押すと何が起きるか・送られないもの -->
+      <div class="g-photo">
+        <div class="photo">
+          <p class="photo-label">Coloring Theater (another page, in Japanese)</p>
+          <a class="btn btn-sub" href="../nurie/" hreflang="ja">Make a coloring video from your photo (Japanese) ›</a>
+          <ul class="safe-list">
+            <li><span>Pick a photo and it turns into a coloring video, right on this device.</span></li>
+            <li><span>Your photo is not sent anywhere.</span></li>
+            <li><span>Free. No sign-up.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 注意書き：日本語版の注意書きの英訳（計算ツール・アクセス解析）。広告は置かないので広告の段落はない -->
+<footer class="note" id="note">
+  <p>The calculators on this site only calculate from the numbers you enter. They are not advice to buy or sell any product, and they do not promise any future result. All calculations run on your device, and nothing you enter is sent anywhere. Please make your own decisions, and ask a professional if needed.</p>
+  <p>To learn how many times each page is viewed and which sites visitors come from, this site uses analytics services (GoatCounter, and Google Tag Manager / Google Analytics). When you open a page, these services receive information such as the page address, the site you came from, your IP address, and your browser type. Google's services may use cookies. We do not collect information that identifies you. If your browser is set to "Do Not Track", your visit is not counted.</p>
+</footer>
+
+<!-- 読み込む順番に意味がある：設定とデータ → 表示の部品 → 最後に流れ（main_en.js）。defer（HTMLを読み終えてから、書いた順に動かす）。 -->
+<script src="../js/site_config.js" defer></script>
+<script src="../js/confetti.js" defer></script>
+<script src="../js/paint_data.js" defer></script>
+<script src="../js/paint_view.js" defer></script>
+<script src="../js/paint_names_en.js" defer></script>
+<script src="../js/paint_text_en.js" defer></script>
+<script src="../js/diary_day.js" defer></script>
+<script src="../js/diary_load.js" defer></script>
+<script src="../js/officer_data.js" defer></script>
+<script src="../js/officer_quotes_en.js" defer></script>
+<script src="../js/daily_today.js" defer></script>
+<script src="../js/today_card_view.js" defer></script>
+<script src="../js/last_updated_view.js" defer></script>
+<script src="../js/main_en.js" defer></script>
+<!-- アクセス解析は最後に読み込む（失敗しても、ほかの表示に影響させないため）。広告（AdSense）は読み込まない -->
+<script src="../js/gtm_loader.js" defer></script>
+<script src="../js/analytics_path.js" defer></script>
+<script src="../js/analytics_beacon.js" defer></script>
+<script src="../js/analytics_main.js" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /*
- * home_tools.css：無料の道具の一覧・LINE の区画・締めくくり・ページ最下部の注意書き。
+ * home_tools.css：無料の道具の一覧・LINE の区画・締めくくり。ページ最下部の注意書きは home_note.css。
  * 色の値は home_base.css。道具の行は js/tools_view.js が作る。
  */
 .tools{border-top:1px solid var(--line)}
@@ -19,6 +19,3 @@
 .end{text-align:center}
 .end h2{font-size:clamp(28px,8vw,40px)}
 .end .btn{margin-top:14px}
-
-.note{padding:28px 0 calc(64px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:var(--fs-note);color:var(--ink-sub)}
-.note p{max-width:var(--max);margin:0 auto 10px;padding:0 var(--gutter)}

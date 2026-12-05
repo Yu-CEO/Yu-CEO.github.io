@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <!--
-  index.html：入口ページの骨組みだけを書くファイル。上から ①何の人か＋指で塗れる絵＋ぬりえのボタン ②AI役員 ③日記 ④無料の道具 ⑤LINE ⑥道具箱（PR） ⑦締めくくり ⑧注意書き。
-  見た目は css/home_base.css（色と大きさの値・共通）・home_hero.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_motion.css。
-  塗れる絵は js/paint_data.js・paint_view.js（開くたびの色と絵は daily_pick.js、紙ふぶきは confetti.js）、日数は company_days.js、
+  index.html：入口ページの骨組みだけを書くファイル。上から ①運営者の1行＋大ボタン＋今日の1枚（指で塗れる絵）＋写真のボタン ②AI役員 ③日記 ④無料の道具 ⑤LINE ⑥道具箱（PR） ⑦締めくくり ⑧注意書き。
+  見た目は css/home_base.css（色と大きさの値・共通）・home_hero.css・home_today.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_motion.css。
+  英語版の入口は en/index.html（置くのは運営者の1行・今日の1枚・写真のボタン・注意書きだけ）。上の帯の「English」で移る。
+  今日の1枚（日本時間の1日ごとに1つ・全員が同じ）は js/daily_today.js が決め、js/paint_data.js・paint_view.js・today_card_view.js・paint_text_ja.js が出す（紙ふぶきは塗り終えたときだけ confetti.js）。
+  最終更新は js/last_updated_view.js、日数は company_days.js、
   役員の発言は officer_data.js・officer_view.js、日記は diary_latest_panel.js・diary_recent_view.js（と diary_*.js）、
   道具は tools_data.js・tools_validate.js・tools_view.js、設定（URL）は site_config.js、道具箱は toolbox_*.js、流れは main.js。
   最新の日記は diary/entries/ のデータを読み込むので、公開サイト（https）か手元のサーバーで開いたときだけ出る。
@@ -23,19 +25,23 @@
 <!-- ページの情報を送る範囲：ほかのサイトへ移るときに送るのはサイト名だけ（?date= などを送らない） -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- 共有カードと検索用の説明（requirements_seo.md）。画面には出ない。画像・URL は https://yu-ceo.github.io/ で始まる絶対URL。 -->
-<meta name="description" content="会社員エンジニアのYuが、AI役員と自分の会社を作る実録。写真が塗り絵の動画になる無料の「ぬりえシアター」と、AI役員会議の日記を置いています。">
+<meta name="description" content="会社員のYuが、AI役員と自分の会社を作る実録。写真が塗り絵の動画になる無料の「ぬりえシアター」と、AI役員会議の日記を置いています。">
 <meta property="og:title" content="Yu｜AI仮想会社の社長">
-<meta property="og:description" content="会社員エンジニアのYuが、AI役員と自分の会社を作る実録。写真が塗り絵の動画になる無料の「ぬりえシアター」と、AI役員会議の日記を置いています。">
+<meta property="og:description" content="会社員のYuが、AI役員と自分の会社を作る実録。写真が塗り絵の動画になる無料の「ぬりえシアター」と、AI役員会議の日記を置いています。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Yu｜AI仮想会社の社長">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:image" content="https://yu-ceo.github.io/assets/og/og_default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="夜の部屋でパソコンに向かうYu（AIで作ったアバター）と、『Yu｜AI仮想会社の社長』『AI役員会議で人生を変えにいく、会社員エンジニアの実録』の文字">
+<meta property="og:image:alt" content="夜の部屋でパソコンに向かうYu（AIで作ったアバター）と、『Yu｜AI仮想会社の社長』『AI役員会議で人生を変えにいく、会社員の実録』の文字">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://yu-ceo.github.io/">
 <link rel="canonical" href="https://yu-ceo.github.io/">
+<!-- 日本語版と英語版の対応（検索エンジン向け）。x-default は日本語版 -->
+<link rel="alternate" hreflang="ja" href="https://yu-ceo.github.io/">
+<link rel="alternate" hreflang="en" href="https://yu-ceo.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://yu-ceo.github.io/">
 <!-- Google Search Console の所有権の確認（公開されてよい値）。消すと確認が外れるので消さない -->
 <meta name="google-site-verification" content="DRMRNizrtKxoNGWkSGP-5yyrqOF_DW4ScWJ_Nh_0c70">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -43,45 +49,88 @@
 <!-- home_base.css（色と大きさの値）を先に読み込む。home_motion.css（PC幅・動きを減らす設定）は最後 -->
 <link rel="stylesheet" href="css/home_base.css">
 <link rel="stylesheet" href="css/home_hero.css">
+<link rel="stylesheet" href="css/home_today.css">
 <link rel="stylesheet" href="css/home_officers.css">
 <link rel="stylesheet" href="css/home_diary.css">
 <link rel="stylesheet" href="css/home_tools.css">
 <link rel="stylesheet" href="css/toolbox.css">
+<link rel="stylesheet" href="css/home_note.css">
 <link rel="stylesheet" href="css/home_motion.css">
 </head>
 <body>
 
 <nav class="bar" aria-label="サイトのメニュー">
   <a class="bar-logo" href="#top"><i aria-hidden="true"></i>Yu</a>
+  <!-- 言語の切り替え。押したときだけ移る（ブラウザの言語で勝手に移さない・選んだ言語は保存しない） -->
+  <a class="bar-link bar-lang" href="en/" hreflang="en" lang="en">English</a>
   <a class="bar-link" id="bar-tiktok" target="_blank" rel="noopener" hidden>TikTok</a>
 </nav>
 
 <main>
-  <!-- ① 何の人か ＋ ぬりえシアターの入口。文言を変えるときはここを直す -->
+  <!-- ① 運営者の1行 → 見出し → 一番大きいボタン → 今日の1枚 → 写真のボタン。文言を変えるときはここを直す -->
   <section class="hero" id="top">
-    <div class="wrap">
-      <div class="hero-text">
-        <p class="who">会社員 Yu｜AI仮想会社の社長 <b id="company-days" hidden></b></p>
+    <div class="hero-grid">
+      <div class="g-intro">
+        <div class="owner">
+          <img src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="44" height="44">
+          <div class="owner-text">
+            <p class="owner-who">会社員のYuが個人で運営しています。</p>
+            <p class="owner-what">AIと作った無料の道具と、AI役員会議の日記を置いています。</p>
+            <p class="owner-meta"><span>Yuの画像はAIで作ったアバターです（顔出しなし）</span><span id="last-updated" hidden></span></p>
+          </div>
+        </div>
+        <p class="who"><b id="company-days" hidden></b></p>
         <h1><span class="hero-line"><span class="nowrap-unit">会社員が、</span><span class="nowrap-unit">AI役員と</span></span><span class="hero-line"><em>会社を作ってる。</em></span></h1>
-        <p class="lead">面倒な作業をAIと消しながら、小さな道具を作っています。下の絵は、その1つ「ぬりえ」のお試しです。</p>
+        <p class="lead">面倒な作業をAIと消しながら、小さな道具を作っています。</p>
       </div>
-      <div class="hero-art">
-        <!-- 線画は js/paint_view.js が作る -->
-        <div class="canvas" id="canvas">
-          <svg id="art" viewBox="0 0 360 260" role="img" aria-label="塗り絵の絵"></svg>
-          <div class="done" id="paint-done" role="status" hidden>
-            <strong>ほら、意外とやれた。</strong>
-            <span>下のボタンで、あなたの写真でも。</span>
+      <!-- 一番大きいボタン：同じページの「今日の1枚」へ移るだけ（写真も通信も使わない。js/today_jump.js） -->
+      <div class="g-cta">
+        <a class="btn btn-main" id="go-today" href="#today"><span class="arrow" aria-hidden="true">↓</span><span>今日の1枚を塗る<small>（写真なし）</small></span></a>
+      </div>
+      <!-- 今日の1枚。文字は js/today_card_view.js、線画は js/paint_view.js が入れる -->
+      <div class="g-today">
+        <div class="today" id="today" tabindex="-1">
+          <div class="today-head">
+            <h2 class="today-title" id="today-title"></h2>
+            <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
+          </div>
+          <div class="canvas" id="canvas">
+            <svg id="art" viewBox="0 0 360 260" role="img" aria-label="塗り絵の絵"></svg>
+            <div class="done" id="paint-done" role="status" hidden>
+              <strong>ほら、意外とやれた。</strong>
+              <span>下のボタンで、あなたの写真でも。</span>
+            </div>
           </div>
           <div class="hint">
-            <span id="paint-hint" aria-live="polite">指でさわると色がつく</span>
-            <button type="button" id="paint-auto">おまかせで塗る</button>
+            <span id="paint-hint" aria-live="polite"></span>
+            <button type="button" id="paint-auto"></button>
+          </div>
+          <p class="tomorrow" id="today-tomorrow"></p>
+          <!-- AI役員のひとこと（1日1つ・全員同じ）。出せないときは js が隠す -->
+          <div class="quote" id="today-quote" hidden>
+            <p class="quote-label" id="today-quote-label"></p>
+            <p class="quote-who">
+              <img id="today-quote-face" src="" alt="" width="40" height="40">
+              <span class="quote-name"><span id="today-quote-name"></span><small id="today-quote-role"></small></span>
+              <span class="quote-ai">AIの発言</span>
+            </p>
+            <blockquote id="today-quote-text"></blockquote>
+            <p class="quote-src" id="today-quote-source"></p>
+            <a id="today-quote-link" href="diary/"></a>
           </div>
         </div>
       </div>
-      <div class="hero-cta">
-        <a class="btn btn-main" href="nurie/">自分の写真で動画を作る ›</a>
-        <p class="safe">無料・登録なし・保存できる。写真はどこにも送りません</p>
+      <!-- 2番目のボタンと、押すと何が起きるか・送られないもの（本文と同じ大きさ） -->
+      <div class="g-photo">
+        <div class="photo">
+          <p class="photo-label">ぬりえシアター（別のページ）</p>
+          <a class="btn btn-sub" href="nurie/">自分の写真で動画を作る ›</a>
+          <ul class="safe-list">
+            <li><span>写真を選ぶと、この端末の中で塗り絵の動画になります</span></li>
+            <li><span>写真はどこにも送られません</span></li>
+            <li><span>無料・登録なし</span></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -113,8 +162,7 @@
     <div class="wrap reveal">
       <p class="kicker">経営会議の日記</p>
       <h2 id="diary-title"><span class="nowrap-unit">うまくいかない日も、</span><span class="nowrap-unit">そのまま。</span></h2>
-      <!-- 「売上は、まだ0」と日付は自動で変わらないので、受注したら手で直す -->
-      <p class="desc"><span id="diary-count-area" hidden>日記<span id="diary-count"></span>本。</span>売上は、まだ0です<span class="nowrap-unit">（2026.11.28時点）。</span></p>
+      <p class="desc"><span id="diary-count-area" hidden>日記<span id="diary-count"></span>本。</span></p>
 
       <div id="diary-ok" hidden>
         <a class="latest" id="diary-latest-card" href="diary/"></a>
@@ -192,6 +240,11 @@
 <script src="js/reveal_motion.js" defer></script>
 <script src="js/hash_jump.js" defer></script>
 <script src="js/daily_pick.js" defer></script>
+<script src="js/daily_today.js" defer></script>
+<script src="js/paint_text_ja.js" defer></script>
+<script src="js/today_card_view.js" defer></script>
+<script src="js/today_jump.js" defer></script>
+<script src="js/last_updated_view.js" defer></script>
 <script src="js/confetti.js" defer></script>
 <script src="js/paint_data.js" defer></script>
 <script src="js/paint_view.js" defer></script>

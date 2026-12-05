@@ -1,16 +1,15 @@
 /*
  * main.js：入口。ページを開いたときの流れだけを書く
- * 1. 今日の色と絵を選び（daily_pick.js）、塗れる絵を始める（paint_view.js）。会社づくりの日数を出す（company_days.js）
+ * 1. 日本時間の日付で「今日の1枚」の色・絵・ひとことを決め（daily_today.js）、塗れる絵（paint_view.js）とカードの文字（today_card_view.js）を出す。
+ *    大ボタンで今日の1枚へ移る（today_jump.js）。会社づくりの日数を出す（company_days.js）
  * 2. AI役員の顔と発言を出す（officer_view.js）
  * 3. 無料の道具の一覧（tools_view.js）、設定のURLで TikTok・Zenn・LINE の出し分け（link_button.js）、道具箱（toolbox_view.js）
- * 4. 紙ふぶき・下から出る動き（confetti.js・reveal_motion.js）、URLの # の場所への移動（hash_jump.js）
- * 5. 最新の日記と前の3件を読み込む（diary_latest_panel.js）。失敗したら「もう一度読み込む」でやり直せる
+ * 4. 下から出る動き（reveal_motion.js）、URLの # の場所への移動（hash_jump.js）。開いたときの紙ふぶきは出さない（紙ふぶきは塗り終えたときだけ）
+ * 5. 最新の日記と前の3件を読み込み、「最終更新」も出す（diary_latest_panel.js・last_updated_view.js）。失敗したら「もう一度読み込む」でやり直せる
  * index.html の最後に読み込まれる。
  */
 
-const OPENING_CONFETTI = 24; // 開いたときの紙ふぶきの枚数
-
-// 前回と違う番号を選んで返す（保存場所は端末の中だけ）
+// AI役員の区画で最初に出す発言の番号を、前回と違うものにして返す（保存場所は端末の中だけ）
 function pickForThisVisit(key, count) {
   return pickNewIndex(key, count, Math.random, function () {
     return window.localStorage;
@@ -19,7 +18,10 @@ function pickForThisVisit(key, count) {
 
 // 日記の区画を読み込む（読み直しにも使う）
 function loadHomeDiary() {
-  showLatestDiary("diary/entries/", { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" }).then(function (shown) {
+  const paths = { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" };
+  showLatestDiary("diary/entries/", paths, function (latestDate) {
+    showLastUpdated(latestDate, PAINT_TEXT_JA);
+  }).then(function (shown) {
     // 日記が出ると下の区画の位置がずれるので、URLの # の場所へ移動し直す
     if (shown) {
       jumpToHashTarget();
@@ -27,9 +29,19 @@ function loadHomeDiary() {
   });
 }
 
-const themeIndex = pickForThisVisit("home-theme", PAINT_PALETTES.length);
-document.body.classList.add("theme-" + themeIndex);
-startPaintCanvas(PAINT_SCENES[pickForThisVisit("home-scene", PAINT_SCENES.length)], PAINT_PALETTES[themeIndex]);
+// 今日の1枚：日本時間の日付で、絵・色・ひとことが決まる（全員が同じ。端末には何も保存しない）
+const todayPick = pickDailyToday(Date.now(), PAINT_SCENES.length, PAINT_PALETTES.length, OFFICER_QUOTES);
+document.body.classList.add("theme-" + todayPick.paletteIndex);
+startPaintCanvas(PAINT_SCENES[todayPick.sceneIndex], PAINT_PALETTES[todayPick.paletteIndex], PAINT_TEXT_JA);
+showTodayCard({
+  text: PAINT_TEXT_JA,
+  date: todayPick.date,
+  paletteName: PAINT_PALETTES[todayPick.paletteIndex].name,
+  quote: todayPick.quoteIndex === null ? null : OFFICER_QUOTES[todayPick.quoteIndex],
+  paths: { facePath: "assets/faces/", entryPage: "diary/entry.html" },
+  linkLanguage: ""
+});
+bindTodayJump("go-today", "today");
 showCompanyDays(new Date());
 showOfficers(OFFICER_QUOTES, pickForThisVisit("home-officer", OFFICER_QUOTES.length));
 
@@ -41,7 +53,6 @@ applyLinkButton("line-official", SITE_CONFIG.LINE_OFFICIAL_URL);
 setPanelVisible("line-panel", decideLineButtons(SITE_CONFIG.LINE_OPENCHAT_URL, SITE_CONFIG.LINE_OFFICIAL_URL).showPanel);
 showToolbox(TOOLBOX_DATA, ASP_LIST);
 
-dropConfetti(OPENING_CONFETTI, PAINT_PALETTES[themeIndex].fills);
 startRevealMotion();
 jumpToHashTarget();
 document.getElementById("diary-retry").addEventListener("click", loadHomeDiary);

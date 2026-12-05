@@ -1,0 +1,5 @@
+/*
+ * home_note.css：ページ最下部の注意書き（日本語版・英語版で共有）。色の値は home_base.css。
+ */
+.note{padding:28px 0 calc(64px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:var(--fs-note);color:var(--ink-sub)}
+.note p{max-width:var(--max);margin:0 auto 10px;padding:0 var(--gutter)}

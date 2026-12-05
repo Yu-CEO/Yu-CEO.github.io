@@ -137,13 +137,18 @@ function showEntries(folder, paths, dates) {
  * 日記を読み込んで区画に出す。0件なら「最初の日記は…」、読み込めなければ失敗の表示。
  * @param {string} folder diary/entries/ の場所
  * @param {{ entryPage: string, heroFolder: string }} paths 場所の設定
+ * @param {function(string|null): void} [onLatestDate] 一番新しい日付（読めない・0件のときは null）を受け取る関数。
+ *   「最終更新」の表示に使う（日記の一覧を2回読み込まないため）
  * @returns {Promise<boolean>} 最新の日記を出せたら true
- * @example showLatestDiary("diary/entries/", { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" })
+ * @example showLatestDiary("diary/entries/", { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" }, function (latest) {})
  */
-function showLatestDiary(folder, paths) {
+function showLatestDiary(folder, paths, onLatestDate) {
   showDiaryState("loading");
   showDiaryCount(null);
   return loadDiaryIndex(folder).then(function (dates) {
+    if (typeof onLatestDate === "function") {
+      onLatestDate(dates !== null && dates.length > 0 ? dates[0] : null);
+    }
     if (dates === null) {
       showDiaryState("failed");
       return false;

@@ -1,29 +1,47 @@
 /*
- * home_hero.css：最初の画面（何の人か・指で塗れる絵・ぬりえシアターのボタン）。
- * 色の値は home_base.css。絵の中身は js/paint_data.js、塗る操作は js/paint_view.js。
+ * home_hero.css：最初の画面（運営者の1行・見出し・一番大きいボタン・写真のボタンと3項目）の並びと見た目。
+ * スマホは1列（運営者→見出し→大ボタン→今日の1枚→写真のボタン）、PC（960px以上）は2列（左：運営者・大ボタン・写真／右：今日の1枚）。
+ * 右で切れないよう、列は minmax(0,1fr)（中身の長さに引きずられて広がらない）にし、中の部品に min-width:0 をつける。
+ * 色の値は home_base.css。今日の1枚のカードは home_today.css。
  */
-.hero{padding:14px 0 28px}
-.who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;font-weight:700;color:var(--ink-sub)}
-.who b{padding:1px 10px;border-radius:999px;background:var(--ink);color:var(--card);font-size:12px}
+.hero{padding:14px 0 32px}
+.hero-grid{max-width:var(--max);margin:0 auto;padding:0 var(--gutter);display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "cta" "today" "photo"}
+.hero-grid.en{grid-template-areas:"intro" "today" "photo"}
+.g-intro{grid-area:intro;min-width:0}
+.g-cta{grid-area:cta;min-width:0}
+.g-today{grid-area:today;min-width:0}
+.g-photo{grid-area:photo;min-width:0}
+@media (min-width:960px){
+  .hero{padding:36px 0 56px}
+  .hero-grid{max-width:var(--max-wide);column-gap:56px;row-gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto 1fr;grid-template-areas:"intro today" "cta today" "photo today";align-items:start}
+  .hero-grid.en{grid-template-rows:auto 1fr;grid-template-areas:"intro today" "photo today"}
+}
+
+/* 運営者の1行（一番上）。顔写真ではなくAIのアバターだと、すぐ横に書く。行間は少し広め（CEO承認時の直し） */
+.owner{display:flex;gap:12px;align-items:flex-start;padding:14px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.owner img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)}
+.owner-text{min-width:0}
+.owner-who{font-size:15px;font-weight:800;line-height:1.7}
+.owner-what{margin-top:4px;font-size:var(--fs-sub);color:var(--ink-sub);line-height:1.75}
+.owner-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:var(--fs-note);color:var(--ink-sub);line-height:1.7}
+.owner-meta span{overflow-wrap:anywhere}
+.who{margin-top:14px}
+.who b{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--ink);color:var(--card);font-size:12px;font-weight:700}
 h1{margin:6px 0 4px;font-size:var(--fs-h1);font-weight:900;letter-spacing:-.01em}
 h1 .hero-line{display:block}
 h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
 .lead{font-size:var(--fs-sub);color:var(--ink-sub);line-height:1.6}
 
-/* 塗れる絵。塗る前は白（fill 属性）で、塗ると js が fill を入れ替える */
-.canvas{position:relative;margin:12px 0 0;border:2.5px solid var(--ink);border-radius:var(--radius);background:var(--card);overflow:hidden;box-shadow:6px 6px 0 var(--accent)}
-/* touch-action:pan-y：縦の指の動きはページのスクロールのまま、横になぞると塗れる */
-.canvas svg{display:block;width:100%;height:auto;max-height:46vh;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.canvas .region{stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;transition:fill .35s}
-.canvas .deco{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
-.canvas.draw .region,.canvas.draw .deco{stroke-dasharray:1;animation:draw-line 1.1s ease-out both}
-@keyframes draw-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.hint{display:flex;align-items:center;gap:8px;min-height:52px;padding:3px 6px 3px 12px;border-top:2.5px solid var(--ink);font-size:13px;font-weight:700}
-.hint span{margin-right:auto;line-height:1.4}
-.hint button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);font-size:13px;font-weight:800;cursor:pointer}
-.done{position:absolute;left:12px;right:12px;top:12px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);text-align:center;pointer-events:none;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
-.done strong{display:block;font-size:22px;font-weight:900;line-height:1.4}
-.done span{font-size:13px;color:var(--ink-sub)}
-@keyframes pop{from{opacity:0;transform:scale(.7)}}
-.hero .btn{margin-top:16px}
-.safe{margin-top:6px;text-align:center;font-size:var(--fs-note);color:var(--ink-sub)}
+/* ボタン：一番大きいのは今日の色・白文字・下に墨の影。写真のボタンは白地で一回り小さい */
+.btn-main{background:var(--accent);border-color:var(--accent);color:var(--card);font-size:17px;box-shadow:0 4px 0 var(--ink)}
+.btn-main small{font-size:14px;font-weight:700}
+.btn-sub{min-height:var(--btn-h-sub);font-size:15px;border-width:2px}
+.arrow{display:inline-block;width:1em;text-align:center}
+
+/* 写真で動画を作る：押すと何が起きるか・送られないものを、本文と同じ大きさで並べる */
+.photo{padding:14px;border-radius:var(--radius);background:var(--safe-bg)}
+.photo-label{margin-bottom:8px;font-size:var(--fs-note);font-weight:800;color:var(--ink-sub)}
+.safe-list{list-style:none;padding:0;margin-top:10px}
+.safe-list li{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:var(--fs-body);line-height:1.55}
+.safe-list li::before{content:"✓";flex:none;display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin-top:4px;border-radius:50%;background:var(--ink);color:var(--card);font-size:12px;font-weight:900;line-height:1}
+.safe-list span{min-width:0;overflow-wrap:anywhere}
