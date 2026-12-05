@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 290" role="img" aria-labelledby="t">
+<title id="t">Yuの一言ごとに変わった形</title>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2563a8"/></marker>
+</defs>
+<rect width="300" height="290" rx="12" fill="#f2f3f5"/>
+<rect x="40" y="10" width="220" height="38" rx="10" fill="#0f1626"/>
+<text x="150" y="29" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#ffffff">3つから選ぶ</text>
+<line x1="150" y1="50" x2="150" y2="60" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="62" width="220" height="38" rx="10" fill="#ffffff" stroke="#2563a8" stroke-width="1.5"/>
+<text x="150" y="81" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#0f1626">すごろく＋カード</text>
+<line x1="150" y1="102" x2="150" y2="112" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="114" width="220" height="38" rx="10" fill="#ffffff" stroke="#2563a8" stroke-width="1.5"/>
+<text x="150" y="133" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#0f1626">ライバルと対戦</text>
+<line x1="150" y1="154" x2="150" y2="164" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="166" width="220" height="38" rx="10" fill="#ffffff" stroke="#2563a8" stroke-width="1.5"/>
+<text x="150" y="185" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#0f1626">1本の道の盤</text>
+<line x1="150" y1="206" x2="150" y2="216" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="218" width="220" height="44" rx="10" fill="#fff3c4" stroke="#a14a00" stroke-width="2"/>
+<text x="150" y="240" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="#a14a00">親子で遊べる</text>
+</svg>
