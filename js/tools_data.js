@@ -18,6 +18,12 @@ const TOOLS_DATA = [
     imageAlt: "AI役員会議おためしの最初の画面"
   },
   {
+    name: "おみせ すごろく",
+    description: "親子で遊べるすごろくです。お店を育てて、ミニゲームで星を集めます（作り話のゲームです）",
+    url: "https://yu-ceo.github.io/ai-board-game/",
+    status: "公開中"
+  },
+  {
     name: "ぬりえシアター",
     description: "写真が、色の入っていく動画になります",
     url: "https://yu-ceo.github.io/nurie/",
