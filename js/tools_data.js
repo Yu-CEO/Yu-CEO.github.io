@@ -21,7 +21,9 @@ const TOOLS_DATA = [
     name: "おみせ すごろく",
     description: "親子で遊べるすごろくです。お店を育てて、ミニゲームで星を集めます（作り話のゲームです）",
     url: "https://yu-ceo.github.io/ai-board-game/",
-    status: "公開中"
+    status: "公開中",
+    image: "assets/tool_ai_board_game.jpg",
+    imageAlt: "おみせ すごろくの最初の画面（お店と となりの強さを選ぶ）"
   },
   {
     name: "ぬりえシアター",
