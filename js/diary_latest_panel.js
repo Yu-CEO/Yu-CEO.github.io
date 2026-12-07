@@ -134,17 +134,15 @@ function showEntries(folder, paths, dates) {
 }
 
 /**
- * 日記を読み込んで区画に出す。0件なら「最初の日記は…」、読み込めなければ失敗の表示。
+ * 日記の一覧と最新の日記を読み込み、状態（出せた・失敗・0件）ごとの表示にする。
+ * 読み込みの失敗は fetchJsonOrNull が null にするが、表示の途中の失敗はここでは受け止めない（showLatestDiary が受け止める）。
  * @param {string} folder diary/entries/ の場所
  * @param {{ entryPage: string, heroFolder: string }} paths 場所の設定
- * @param {function(string|null): void} [onLatestDate] 一番新しい日付（読めない・0件のときは null）を受け取る関数。
- *   「最終更新」の表示に使う（日記の一覧を2回読み込まないため）
+ * @param {function(string|null): void} [onLatestDate] 一番新しい日付を受け取る関数
  * @returns {Promise<boolean>} 最新の日記を出せたら true
- * @example showLatestDiary("diary/entries/", { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" }, function (latest) {})
+ * @example loadAndShowDiary("diary/entries/", { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" })
  */
-function showLatestDiary(folder, paths, onLatestDate) {
-  showDiaryState("loading");
-  showDiaryCount(null);
+function loadAndShowDiary(folder, paths, onLatestDate) {
   return loadDiaryIndex(folder).then(function (dates) {
     if (typeof onLatestDate === "function") {
       onLatestDate(dates !== null && dates.length > 0 ? dates[0] : null);
@@ -159,6 +157,27 @@ function showLatestDiary(folder, paths, onLatestDate) {
       return false;
     }
     return showEntries(folder, paths, dates);
+  });
+}
+
+/**
+ * 日記を読み込んで区画に出す。0件なら「最初の日記は…」、読み込めなければ失敗の表示。
+ * 表示の途中で何かが失敗しても、Promise（あとで結果が返る約束）が捕まえられないまま
+ * 「Uncaught (in promise)」にならないよう、ここで受け止めて失敗の表示にする。
+ * @param {string} folder diary/entries/ の場所
+ * @param {{ entryPage: string, heroFolder: string }} paths 場所の設定
+ * @param {function(string|null): void} [onLatestDate] 一番新しい日付（読めない・0件のときは null）を受け取る関数。
+ *   「最終更新」の表示に使う（日記の一覧を2回読み込まないため）
+ * @returns {Promise<boolean>} 最新の日記を出せたら true（失敗しても reject しない）
+ * @example showLatestDiary("diary/entries/", { entryPage: "diary/entry.html", heroFolder: "diary/heroes/" }, function (latest) {})
+ */
+function showLatestDiary(folder, paths, onLatestDate) {
+  showDiaryState("loading");
+  showDiaryCount(null);
+  return loadAndShowDiary(folder, paths, onLatestDate).catch(function (error) {
+    console.warn("日記の区画を表示できませんでした。「もう一度読み込む」を押してください。直らないときは js/diary_latest_panel.js を確認してください：" + error);
+    showDiaryState("failed");
+    return false;
   });
 }
 

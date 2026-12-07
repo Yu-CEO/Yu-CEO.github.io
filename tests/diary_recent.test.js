@@ -110,3 +110,20 @@ test("2026-11-28：入口の並びは 最初の画面 → AI役員 → 日記 �
   });
   assert.deepStrictEqual(order.slice().sort(function (a, b) { return a - b; }), order);
 });
+
+test("入口の日記：表示の途中で何かが失敗しても、Promise は reject せず（Uncaught in promise を出さず）、失敗の表示になる", async function () {
+  const parts = setUpPanel();
+  installFetch(DATES);
+  const originalWarn = console.warn;
+  console.warn = function () {};
+  let shown = null;
+  try {
+    shown = await showLatestDiary("diary/entries/", PATHS, function () {
+      throw new Error("テスト用のわざとの失敗");
+    });
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.strictEqual(shown, false);
+  assert.strictEqual(parts["diary-failed"].hidden, false);
+});
