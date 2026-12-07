@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 270" role="img" aria-labelledby="t">
+<title id="t">推薦と、Yuの答え</title>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2563a8"/></marker>
+</defs>
+<rect width="300" height="270" rx="12" fill="#f2f3f5"/>
+<rect x="40" y="12" width="220" height="40" rx="10" fill="#0f1626"/>
+<text x="150" y="32" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#ffffff">案を6つ出す</text>
+<line x1="150" y1="54" x2="150" y2="68" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="70" width="220" height="40" rx="10" fill="#0f1626"/>
+<text x="150" y="90" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#ffffff">反論を3周</text>
+<line x1="150" y1="112" x2="150" y2="126" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="40" y="128" width="220" height="40" rx="10" fill="#0f1626"/>
+<text x="150" y="148" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#ffffff">推薦：買い手のいる市場へ</text>
+<line x1="150" y1="170" x2="150" y2="184" stroke="#2563a8" stroke-width="2" marker-end="url(#ab)"/>
+<rect x="30" y="186" width="240" height="72" rx="10" fill="#fff3c4" stroke="#a14a00" stroke-width="2"/>
+<text x="150" y="206" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#5b5f66">Yuの答え</text>
+<text x="150" y="233" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="#a14a00">なんか微妙</text>
+</svg>
