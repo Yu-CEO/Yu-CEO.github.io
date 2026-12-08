@@ -1,5 +1,5 @@
 /*
- * home_today.css：「今日の1枚」のカード（見出し・塗れる絵・案内とボタン・「明日は別の絵になります」・役員のひとこと）。
+ * home_today.css：「今日の1枚」のカード（見出し・塗れる絵・案内とボタン・「明日は別の絵になります」）。
  * 日替わりの色は、このカードの中（影・色の丸・「明日は〜」の帯）だけ。js/main.js がカードに theme-0〜4 を付ける（body には付けない）。
  * 絵は js/paint_view.js、文字は js/today_card_view.js が入れる。値は tokens.css。
  * 動きは、線が描かれる1.1秒・最初の1滴・大ボタンで移ったときの枠1.5秒・塗り終えた紙ふぶきだけ（勝手に動き続けるものは置かない）。
@@ -12,7 +12,7 @@
 .today.theme-3{--today:var(--today-3);--today-soft:var(--today-soft-3)}
 .today.theme-4{--today:var(--today-4);--today-soft:var(--today-soft-4)}
 
-.today{border:2px solid var(--text);border-radius:var(--radius);background:var(--surface);box-shadow:6px 6px 0 var(--today);overflow:hidden;scroll-margin-top:calc(var(--bar-h) + var(--sa-t) + var(--sp-3))}
+.today{max-width:560px;margin:var(--sp-6) auto 0;border-radius:var(--radius-xl);background:var(--surface);box-shadow:0 0 0 2px var(--today-soft),0 16px 40px -16px var(--today);overflow:hidden;text-align:left;scroll-margin-top:calc(var(--bar-h) + var(--sa-t) + var(--sp-3))}
 .today.flash{outline:4px solid var(--focus);outline-offset:4px} /* 大ボタンで移ったとき1.5秒だけ枠を出す */
 .today-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);padding:var(--sp-3) var(--sp-4)}
 .today-title{margin:0 auto 0 0;font-size:var(--fs-title2)}
@@ -20,7 +20,7 @@
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--today)}
 
 /* 塗れる絵。塗る前は白（fill 属性）で、塗ると js が fill を入れ替える。紙はダークでも明るいまま */
-.canvas{position:relative;background:var(--paper-art);border-top:2px solid var(--text);border-bottom:2px solid var(--text)}
+.canvas{position:relative;background:var(--paper-art)}
 /* touch-action:pan-y：縦の指の動きはページのスクロールのまま、横になぞると塗れる */
 .canvas svg{display:block;width:100%;height:auto;max-height:46vh;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .canvas .region{stroke:var(--paper-ink);stroke-width:2.4;stroke-linejoin:round;transition:fill .35s}
@@ -35,16 +35,5 @@
 .hint .pill{flex:none}
 .tomorrow{padding:var(--sp-2) var(--sp-4);background:var(--today-soft);color:var(--paper-ink);font-size:var(--fs-sub);font-weight:var(--fw-strong);text-align:center}
 
-/* 役員のひとこと（1日1つ・出典の日付つき） */
-.quote{padding:var(--sp-4) var(--sp-4) var(--sp-1);border-top:1px solid var(--line)}
-.quote-label{font-size:var(--fs-foot);font-weight:var(--fw-strong);color:var(--accent);letter-spacing:.04em}
-.quote-who{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-2)}
-.quote-who img{flex:none;width:40px;height:40px;border-radius:50%;background:var(--surface-2)}
-.quote-name{min-width:0;font-size:var(--fs-sub);font-weight:var(--fw-strong);line-height:1.4}
-.quote-name small{display:block;font-size:var(--fs-foot);font-weight:var(--fw-body);color:var(--text-2)}
-/* 「AIの発言」の札。色だけでなく文字で伝える（枠＋文字） */
-.quote-ai,.say-ai{flex:none;padding:1px 8px;border:1px solid var(--control);border-radius:6px;font-size:var(--fs-cap);font-weight:var(--fw-strong);color:var(--text-2);line-height:1.7}
-.quote-ai{margin-left:auto}
-.quote blockquote{margin:var(--sp-2) 0 var(--sp-1);font-size:var(--fs-title3);font-weight:var(--fw-strong);line-height:1.6;overflow-wrap:anywhere;word-break:auto-phrase}
-.quote-src{font-size:var(--fs-foot);color:var(--text-2)}
-.quote a{display:inline-flex;align-items:center;min-height:var(--tap);font-size:var(--fs-sub);font-weight:var(--fw-strong);color:var(--accent);text-underline-offset:4px}
+/* 「AIの発言」の札（役員の区画で使う）。色だけでなく文字で伝える（枠＋文字） */
+.say-ai{flex:none;padding:1px 8px;border:1px solid var(--control);border-radius:6px;font-size:var(--fs-cap);font-weight:var(--fw-strong);color:var(--text-2);line-height:1.7}

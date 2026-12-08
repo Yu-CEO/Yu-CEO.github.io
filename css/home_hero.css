@@ -1,43 +1,44 @@
 /*
- * home_hero.css：最初の画面（運営者の1行・見出し・一番大きいボタン・写真のボタンと3項目）の並びと見た目。
- * スマホは1列（運営者→見出し→大ボタン→今日の1枚→写真のボタン）、PC（960px以上）は2列（左：運営者・大ボタン・写真／右：今日の1枚）。
- * 右で切れないよう、列は minmax(0,1fr)（中身の長さに引きずられて広がらない）にし、中の部品に min-width:0 をつける。
+ * home_hero.css：最初の画面（運営者の1行・大見出し・一文・一番大きいボタン・大きなアバター）と、ぬりえシアターの場面（大きな3語・画面写真）。
+ * 1列・中央そろえ。主役ボタンはアバターより上。アバターは製品写真のように大きく、スクロールで少し大きくなる（拡大は home_motion.css）。
  * 色・大きさの値は tokens.css。今日の1枚のカードは home_today.css。
  */
-.hero{padding:var(--sp-4) 0 var(--sp-6)}
-.hero-grid{max-width:var(--max);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l);display:grid;gap:var(--sp-5);grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "cta" "today" "photo"}
-.hero-grid.en{grid-template-areas:"intro" "today" "photo"}
-.g-intro{grid-area:intro;min-width:0}
-.g-cta{grid-area:cta;min-width:0}
-.g-today{grid-area:today;min-width:0}
-.g-photo{grid-area:photo;min-width:0}
-@media (min-width:960px){
-  .hero{padding:var(--sp-6) 0 var(--sp-7)}
-  .hero-grid{max-width:var(--max-wide);column-gap:56px;row-gap:var(--sp-5);grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto 1fr;grid-template-areas:"intro today" "cta today" "photo today";align-items:start}
-  .hero-grid.en{grid-template-rows:auto 1fr;grid-template-areas:"intro today" "photo today"}
-}
+.hero{padding:var(--sp-6) var(--pad-r) 0 var(--pad-l);text-align:center;overflow:hidden}
+.hero-in{max-width:var(--max-text);margin:0 auto}
 
-/* 運営者の1行（一番上）。信頼の材料だが、見出しより静かに（枠の箱をやめ、下の線1本で区切る） */
-.owner{display:flex;gap:var(--sp-3);align-items:flex-start;padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
-.owner img{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover}
+/* 運営者の1行（一番上）。信頼の材料なので、見出しの前に小さな札として置く */
+.owner{display:inline-flex;gap:var(--sp-3);align-items:center;text-align:left;max-width:520px;margin:0 auto var(--sp-6);padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2);border-radius:var(--radius);background:var(--bg-alt)}
+.owner img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover}
 .owner-text{min-width:0}
 .owner-who{font-size:var(--fs-sub);font-weight:var(--fw-strong);line-height:1.6}
-.owner-what{margin-top:var(--sp-1);font-size:var(--fs-sub);color:var(--text-2);line-height:1.7}
-.owner-meta{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);margin-top:var(--sp-2);font-size:var(--fs-foot);color:var(--text-2);line-height:1.7}
+.owner-what{margin-top:var(--sp-1);font-size:var(--fs-foot);color:var(--text-2);line-height:1.6}
+.owner-meta{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);margin-top:var(--sp-1);font-size:var(--fs-foot);color:var(--text-2);line-height:1.6}
 .owner-meta span{overflow-wrap:anywhere}
-.who{margin-top:var(--sp-4)}
+.who{margin-top:var(--sp-2)}
 .who b{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);font-size:var(--fs-foot);font-weight:var(--fw-strong)}
-h1{margin:var(--sp-2) 0 var(--sp-3);font-size:var(--fs-display);letter-spacing:-.01em}
+.hero h1{margin:var(--sp-2) 0 var(--sp-3);font-size:var(--fs-hero);line-height:var(--lh-display);letter-spacing:var(--ls-head)}
 h1 .hero-line{display:block}
-h1 em{font-style:normal;background:linear-gradient(transparent 64%,var(--accent-soft) 64%)}
+h1 em{font-style:normal;color:var(--accent)}
 .lead{font-size:var(--fs-sub);color:var(--text-2);line-height:1.6}
-
+.hero .lead{max-width:560px;margin-left:auto;margin-right:auto;font-size:var(--fs-lead)}
+.hero-cta{margin-top:var(--sp-6)}
 .arrow{display:inline-block;width:1em;text-align:center}
 
-/* 写真で動画を作る：押すと何が起きるか・送られないものを、本文と同じ大きさで並べる */
-.photo{padding:var(--sp-4);border-radius:var(--radius);background:var(--surface-2)}
-.photo-label{margin-bottom:var(--sp-2);font-size:var(--fs-foot);font-weight:var(--fw-strong);color:var(--text-2)}
-.safe-list{list-style:none;padding:0;margin-top:var(--sp-3)}
-.safe-list li{display:flex;gap:var(--sp-2);align-items:flex-start;padding:2px 0;font-size:var(--fs-body);line-height:1.6}
-.safe-list li::before{content:"✓";flex:none;font-weight:var(--fw-head);color:var(--accent)}
-.safe-list span{min-width:0;overflow-wrap:anywhere}
+/* 主役のアバター：製品写真のように大きく（縦長の写真をそのまま・角は大きく丸く） */
+.showcase{margin:var(--sp-7) auto 0;width:min(100%,440px)}
+.showcase figure{border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg)}
+.showcase img{display:block;width:100%;height:auto;aspect-ratio:787 / 1400;object-fit:cover}
+.figcap{margin:var(--sp-4) 0 var(--sp-6);font-size:var(--fs-foot);color:var(--text-2)}
+
+/* ぬりえシアター：押すと何が起きるか・送られないものを、大きな3語＋本文の大きさの文で */
+.safe-list{list-style:none;display:grid;gap:var(--sp-5);max-width:880px;margin:var(--sp-7) auto 0;padding:0}
+.safe-list li{display:flex;flex-direction:column;gap:var(--sp-1);font-size:var(--fs-body);line-height:1.6}
+.safe-list b{font-size:var(--fs-safe-word);font-weight:var(--fw-head);line-height:1.2;letter-spacing:var(--ls-head)}
+.safe-list span{min-width:0;color:var(--text-2);overflow-wrap:anywhere}
+.shot{max-width:560px;margin:var(--sp-7) auto 0;border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg);background:var(--surface)}
+.shot img{display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover;object-position:top}
+.after-btn{margin-top:var(--sp-6)}
+@media (min-width:720px){
+  .safe-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero{padding-top:var(--sp-7)}
+}

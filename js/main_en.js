@@ -1,7 +1,8 @@
 /*
  * main_en.js：英語版の入口（en/index.html）を開いたときの流れだけを書く
- * 1. 日本語版と同じ関数（daily_today.js）で、同じ日は同じ絵・同じ色・同じひとこと（英訳）を決め、英語の表で出す
+ * 1. 日本語版と同じ関数（daily_today.js）で、同じ日は同じ絵・同じ色を決め、英語の表で出す
  * 2. 最新の日記の日付を読み込み、「Last updated: …」を出す（読めない・0件のときは行ごと隠す）
+ * 3. 場面の動き（ふわっと出る・アバターの拡大・メニューの印）を始める（scroll_reveal.js・showcase_zoom.js・bar_current.js）
  * 英語版には、役員の区画・無料の道具の一覧・道具箱（PR）・広告は置かない。ブラウザの言語で別のページへ移さない。
  * en/index.html の最後に読み込まれる。tests/en_page.test.js でテストする。
  */
@@ -35,10 +36,14 @@ function startEnglishHome() {
     text: PAINT_TEXT_EN,
     date: todayPick.date,
     paletteName: palette.name,
-    quote: todayPick.quoteIndex === null ? null : OFFICER_QUOTES_EN[todayPick.quoteIndex],
+    quote: null, // 今日の1枚に「役員のひとこと」は出さない（日本語版と同じ。12-08 決定）
     paths: { facePath: "../assets/faces/", entryPage: "../diary/entry.html" },
     linkLanguage: "ja"
   });
+  // 場面の動き（ふわっと出る・アバターの拡大・メニューの印）。動きを減らす設定・JS が使えない環境では何もしない
+  startScrollReveal();
+  startShowcaseZoom("showcase");
+  startBarCurrent(["today-scene"]);
   loadDiaryIndex("../diary/entries/").then(function (dates) {
     let latestDate = null;
     if (dates !== null && dates.length > 0) {

@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <!--
-  index.html：入口ページの骨組みだけを書くファイル。上から ①運営者の1行＋大ボタン＋今日の1枚（指で塗れる絵）＋写真のボタン ②AI役員 ③日記 ④無料の道具 ⑤LINE ⑥道具箱（PR） ⑦締めくくり ⑧注意書き。
-  見た目は css/tokens.css（色・文字・余白・ボタン・切り欠きの決まり。明るい画面とダーク）・site_bar.css（上のバー）・buttons.css（ボタン）・home_base.css・home_hero.css・home_today.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_note.css・home_motion.css・motion.css（動きを減らす設定）。
-  英語版の入口は en/index.html（置くのは運営者の1行・今日の1枚・写真のボタン・注意書きだけ）。上の帯の「English」で移る。
+  index.html：入口ページの骨組みだけを書くファイル。製品ページ風の「場面」を縦に並べる（仕様 docs/requirements_apple.md）。
+  上から メニュー → ①最初の画面（運営者の1行・大見出し・主役ボタン・大きなアバター）→ ②今日の1枚（指で塗れる絵）→ ③ぬりえシアター → ④AI役員 → ⑤夜の一言 → ⑥日記 → ⑦無料の道具 → ⑧LINE → ⑨道具箱（PR）→ ⑩締めくくり → 注意書き。
+  見た目は css/tokens.css（色・文字・余白・ボタン・切り欠きの決まり。明るい画面とダーク）・site_bar.css（上のバー）・home_bar.css（ホームのバーとリンク）・buttons.css（ボタン）・home_base.css・home_hero.css・home_today.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_note.css・home_motion.css・motion.css（動きを減らす設定）。
+  動きは「ふわっと出る」（js/scroll_reveal.js）と「アバターが少し大きくなる」（js/showcase_zoom.js）の2つだけ。メニューの現在地の印は js/bar_current.js。動きを減らす設定・JS が動かないときは、全部最初から見える。
+  英語版の入口は en/index.html（日本語版と同じ並びで、置くのは最初の画面・今日の1枚・ぬりえシアター・夜の一言・注意書きだけ）。上の帯の「English」で移る。
   今日の1枚（日本時間の1日ごとに1つ・全員が同じ）は js/daily_today.js が決め、js/paint_data.js・paint_view.js・today_card_view.js・paint_text_ja.js が出す（紙ふぶきは塗り終えたときだけ confetti.js）。
   最終更新は js/last_updated_view.js、日数は company_days.js、
   役員の発言は officer_data.js・officer_view.js、日記は diary_latest_panel.js・diary_recent_view.js（と diary_*.js）、
@@ -55,6 +57,7 @@
 <link rel="stylesheet" href="css/site_bar.css">
 <link rel="stylesheet" href="css/buttons.css">
 <link rel="stylesheet" href="css/home_base.css">
+<link rel="stylesheet" href="css/home_bar.css">
 <link rel="stylesheet" href="css/home_hero.css">
 <link rel="stylesheet" href="css/home_today.css">
 <link rel="stylesheet" href="css/home_officers.css">
@@ -65,113 +68,127 @@
 <link rel="stylesheet" href="css/home_motion.css">
 <link rel="stylesheet" href="css/motion.css">
 </head>
-<body>
+<body class="home-page">
 
+<!-- 上のバー：すりガラス・固定。場面へ移るリンク（塗る・道具・日記）と English。現在地は js/bar_current.js が印をつける -->
 <nav class="bar" aria-label="サイトのメニュー">
   <a class="bar-logo" href="#top"><i aria-hidden="true"></i>Yu</a>
+  <a class="bar-link" href="#today-scene" data-nav>塗る</a>
+  <a class="bar-link" href="#tools" data-nav>道具</a>
+  <a class="bar-link" href="#diary-latest" data-nav>日記</a>
   <!-- 言語の切り替え。押したときだけ移る（ブラウザの言語で勝手に移さない・選んだ言語は保存しない） -->
   <a class="bar-link bar-lang" href="en/" hreflang="en" lang="en">English</a>
-  <a class="bar-link" id="bar-tiktok" target="_blank" rel="noopener" hidden>TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
 </nav>
 
 <main>
-  <!-- ① 運営者の1行 → 見出し → 一番大きいボタン → 今日の1枚 → 写真のボタン。文言を変えるときはここを直す -->
+  <!-- ① 最初の画面：運営者の1行 → 大見出し → 一文 → 一番大きいボタン → 大きなアバター。文言を変えるときはここを直す -->
   <section class="hero" id="top">
-    <div class="hero-grid">
-      <div class="g-intro">
-        <div class="owner">
-          <img src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="44" height="44">
-          <div class="owner-text">
-            <p class="owner-who">会社員のYuが個人で運営しています。</p>
-            <p class="owner-what">AIと作った無料の道具と、AI役員会議の日記を置いています。</p>
-            <p class="owner-meta"><span>Yuの画像はAIで作ったアバターです（顔出しなし）</span><span id="last-updated" hidden></span></p>
-          </div>
+    <div class="hero-in">
+      <div class="owner rv">
+        <img src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="44" height="44">
+        <div class="owner-text">
+          <p class="owner-who">会社員のYuが個人で運営しています。</p>
+          <p class="owner-what">AIと作った無料の道具と、AI役員会議の日記を置いています。</p>
+          <p class="owner-meta"><span>Yuの画像はAIで作ったアバターです（顔出しなし）</span><span id="last-updated" hidden></span></p>
         </div>
-        <p class="who"><b id="company-days" hidden></b></p>
-        <h1><span class="hero-line"><span class="nowrap-unit">会社員が、</span><span class="nowrap-unit">AI役員と</span></span><span class="hero-line"><em>会社を作ってる。</em></span></h1>
-        <p class="lead">面倒な作業をAIと消しながら、小さな道具を作っています。</p>
       </div>
+      <p class="who"><b id="company-days" hidden></b></p>
+      <div class="rv d1"><h1><span class="hero-line"><span class="nowrap-unit">会社員が、</span><span class="nowrap-unit">AI役員と</span></span><span class="hero-line"><em>会社を作ってる。</em></span></h1></div>
+      <p class="lead rv d2">面倒な作業をAIと消しながら、小さな道具を作っています。</p>
       <!-- 一番大きいボタン：同じページの「今日の1枚」へ移るだけ（写真も通信も使わない。js/today_jump.js） -->
-      <div class="g-cta">
+      <div class="hero-cta rv d3">
         <a class="btn btn-main" id="go-today" href="#today"><span class="arrow" aria-hidden="true">↓</span><span>今日の1枚を塗る<small>（写真なし）</small></span></a>
       </div>
-      <!-- 今日の1枚。文字は js/today_card_view.js、線画は js/paint_view.js が入れる -->
-      <div class="g-today">
-        <div class="today" id="today" tabindex="-1">
-          <div class="today-head">
-            <h2 class="today-title" id="today-title"></h2>
-            <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
-          </div>
-          <div class="canvas" id="canvas">
-            <svg id="art" viewBox="0 0 360 260" role="img" aria-label="塗り絵の絵"></svg>
-            <div class="done" id="paint-done" role="status" hidden>
-              <strong>ほら、意外とやれた。</strong>
-              <span>下のボタンで、あなたの写真でも。</span>
-            </div>
-          </div>
-          <div class="hint">
-            <span id="paint-hint" aria-live="polite"></span>
-            <button type="button" class="pill" id="paint-auto"></button>
-          </div>
-          <p class="tomorrow" id="today-tomorrow"></p>
-          <!-- AI役員のひとこと（1日1つ・全員同じ）。出せないときは js が隠す -->
-          <div class="quote" id="today-quote" hidden>
-            <p class="quote-label" id="today-quote-label"></p>
-            <p class="quote-who">
-              <img id="today-quote-face" src="" alt="" width="40" height="40">
-              <span class="quote-name"><span id="today-quote-name"></span><small id="today-quote-role"></small></span>
-              <span class="quote-ai">AIの発言</span>
-            </p>
-            <blockquote id="today-quote-text"></blockquote>
-            <p class="quote-src" id="today-quote-source"></p>
-            <a id="today-quote-link" href="diary/"></a>
-          </div>
-        </div>
-      </div>
-      <!-- 2番目のボタンと、押すと何が起きるか・送られないもの（本文と同じ大きさ） -->
-      <div class="g-photo">
-        <div class="photo">
-          <p class="photo-label">ぬりえシアター（別のページ）</p>
-          <a class="btn btn-sub" href="nurie/">自分の写真で動画を作る ›</a>
-          <ul class="safe-list">
-            <li><span>写真を選ぶと、この端末の中で塗り絵の動画になります</span></li>
-            <li><span>写真はどこにも送られません</span></li>
-            <li><span>無料・登録なし</span></li>
-          </ul>
-        </div>
+      <!-- 大きなアバター（1回目）。スクロールで少し大きくなる（js/showcase_zoom.js） -->
+      <div class="showcase" id="showcase">
+        <figure>
+          <picture>
+            <source srcset="assets/yu.webp" type="image/webp">
+            <img src="assets/yu.jpg" alt="夕焼けの部屋でパソコンに向かうYu（AIで作ったアバター）" width="787" height="1400" loading="lazy">
+          </picture>
+        </figure>
+        <p class="figcap">この画像は、AIで作ったアバターです。</p>
       </div>
     </div>
   </section>
 
-  <!-- ② AI役員。顔のボタンは js/officer_view.js が並べる -->
-  <section id="officers" aria-labelledby="officers-title">
-    <div class="wrap">
-      <p class="kicker">会議のメンバー</p>
-      <h2 id="officers-title"><span class="nowrap-unit">相談相手は、</span><span class="nowrap-unit">AIの役員たち。</span></h2>
-      <p class="desc">けっこう止められます。顔を押すと、会議の日記に載った発言が読めます。</p>
-      <div class="faces" id="officer-faces"></div>
-      <div class="say" aria-live="polite">
-        <p class="say-who"><span id="officer-name"></span><span class="say-ai">AIの発言</span></p>
-        <blockquote id="officer-line"></blockquote>
-        <a id="officer-link" href="diary/">日記を読む ›</a>
+  <!-- ② 今日の1枚：1日1つ・全員同じ。指でさわると色がつく。文字は js/today_card_view.js、線画は js/paint_view.js が入れる -->
+  <section class="scene alt" id="today-scene" aria-labelledby="today-h">
+    <div class="inner">
+      <p class="kicker rv">今日の1枚</p>
+      <h2 class="rv d1" id="today-h"><span class="nowrap-unit">指でさわると、</span><span class="nowrap-unit">色がつく。</span></h2>
+      <p class="lead rv d2">写真も登録もいりません。<span class="nowrap-unit">1日1枚、みんな同じ絵です。</span></p>
+    </div>
+    <div class="today" id="today" tabindex="-1">
+      <div class="today-head">
+        <h3 class="today-title" id="today-title"></h3>
+        <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
       </div>
-      <div class="boss">
-        <picture>
-          <source srcset="assets/yu.webp" type="image/webp">
-          <img src="assets/yu.jpg" alt="Yuのアバター（AIで作った画像）" width="787" height="1400" loading="lazy">
-        </picture>
-        <p><strong>決めるのは、人間のYuだけ。</strong>役員とアオイはAI。この画像もAIで作ったアバターです。</p>
+      <div class="canvas" id="canvas">
+        <svg id="art" viewBox="0 0 360 260" role="img" aria-label="塗り絵の絵"></svg>
+        <div class="done" id="paint-done" role="status" hidden>
+          <strong>ほら、意外とやれた。</strong>
+          <span>下のボタンで、あなたの写真でも。</span>
+        </div>
       </div>
+      <div class="hint">
+        <span id="paint-hint" aria-live="polite"></span>
+        <button type="button" class="pill" id="paint-auto"></button>
+      </div>
+      <p class="tomorrow" id="today-tomorrow"></p>
     </div>
   </section>
 
-  <!-- ③ 日記。状態（読み込み中・失敗・0件・通常）は js/diary_latest_panel.js が切り替える -->
-  <section class="night" id="diary-latest" aria-labelledby="diary-title">
-    <div class="wrap">
-      <p class="kicker">経営会議の日記</p>
-      <h2 id="diary-title"><span class="nowrap-unit">うまくいかない日も、</span><span class="nowrap-unit">そのまま。</span></h2>
-      <p class="desc"><span id="diary-count-area" hidden>日記<span id="diary-count"></span>本。</span></p>
+  <!-- ③ ぬりえシアター（別のページ）。大きな3語の下に、今までの文をそのまま置く。ボタンは枠だけ -->
+  <section class="scene" id="nurie" aria-labelledby="nurie-h">
+    <div class="inner">
+      <p class="kicker rv">ぬりえシアター（別のページ）</p>
+      <h2 class="rv d1" id="nurie-h"><span class="nowrap-unit">あなたの写真が、</span><span class="nowrap-unit">塗り絵の動画に。</span></h2>
+    </div>
+    <ul class="safe-list">
+      <li class="rv"><b>端末の中だけ</b><span>写真を選ぶと、この端末の中で塗り絵の動画になります</span></li>
+      <li class="rv d1"><b>送らない</b><span>写真はどこにも送られません</span></li>
+      <li class="rv d2"><b>無料</b><span>無料・登録なし</span></li>
+    </ul>
+    <div class="shot rv"><img src="assets/tool_nurie.jpg" alt="ぬりえシアターの最初の画面" width="500" height="710" loading="lazy"></div>
+    <div class="after-btn rv"><a class="btn btn-sub" href="nurie/">自分の写真で動画を作る ›</a></div>
+  </section>
 
+  <!-- ④ AI役員。顔のボタンは js/officer_view.js が並べる -->
+  <section class="scene alt" id="officers" aria-labelledby="officers-title">
+    <div class="inner">
+      <p class="kicker rv">会議のメンバー</p>
+      <h2 class="rv d1" id="officers-title"><span class="nowrap-unit">相談相手は、</span><span class="nowrap-unit">AIの役員たち。</span></h2>
+      <p class="lead rv d2">けっこう止められます。<span class="nowrap-unit">顔を押すと、会議の日記に載った発言が読めます。</span></p>
+    </div>
+    <div class="faces rv" id="officer-faces"></div>
+    <div class="say rv" aria-live="polite">
+      <p class="say-who"><span id="officer-name"></span><span class="say-ai">AIの発言</span></p>
+      <blockquote id="officer-line"></blockquote>
+      <a id="officer-link" href="diary/">日記を読む ›</a>
+    </div>
+  </section>
+
+  <!-- ⑤ 夜の一言：決めるのは人間。アバターの2回目 -->
+  <section class="scene night" aria-labelledby="boss-h">
+    <div class="inner">
+      <h2 class="statement rv" id="boss-h"><span class="nowrap-unit">決めるのは、</span><br><em class="nowrap-unit">人間のYuだけ。</em></h2>
+      <p class="statement-sub rv d1">役員とアオイはAI。<span class="nowrap-unit">Yuの画像もAIで作ったアバターです。</span></p>
+      <picture class="rv d2">
+        <source srcset="assets/yu.webp" type="image/webp">
+        <img class="statement-face" src="assets/yu.jpg" alt="Yuのアバター（AIで作った画像）" width="787" height="1400" loading="lazy">
+      </picture>
+    </div>
+  </section>
+
+  <!-- ⑥ 日記（夜のまま続く）。状態（読み込み中・失敗・0件・通常）は js/diary_latest_panel.js が切り替える -->
+  <section class="scene night diary-scene" id="diary-latest" aria-labelledby="diary-title">
+    <div class="inner">
+      <p class="kicker rv">経営会議の日記</p>
+      <h2 class="rv d1" id="diary-title"><span class="nowrap-unit">うまくいかない日も、</span><span class="nowrap-unit">そのまま。</span></h2>
+      <p class="desc rv d2"><span id="diary-count-area" hidden>日記<span id="diary-count"></span>本。</span></p>
+    </div>
+    <div class="diary-body rv">
       <div id="diary-ok" hidden>
         <a class="latest" id="diary-latest-card" href="diary/"></a>
         <ol class="past" id="diary-recent-list"></ol>
@@ -187,29 +204,31 @@
     </div>
   </section>
 
-  <!-- ④ 無料の道具。行は js/tools_view.js が js/tools_data.js から作る -->
-  <section class="tools" id="tools" aria-labelledby="tools-title">
-    <div class="wrap">
-      <p class="kicker">無料の道具</p>
-      <h2 id="tools-title">会議から生まれた道具</h2>
-      <ul class="tool-list" id="tool-list"></ul>
+  <!-- ⑦ 無料の道具。カードは js/tools_view.js が js/tools_data.js から作る -->
+  <section class="scene tools" id="tools" aria-labelledby="tools-title">
+    <div class="inner">
+      <p class="kicker rv">無料の道具</p>
+      <h2 class="rv d1" id="tools-title"><span class="nowrap-unit">会議から</span><span class="nowrap-unit">生まれた道具</span></h2>
+    </div>
+    <div class="wide">
+      <ul class="tool-list rv" id="tool-list"></ul>
     </div>
   </section>
 
-  <!-- ⑤ LINE。2つとも出せないときは区画ごと隠す -->
-  <section class="line-area" id="line-panel" aria-labelledby="line-title">
-    <div class="wrap">
-      <p class="kicker">LINE</p>
-      <h2 id="line-title">続きは、LINEで。</h2>
-      <p class="desc"><span class="nowrap-unit">会議の裏話と、新しい道具のお知らせ。</span><span class="nowrap-unit">見るだけでもOKです。</span></p>
+  <!-- ⑧ LINE。2つとも出せないときは区画ごと隠す -->
+  <section class="scene alt line-area" id="line-panel" aria-labelledby="line-title">
+    <div class="inner">
+      <p class="kicker rv">LINE</p>
+      <h2 class="rv d1" id="line-title">続きは、LINEで。</h2>
+      <p class="desc rv d2"><span class="nowrap-unit">会議の裏話と、新しい道具のお知らせ。</span><span class="nowrap-unit">見るだけでもOKです。</span></p>
       <a class="btn btn-line" id="line-openchat" target="_blank" rel="noopener" hidden>オープンチャットに参加<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
       <p class="links"><a id="line-official" target="_blank" rel="noopener" hidden>お知らせだけなら公式アカウント ›<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
     </div>
   </section>
 
-  <!-- ⑥ Yuの道具箱。中身は js/toolbox_view.js が作る。表示できる道具が0件なら区画ごと隠したまま -->
-  <section id="toolbox" aria-labelledby="toolbox-title" hidden>
-    <div class="wrap">
+  <!-- ⑨ Yuの道具箱。中身は js/toolbox_view.js が作る。表示できる道具が0件なら区画ごと隠したまま -->
+  <section class="scene" id="toolbox" aria-labelledby="toolbox-title" hidden>
+    <div class="inner toolbox-inner">
       <p class="kicker">Yuの道具箱</p>
       <h2 id="toolbox-title">実際に使っている物だけ。</h2>
       <!-- PR表示：紹介リンクが1件以上あるときだけ toolbox_view.js が出す -->
@@ -220,18 +239,22 @@
     </div>
   </section>
 
-  <!-- ⑦ 締めくくり。お問い合わせは同じサイトの contact.html（フォームのURLは js/site_config.js の CONTACT_FORM_URL） -->
-  <section class="end" aria-labelledby="end-title">
-    <div class="wrap">
-      <h2 id="end-title"><span class="nowrap-unit">自分は、</span><span class="nowrap-unit">意外ともっとやれる。</span></h2>
-      <p class="desc"><span class="nowrap-unit">そう思える驚きを、増やしていきます。</span></p>
-      <a class="btn btn-sub" id="end-contact" href="contact.html">感想・仕事の相談を送る ›</a>
+  <!-- ⑩ 締めくくり。お問い合わせは同じサイトの contact.html（フォームのURLは js/site_config.js の CONTACT_FORM_URL） -->
+  <section class="scene alt end" aria-labelledby="end-title">
+    <div class="inner">
+      <h2 class="rv" id="end-title"><span class="nowrap-unit">自分は、</span><span class="nowrap-unit">意外ともっとやれる。</span></h2>
+      <p class="lead rv d1"><span class="nowrap-unit">そう思える驚きを、増やしていきます。</span></p>
+      <div class="after-btn rv d2"><a class="btn btn-sub" id="end-contact" href="contact.html">感想・仕事の相談を送る ›</a></div>
     </div>
   </section>
 </main>
 
-<!-- ⑧ 共通の注意書き。文言を変えるときは、ここを直す -->
+<!-- ⑪ 共通の注意書き。文言を変えるときは、ここを直す -->
 <footer class="note" id="note">
+  <div class="foot-links">
+    <a id="bar-tiktok" target="_blank" rel="noopener" hidden>TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
+    <a href="en/" hreflang="en" lang="en">English</a>
+  </div>
   <p>このサイトの計算ツールは、入力された数字をもとに計算するだけのものです。特定の商品や売買をすすめるものではなく、将来の結果を約束するものでもありません。計算は端末の中だけで行い、入力内容はどこにも送信されません。実際の判断はご自身の責任で、必要に応じて専門家にご相談ください。</p>
   <p>このサイトでは、第三者配信の広告サービス（Google AdSense）を使っています。Google などの広告配信事業者は、Cookie を使って、このサイトやほかのサイトへの過去のアクセスをもとに広告を出すことがあります。パーソナライズ広告は <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google の広告設定<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a> で無効にできます。広告は、ブラウザの「トラッキングしない」の設定に関係なく表示されます。</p>
   <p>このサイトでは、ページごとの閲覧数と、どのサイトから来たかを知るために、アクセス解析サービス（GoatCounter と、Google タグマネージャー・Google アナリティクス）を使っています。ページを開くと、これらのサービスと通信し、見ているページの場所・来る前のサイト名・IPアドレス・ブラウザの種類などが届きます。Google のサービスは Cookie を使うことがあります。個人を特定する情報は集めません。ブラウザで「トラッキングしない」を設定している場合は計測しません。</p>
@@ -282,6 +305,9 @@
 <script src="js/external_mark.js" defer></script>
 <script src="js/toolbox_link.js" defer></script>
 <script src="js/toolbox_view.js" defer></script>
+<script src="js/scroll_reveal.js" defer></script>
+<script src="js/showcase_zoom.js" defer></script>
+<script src="js/bar_current.js" defer></script>
 <script src="js/main.js" defer></script>
 <!-- アクセス解析は最後に読み込む（失敗しても、ほかの表示に影響させないため） -->
 <script src="js/adsense_loader.js" defer></script>

@@ -1,12 +1,27 @@
 /*
- * home_base.css：入口ページ（index.html）と英語版（en/index.html）の区画の並びの基本（区画の余白・見出しの小見出し・説明）。
- * 色・文字・余白・ボタンの数字は tokens.css、上のバーは site_bar.css、ボタンは buttons.css（このファイルに変数は書かない）。
+ * home_base.css：入口ページ（index.html）と英語版（en/index.html）の「場面」の並びの基本（場面の余白・地の色・見出し・一文）。
+ * 1つの場面で言うことは1つ。大きな見出し＋短い一文だけにして、スクロールするたびに「何のサイトか」が少しずつ分かるようにする。
+ * 色・文字・余白・ボタンの数字は tokens.css、上のバーは site_bar.css（ホーム専用の見た目は home_bar.css）、ボタンは buttons.css（このファイルに変数は書かない）。
  * 入口の css は home_*.css と toolbox.css。差し色は夕焼けに固定（日替わりの色は home_today.css の「今日の1枚」のカードの中だけ）。
  */
+html{scroll-padding-top:calc(var(--bar-h) + var(--sa-t) + var(--sp-2))}
+body.home-page{overflow-x:hidden} /* 360px幅でも横スクロールを出さない（大きな影・拡大の画像がはみ出さないように） */
 section{padding:var(--sp-7) 0;scroll-margin-top:calc(var(--bar-h) + var(--sa-t))}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad-r) 0 var(--pad-l)}
 
-/* 区画の見出し */
+/* 場面：上下の余白を大きく。1つおき（.alt）と夜（.night）で地の色を変えて切れ目を見せる */
+.scene{padding:var(--scene-y) var(--pad-r) var(--scene-y) var(--pad-l);text-align:center}
+.scene.alt{background:var(--bg-alt)}
+.inner{max-width:var(--max-text);margin:0 auto}
+.wide{max-width:var(--max-wide);margin:0 auto}
+
+/* 区画の見出し。日本語の見出しは .nowrap-unit（定義は site_bar.css）で区切り、「ここでだけ折ってよい単位」（日本語を変な所で折らないため） */
 .kicker{font-size:var(--fs-foot);font-weight:var(--fw-strong);color:var(--accent);letter-spacing:.04em}
 h2{margin:var(--sp-1) 0 var(--sp-3);font-size:var(--fs-title1)}
+.scene h2{font-size:var(--fs-scene);line-height:var(--lh-display);letter-spacing:var(--ls-head)}
 .desc{color:var(--text-2);font-size:var(--fs-body)}
+.scene .lead{margin-top:var(--sp-4);font-size:var(--fs-lead);line-height:1.6}
+.scene .kicker{margin-bottom:var(--sp-3)}
+
+/* 場面の中のボタンは、幅いっぱいにせず中央に置く */
+.scene .btn{display:inline-flex;width:auto;max-width:100%}

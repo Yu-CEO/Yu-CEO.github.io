@@ -1,11 +1,21 @@
 /*
- * home_motion.css：紙ふぶきの置き場と、PC幅の区画の幅。入口の css の最後に読み込む。
- * 紙ふぶきの落ちる動きは js/confetti.js。区画の浮き上がりの動きはやめた（飾りの動きを減らすため）。
- * 動きを減らす設定で全部止める決まりは、全ページ共通の css/motion.css。
+ * home_motion.css：場面の動き2つ（ふわっと出る・アバターが少し大きくなる）と、紙ふぶきの置き場。入口の css の最後に読み込む。
+ * 動きは JS（js/scroll_reveal.js・js/showcase_zoom.js）が <html class="motion"> を付けたときだけ。JS が動かない・動きを減らす設定のときは、全部最初から見える。
+ * 動きを減らす設定で全部止める決まりは、全ページ共通の css/motion.css。紙ふぶきの落ちる動きは js/confetti.js。
  */
 .confetti{position:fixed;top:-20px;left:0;z-index:40;width:9px;height:14px;pointer-events:none}
 
-/* PC幅：区画の中身の幅を少し広げる（最初の画面の2列は home_hero.css） */
-@media (min-width:880px){
-  section:not(.hero) .wrap,.note p{max-width:672px}
+/* ふわっと出る：見えるまでは透明で少し下にいる */
+.motion .rv{opacity:0;transform:translateY(var(--rise));transition:opacity var(--t-reveal) var(--ease),transform var(--t-reveal) var(--ease)}
+.motion .rv.in{opacity:1;transform:none}
+.motion .rv.d1{transition-delay:.08s}
+.motion .rv.d2{transition-delay:.16s}
+.motion .rv.d3{transition-delay:.24s}
+
+/* アバターの拡大：--p（0→1）を JS が入れる。倍率は --zoom-from（tokens.css）→1倍。JS が動かないときは最初から1（拡大しきった大きさ） */
+.showcase{--p:1}
+.showcase figure{transform:scale(calc(var(--zoom-from) + (1 - var(--zoom-from)) * var(--p)));transform-origin:50% 0}
+@media (prefers-reduced-motion:reduce){
+  .showcase figure{transform:none}
+  .motion .rv{opacity:1;transform:none}
 }

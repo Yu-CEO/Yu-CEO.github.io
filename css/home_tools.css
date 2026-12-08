@@ -1,22 +1,32 @@
 /*
- * home_tools.css：無料の道具の一覧・LINE の区画・締めくくり。ページ最下部の注意書きは home_note.css。
- * 値は tokens.css。道具の行は js/tools_view.js が作る（1行80px以上・名前17px・説明15px）。
+ * home_tools.css：無料の道具のカード一覧・LINE の区画・締めくくり。ページ最下部の注意書きは home_note.css。
+ * 値は tokens.css。道具のカードは js/tools_view.js が作る（名前20px・説明15px）。
  * LINE の区画の主役は緑の塗りのボタン1つ。締めくくりのボタンは枠だけ（塗りは1画面に1つまでにするため）。
  */
-.tools{border-top:1px solid var(--line)}
-.tool-list{margin:var(--sp-4) 0 0;padding:0;list-style:none}
-.tool-list a,.tool-list .tl-preparing{display:flex;gap:var(--sp-3);align-items:center;min-height:80px;padding:var(--sp-3) 0;border-bottom:1px solid var(--line);text-decoration:none}
-.tool-list .tl-shot{flex:none;width:84px;height:63px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
-.tool-list .tl-text{min-width:0;flex:1}
-.tool-list .tl-name{display:block;font-size:var(--fs-body);font-weight:var(--fw-strong);line-height:1.45}
-.tool-list .tl-desc{display:block;font-size:var(--fs-sub);color:var(--text-2);line-height:1.55}
+/* 道具のカード：画像を大きく。スマホは1列→2列→3列。カードはデータ（tools_data.js）から js/tools_view.js が作る */
+.tool-list{display:grid;gap:var(--sp-5);grid-template-columns:minmax(0,1fr);margin:var(--sp-7) auto 0;padding:0;list-style:none;text-align:left}
+.tool-list li{min-width:0}
+.tool-list a,.tool-list .tl-preparing{display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);text-decoration:none;transition:box-shadow var(--t-fast)}
+.tool-list a:hover{box-shadow:var(--shadow-lg)}
+.tool-list .tl-shot{order:-1;width:100%;aspect-ratio:16 / 10;height:auto;object-fit:cover;object-position:top;background:var(--surface-2)}
+.tool-list .tl-text{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;flex:1;padding:var(--sp-4) var(--sp-5) var(--sp-2)}
+.tool-list .tl-name{display:block;font-size:var(--fs-title3);font-weight:var(--fw-head);line-height:1.35;overflow-wrap:anywhere}
+.tool-list .tl-desc{display:block;font-size:var(--fs-sub);color:var(--text-2);line-height:1.6}
 .tool-list .tl-status{display:block;font-size:var(--fs-foot);font-weight:var(--fw-strong);color:var(--text-2)}
-.tool-list .first a{min-height:88px;margin-bottom:var(--sp-1);padding:var(--sp-3);border:1.5px solid var(--control);border-radius:16px;background:var(--surface)}
-.tool-list .tl-arrow{flex:none;font-size:var(--fs-title2);color:var(--text-2)}
+.tool-list .tl-arrow{align-self:flex-end;padding:0 var(--sp-5) var(--sp-4);font-size:var(--fs-title3);color:var(--accent)}
+.tool-list .tl-preparing{padding-bottom:var(--sp-4)}
+.tool-list .tl-empty{padding:var(--sp-5);color:var(--text-2)}
+@media (min-width:720px){
+  .tool-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  .tool-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 
-.line-area{background:var(--accent-soft);text-align:center}
+.line-area{background:var(--bg-alt);text-align:center}
 .line-area .btn-line{margin:var(--sp-4) auto 0;max-width:360px}
 
 .end{text-align:center}
 .end h2{font-size:var(--fs-title1)}
 .end .btn{margin:var(--sp-4) auto 0;max-width:360px}
+.toolbox-inner{text-align:left} /* 道具箱（PR）の中身は左そろえ（読みやすさのため） */

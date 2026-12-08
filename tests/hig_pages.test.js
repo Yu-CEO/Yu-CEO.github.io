@@ -86,12 +86,12 @@ PAGE_FILES.forEach(function (pageFile) {
   });
 });
 
-test("AC-HIG-12：塗りつぶしの主役ボタン（btn-main）は、ホーム＝1つ・お問い合わせ＝1つ・英語版＝0。LINE の緑の塗りはホームの LINE の区画の1つだけ", function () {
+test("AC-HIG-12：塗りつぶしの主役ボタン（btn-main）は、ホーム＝1つ・お問い合わせ＝1つ・英語版＝1。LINE の緑の塗りはホームの LINE の区画の1つだけ", function () {
   const count = function (html, className) {
     return (html.match(new RegExp('class="[^"]*\\b' + className + '\\b', "g")) || []).length;
   };
   assert.strictEqual(count(readPage("index.html"), "btn-main"), 1);
-  assert.strictEqual(count(readPage("en/index.html"), "btn-main"), 0);
+  assert.strictEqual(count(readPage("en/index.html"), "btn-main"), 1); // 12-08 決定：英語版も日本語版と同じ形（主役ボタン1つ）
   assert.strictEqual(count(readPage("contact.html"), "btn-main"), 1);
   assert.strictEqual(count(readPage("index.html"), "btn-line"), 1);
   assert.strictEqual(count(readPage("en/index.html"), "btn-line"), 0);
@@ -111,13 +111,13 @@ test("AC-HIG-13（秘書の決定 12-08）：「写真はどこにも送りま�
   const visible = home.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, "");
   assert.ok(!visible.includes("通信はしません"));
   assert.ok(!visible.includes("（仮）"));
-  // 写真を使わない大ボタンの囲み（.g-cta）の中に、写真の一言が無い
-  const ctaBlock = home.slice(home.indexOf('<div class="g-cta">'), home.indexOf('<div class="g-today">'));
+  // 写真を使わない大ボタンから、次の場面（大きなアバター）までの間に、写真の一言が無い
+  const ctaBlock = home.slice(home.indexOf('id="go-today"'), home.indexOf('id="showcase"'));
   assert.ok(!ctaBlock.includes("写真はどこに"), "大ボタンの下に写真の一言があります");
-  // 写真を使うボタン（ぬりえシアター）のすぐ下の3項目に、写真は送られないことが書いてある
-  const photoBlock = home.slice(home.indexOf('<div class="g-photo">'), home.indexOf("</section>"));
-  assert.ok(photoBlock.includes("<li><span>写真はどこにも送られません</span></li>"));
-  assert.ok(photoBlock.indexOf('href="nurie/"') < photoBlock.indexOf("写真はどこにも送られません"));
+  // 写真を使うボタン（ぬりえシアター）の場面に、写真は送られないことが書いてあり、ボタンはその場面の中にある
+  const photoBlock = home.slice(home.indexOf('id="nurie"'), home.indexOf('id="officers"'));
+  assert.ok(photoBlock.includes("<span>写真はどこにも送られません</span></li>"));
+  assert.ok(photoBlock.includes('href="nurie/"'));
 });
 
 test("AC-HIG-8：お問い合わせの「受け付けないもの」の見出しの前に「ご注意」の文字がある（薄い面は contact.css）", function () {

@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <!--
-  en/index.html：英語版の入口。置くのは「運営者の1行・今日の1枚・写真で動画を作るボタン（日本語のページへ）・注意書き」だけ。
-  役員の区画・無料の道具の一覧・道具箱（PR）・広告は置かない（置くときは、英語の PR 表示と広告の注意書きの確認が先）。
-  見た目は ../css/ を日本語版と共有。流れは ../js/main_en.js、英語の文は ../js/paint_text_en.js・paint_names_en.js・officer_quotes_en.js。
-  今日の1枚の決め方は日本語版と同じ関数（../js/daily_today.js）なので、同じ日は同じ絵・同じ色・同じひとこと（英訳）になる。
+  en/index.html：英語版の入口。日本語版と同じ場面の並びで、英語版にある機能の場面だけを置く。
+  並び：メニュー → 最初の画面（運営者の1行・大見出し・一文・主役ボタン・大きなアバター）→ 今日の1枚 → ぬりえシアター（日本語のページへのボタン）→ 夜の一言（Only Yu decides）→ 注意書き。
+  役員・日記・道具・LINE・道具箱・広告の場面は置かない（置くときは、英語の PR 表示と広告の注意書きの確認が先）。
+  見た目は ../css/ を日本語版と共有。流れは ../js/main_en.js、英語の文は ../js/paint_text_en.js・paint_names_en.js。
+  動きは日本語版と同じ3つ（../js/scroll_reveal.js・showcase_zoom.js・bar_current.js）。
+  今日の1枚の決め方は日本語版と同じ関数（../js/daily_today.js）なので、同じ日は同じ絵・同じ色になる。
   ブラウザの言語で別のページへ移さない。選んだ言語を保存しない（上の帯のリンクを押したときだけ移る）。
   CSP（読み込んでよい場所の制限）は日本語版から広告用の場所を外したもの。外部は Google タグマネージャーと計測の送り先だけ（広告は読み込まない）。
-  英語の文は日本語の意味を足さない・強めない。
+  英語の文は日本語の意味を足さない・強めない（大見出し・一文・場面の見出し・3語は日本語版の訳。12-08 決定）。
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://yuceo.goatcounter.com https://www.googletagmanager.com https://*.google-analytics.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.google.com; font-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- ページの情報を送る範囲：ほかのサイトへ移るときに送るのはサイト名だけ -->
@@ -41,77 +43,101 @@
 <link rel="stylesheet" href="../css/site_bar.css">
 <link rel="stylesheet" href="../css/buttons.css">
 <link rel="stylesheet" href="../css/home_base.css">
+<link rel="stylesheet" href="../css/home_bar.css">
 <link rel="stylesheet" href="../css/home_hero.css">
 <link rel="stylesheet" href="../css/home_today.css">
 <link rel="stylesheet" href="../css/home_note.css">
 <link rel="stylesheet" href="../css/home_motion.css">
 <link rel="stylesheet" href="../css/motion.css">
 </head>
-<body>
+<body class="home-page">
 
 <nav class="bar" aria-label="Site menu">
   <a class="bar-logo" href="#top"><i aria-hidden="true"></i>Yu</a>
+  <a class="bar-link" href="#today-scene" data-nav>Color</a>
   <!-- 言語の切り替え。押したときだけ移る（ブラウザの言語で勝手に移さない・選んだ言語は保存しない） -->
   <a class="bar-link bar-lang" href="../" hreflang="ja" lang="ja">日本語</a>
 </nav>
 
 <main>
+  <!-- ① 最初の画面：運営者の1行 → 大見出し → 一文 → 主役ボタン → 大きなアバター（見出し・一文は日本語版の訳） -->
   <section class="hero" id="top">
-    <div class="hero-grid en">
-      <div class="g-intro">
-        <div class="owner">
-          <img src="../assets/yu_icon.webp" alt="Yu's avatar (an AI-generated image)" width="44" height="44">
-          <div class="owner-text">
-            <p class="owner-who">Run by Yu, an office worker, as a personal project.</p>
-            <p class="owner-what">One new picture to color each day, the same for everyone.</p>
-            <p class="owner-meta"><span>Yu's picture is an AI-generated avatar (no real face).</span><span id="last-updated" hidden></span></p>
-          </div>
+    <div class="hero-in">
+      <div class="owner rv">
+        <img src="../assets/yu_icon.webp" alt="Yu's avatar (an AI-generated image)" width="44" height="44">
+        <div class="owner-text">
+          <p class="owner-who">Run by Yu, an office worker, as a personal project.</p>
+          <p class="owner-what">One new picture to color each day, the same for everyone.</p>
+          <p class="owner-meta"><span>Yu's picture is an AI-generated avatar (no real face).</span><span id="last-updated" hidden></span></p>
         </div>
       </div>
-      <!-- Today's picture。文字は ../js/today_card_view.js、線画は ../js/paint_view.js が入れる -->
-      <div class="g-today">
-        <div class="today" id="today" tabindex="-1">
-          <div class="today-head">
-            <h1 class="today-title" id="today-title"></h1>
-            <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
-          </div>
-          <div class="canvas" id="canvas">
-            <svg id="art" viewBox="0 0 360 260" role="img" aria-label="Coloring picture"></svg>
-            <div class="done" id="paint-done" role="status" hidden>
-              <strong>See? You did it.</strong>
-              <span>A new picture tomorrow.</span>
-            </div>
-          </div>
-          <div class="hint">
-            <span id="paint-hint" aria-live="polite"></span>
-            <button type="button" class="pill" id="paint-auto"></button>
-          </div>
-          <p class="tomorrow" id="today-tomorrow"></p>
-          <div class="quote" id="today-quote" hidden>
-            <p class="quote-label" id="today-quote-label"></p>
-            <p class="quote-who">
-              <img id="today-quote-face" src="" alt="" width="40" height="40">
-              <span class="quote-name"><span id="today-quote-name"></span><small id="today-quote-role"></small></span>
-              <span class="quote-ai">AI-generated</span>
-            </p>
-            <blockquote id="today-quote-text"></blockquote>
-            <p class="quote-src" id="today-quote-source"></p>
-            <a id="today-quote-link" href="../diary/" hreflang="ja"></a>
-          </div>
+      <div class="rv d1"><h1><span class="hero-line"><span class="nowrap-unit">An office worker</span> <span class="nowrap-unit">is building a company</span></span><span class="hero-line"><em>with AI executives.</em></span></h1></div>
+      <p class="lead rv d2">Making small tools, and getting rid of tedious work with AI.</p>
+      <div class="hero-cta rv d3">
+        <a class="btn btn-main" id="go-today" href="#today"><span class="arrow" aria-hidden="true">↓</span><span>Color today's picture<small>(no photo)</small></span></a>
+      </div>
+      <div class="showcase" id="showcase">
+        <figure>
+          <picture>
+            <source srcset="../assets/yu.webp" type="image/webp">
+            <img src="../assets/yu.jpg" alt="Yu at a computer in a sunset-lit room (an AI-generated avatar)" width="787" height="1400" loading="lazy">
+          </picture>
+        </figure>
+        <p class="figcap">This picture is an AI-generated avatar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② Today's picture（沈んだ地の場面）。文字は ../js/today_card_view.js、線画は ../js/paint_view.js が入れる -->
+  <section class="scene alt" id="today-scene" aria-labelledby="today-h">
+    <div class="inner">
+      <p class="kicker rv">Today's picture</p>
+      <h2 class="rv d1" id="today-h"><span class="nowrap-unit">Touch it,</span> <span class="nowrap-unit">and it gets color.</span></h2>
+      <p class="lead rv d2">No photo, no sign-up. <span class="nowrap-unit">One picture a day, the same for everyone.</span></p>
+    </div>
+    <div class="today" id="today" tabindex="-1">
+      <div class="today-head">
+        <h3 class="today-title" id="today-title"></h3>
+        <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
+      </div>
+      <div class="canvas" id="canvas">
+        <svg id="art" viewBox="0 0 360 260" role="img" aria-label="Coloring picture"></svg>
+        <div class="done" id="paint-done" role="status" hidden>
+          <strong>See? You did it.</strong>
+          <span>A new picture tomorrow.</span>
         </div>
       </div>
-      <!-- 写真で動画を作る（日本語のページ）と、押すと何が起きるか・送られないもの -->
-      <div class="g-photo">
-        <div class="photo">
-          <p class="photo-label">Coloring Theater (another page, in Japanese)</p>
-          <a class="btn btn-sub" href="../nurie/" hreflang="ja">Make a coloring video from your photo (Japanese) ›</a>
-          <ul class="safe-list">
-            <li><span>Pick a photo and it turns into a coloring video, right on this device.</span></li>
-            <li><span>Your photo is not sent anywhere.</span></li>
-            <li><span>Free. No sign-up.</span></li>
-          </ul>
-        </div>
+      <div class="hint">
+        <span id="paint-hint" aria-live="polite"></span>
+        <button type="button" class="pill" id="paint-auto"></button>
       </div>
+      <p class="tomorrow" id="today-tomorrow"></p>
+    </div>
+  </section>
+
+  <!-- ③ 写真で動画を作る（日本語のページ）と、押すと何が起きるか・送られないもの -->
+  <section class="scene" id="nurie" aria-labelledby="nurie-h">
+    <div class="inner">
+      <p class="kicker rv">Coloring Theater (another page, in Japanese)</p>
+      <h2 class="rv d1" id="nurie-h"><span class="nowrap-unit">Your photo becomes</span> <span class="nowrap-unit">a coloring video.</span></h2>
+    </div>
+    <ul class="safe-list">
+      <li class="rv"><b>On this device only</b><span>Pick a photo and it turns into a coloring video, right on this device.</span></li>
+      <li class="rv d1"><b>Never sent</b><span>Your photo is not sent anywhere.</span></li>
+      <li class="rv d2"><b>Free</b><span>Free. No sign-up.</span></li>
+    </ul>
+    <div class="after-btn rv"><a class="btn btn-sub" href="../nurie/" hreflang="ja">Make a coloring video from your photo (Japanese) ›</a></div>
+  </section>
+
+  <!-- ④ Only Yu decides（夜の一言・アバターの2回目）。日本語版の「決めるのは、人間のYuだけ。」の訳 -->
+  <section class="scene night" aria-labelledby="boss-h">
+    <div class="inner">
+      <h2 class="statement rv" id="boss-h"><span class="nowrap-unit">Only Yu,</span> <em class="nowrap-unit">the human, decides.</em></h2>
+      <p class="statement-sub rv d1">The AI executives are fictional characters. <span class="nowrap-unit">Yu's picture is also an AI-generated avatar.</span></p>
+      <picture class="rv d2">
+        <source srcset="../assets/yu.webp" type="image/webp">
+        <img class="statement-face" src="../assets/yu.jpg" alt="Yu's avatar (an AI-generated image)" width="787" height="1400" loading="lazy">
+      </picture>
     </div>
   </section>
 </main>
@@ -132,10 +158,12 @@
 <script src="../js/diary_day.js" defer></script>
 <script src="../js/diary_load.js" defer></script>
 <script src="../js/officer_data.js" defer></script>
-<script src="../js/officer_quotes_en.js" defer></script>
 <script src="../js/daily_today.js" defer></script>
 <script src="../js/today_card_view.js" defer></script>
 <script src="../js/last_updated_view.js" defer></script>
+<script src="../js/scroll_reveal.js" defer></script>
+<script src="../js/showcase_zoom.js" defer></script>
+<script src="../js/bar_current.js" defer></script>
 <script src="../js/main_en.js" defer></script>
 <!-- アクセス解析は最後に読み込む（失敗しても、ほかの表示に影響させないため）。広告（AdSense）は読み込まない -->
 <script src="../js/gtm_loader.js" defer></script>

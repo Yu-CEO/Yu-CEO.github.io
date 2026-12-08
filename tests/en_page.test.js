@@ -77,7 +77,7 @@ test("AC-21：英語版の、日本語だけのページへのリンク（日記
   const japaneseOnly = links.filter(function (match) {
     return /href="\.\.\/(nurie|diary|contact)/.test(match[1]) || /hreflang="ja"/.test(match[1]) && !/class="bar-link/.test(match[1]);
   });
-  assert.ok(japaneseOnly.length >= 2, "ぬりえシアターと日記のリンクがあるはずです");
+  assert.ok(japaneseOnly.length >= 1, "ぬりえシアターのリンクがあるはずです");
   japaneseOnly.forEach(function (match) {
     const label = match[2].replace(/<[^>]*>/g, "");
     // 日記へのリンクの文字は JS が入れる（paint_text_en.js の diaryLink）ので、空なら表の文を調べる

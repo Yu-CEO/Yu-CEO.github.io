@@ -174,9 +174,16 @@ test("AC-HIG-17：日記の道しるべは枠・丸い札・背景・ボタン�
   assert.match(findRuleBodies(entry, ".d-flow .flow-step.is-now")[0], /border-bottom-color:var\(--accent\)/);
 });
 
-test("AC-HIG-19：CSS に .reveal が無く、reveal_motion.js が無い。顔を押したときの拡大（transform:scale）も無い", function () {
+test("AC-HIG-19（12-08 決定で浮き上がりの禁止は取り消し）：古い .reveal・reveal_motion.js を戻していない。顔を押しても大きくならず、拡大はホームの大きなアバター1つだけ", function () {
   ALL_CSS.forEach(function (file) {
     assert.ok(!/\.reveal|\.off\b/.test(file.code), file.fileName + " に浮き上がりの規則があります");
+    if (file.fileName === "home_motion.css") {
+      // 12-08 決定：拡大してよいのは、ホームの大きなアバター（.showcase figure）の1つだけ
+      const scaled = file.code.split("\n").filter(function (line) { return /scale\(/.test(line); });
+      assert.strictEqual(scaled.length, 1);
+      assert.ok(scaled[0].startsWith(".showcase figure{"));
+      return;
+    }
     assert.ok(!/scale\(/.test(file.code), file.fileName + " に拡大の動きがあります");
   });
   assert.ok(!fs.existsSync(path.join(PORTAL_FOLDER, "js", "reveal_motion.js")));

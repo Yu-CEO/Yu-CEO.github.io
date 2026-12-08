@@ -37,19 +37,20 @@ test("AC-1：運営者の1行・置いている物・AIのアバターの説明�
   assert.ok(INDEX_HTML.includes('id="last-updated" hidden'), "最終更新は、日記を読めるまで隠しておく");
 });
 
-test("AC-4・AC-5：一番大きいボタンは「今日の1枚を塗る（写真なし）」で今日の1枚へ移り、写真のボタンは今日の1枚より下で、すぐ下に3項目がある", function () {
+test("AC-4・AC-5：一番大きいボタンは「今日の1枚を塗る（写真なし）」で今日の1枚へ移り、写真のボタンは今日の1枚より下で、すぐ上に3項目がある（製品ページ風の並び）", function () {
   assert.ok(visibleText(INDEX_HTML).includes("今日の1枚を塗る（写真なし）"));
   assert.ok(INDEX_HTML.includes('<a class="btn btn-main" id="go-today" href="#today">'));
   const goToday = INDEX_HTML.indexOf('id="go-today"');
   const card = INDEX_HTML.indexOf('id="today"');
   const photoButton = INDEX_HTML.indexOf('<a class="btn btn-sub" href="nurie/">');
   const safeList = INDEX_HTML.indexOf('<ul class="safe-list">');
-  assert.ok(goToday > 0 && goToday < card && card < photoButton && photoButton < safeList);
-  // ボタンと3項目の間に、ほかの部品（タグ）を挟まない
-  const between = INDEX_HTML.slice(INDEX_HTML.indexOf("</a>", photoButton) + 4, safeList);
-  assert.strictEqual(between.trim(), "");
+  assert.ok(goToday > 0 && goToday < card && card < safeList && safeList < photoButton);
+  // 大きな3語の下に、今までの文をそのまま置く
   ["写真を選ぶと、この端末の中で塗り絵の動画になります", "写真はどこにも送られません", "無料・登録なし"].forEach(function (sentence) {
-    assert.ok(INDEX_HTML.includes("<li><span>" + sentence + "</span></li>"), sentence);
+    assert.ok(INDEX_HTML.includes("<span>" + sentence + "</span></li>"), sentence);
+  });
+  ["端末の中だけ", "送らない", "無料"].forEach(function (word) {
+    assert.ok(INDEX_HTML.includes("<b>" + word + "</b>"), word);
   });
 });
 
