@@ -1,6 +1,6 @@
 /*
  * diary_entry_view.js：日記1件のページ（/diary/entry.html?date=YYYY-MM-DD）の表示
- * 並び：紺の帯（一覧へ戻る・N日目・日付・見出し・まとめ・冒頭のつかみ）→ 01 議題 → 02 役員の一言（顔つきの吹き出し）
+ * 並び：紺の帯（日記の一覧へ・N日目・日付・見出し・まとめ・冒頭のつかみ）→ 01 議題 → 02 役員の一言（顔つきの吹き出し）
  *       → 03 決定 → 04 失敗・学び → 出口（オープンチャット・一覧へ戻る・Zenn の説明と文字リンク）
  * 〔v3〕このファイルは旧形式（format なし）の日の表示。新しい形（format 2）の日は diary_story_view.js が、
  *       ここの部品（紺の帯・節・吹き出し・出口など）を使って表示する。
@@ -33,13 +33,18 @@ const ENTRY_FORMAT3 = 3;
 const DIARY_TITLE_SUFFIX = "｜経営会議の日記";
 // 吹き出しの見分け方の説明（凡例）
 const DIARY_LINES_LEGEND = "右の紺色の吹き出しはYu（人間）、左のグレーの吹き出しはAIの役員です。";
+// 一覧へ戻るリンクの文字（全ページで「ホームへ戻る」「日記の一覧へ」にそろえる）
+const DIARY_BACK_TO_LIST_TEXT = "日記の一覧へ";
+// 吹き出しの名前のあとに出す、AI か人間かの文字（色だけで区別しないため）
+const SPEAKER_KIND_AI = "（AI）";
+const SPEAKER_KIND_HUMAN = "（人間）";
 
 /**
  * 「戻る」リンクの行を作る。
  * @param {string} text リンクの文字
  * @param {string} href 行き先
  * @returns {HTMLElement} 行の要素
- * @example createBackRow("一覧へ戻る", "./")
+ * @example createBackRow("日記の一覧へ", "./")
  */
 function createBackRow(text, href) {
   const row = makeDiaryElement("div", "back-row", "");
@@ -58,7 +63,7 @@ function createBackRow(text, href) {
  */
 function createEntryHead(entry, paths) {
   const head = makeDiaryElement("header", "night d-head d-entry-head", "");
-  head.appendChild(createBackRow("一覧へ戻る", paths.listPage));
+  head.appendChild(createBackRow(DIARY_BACK_TO_LIST_TEXT, paths.listPage));
   const inner = makeDiaryElement("div", "d-head-inner", "");
   inner.appendChild(makeDiaryElement("p", "d-eyebrow", "BOARD MEETING DIARY"));
   inner.appendChild(createDayBand(entry.date));
@@ -155,6 +160,12 @@ function createLineRow(line, faceFile, textWriter) {
   // 名前は下の見えない「名前：」で読み上げるので、こちらは読み上げない（同じ名前を2回読ませないため）
   nameRow.setAttribute("aria-hidden", "true");
   nameRow.appendChild(makeDiaryElement("span", "speaker-name", line.speaker));
+  // 色だけで Yu と役員を分けないため、名前のあとに「（AI）」「（人間）」を出す
+  let kindText = SPEAKER_KIND_AI;
+  if (line.speaker === HUMAN_SPEAKER) {
+    kindText = SPEAKER_KIND_HUMAN;
+  }
+  nameRow.appendChild(makeDiaryElement("span", "speaker-kind", kindText));
   nameRow.appendChild(makeDiaryElement("span", "role", info.role));
   const bubble = makeDiaryElement("p", "bubble", "");
   bubble.appendChild(makeDiaryElement("span", "screen-reader-only", line.speaker + "："));

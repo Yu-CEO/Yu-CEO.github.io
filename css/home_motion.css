@@ -1,20 +1,11 @@
 /*
- * home_motion.css：紙ふぶき・下から出てくる動き・PC幅の並び・動きを減らす設定。入口の css の最後に読み込む。
- * 紙ふぶきの落ちる動きは js/confetti.js、出てくる区画の印は js/reveal_motion.js。
+ * home_motion.css：紙ふぶきの置き場と、PC幅の区画の幅。入口の css の最後に読み込む。
+ * 紙ふぶきの落ちる動きは js/confetti.js。区画の浮き上がりの動きはやめた（飾りの動きを減らすため）。
+ * 動きを減らす設定で全部止める決まりは、全ページ共通の css/motion.css。
  */
 .confetti{position:fixed;top:-20px;left:0;z-index:40;width:9px;height:14px;pointer-events:none}
-.reveal{transition:opacity .5s,transform .5s}
-.reveal.off{opacity:0;transform:translateY(24px)}
 
 /* PC幅：区画の中身の幅を少し広げる（最初の画面の2列は home_hero.css） */
 @media (min-width:880px){
   section:not(.hero) .wrap,.note p{max-width:672px}
-}
-
-/* 動きを減らす設定の人には、線の動き・紙ふぶき・浮き上がりを止める（塗る操作は使える） */
-@media (prefers-reduced-motion:reduce){
-  *{animation:none !important;transition:none !important}
-  .confetti{display:none}
-  .today.flash{outline-width:4px}
-  .reveal.off{opacity:1;transform:none}
 }

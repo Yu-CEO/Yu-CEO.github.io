@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!--
   index.html：入口ページの骨組みだけを書くファイル。上から ①運営者の1行＋大ボタン＋今日の1枚（指で塗れる絵）＋写真のボタン ②AI役員 ③日記 ④無料の道具 ⑤LINE ⑥道具箱（PR） ⑦締めくくり ⑧注意書き。
-  見た目は css/home_base.css（色と大きさの値・共通）・home_hero.css・home_today.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_motion.css。
+  見た目は css/tokens.css（色・文字・余白・ボタン・切り欠きの決まり。明るい画面とダーク）・site_bar.css（上のバー）・buttons.css（ボタン）・home_base.css・home_hero.css・home_today.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_note.css・home_motion.css・motion.css（動きを減らす設定）。
   英語版の入口は en/index.html（置くのは運営者の1行・今日の1枚・写真のボタン・注意書きだけ）。上の帯の「English」で移る。
   今日の1枚（日本時間の1日ごとに1つ・全員が同じ）は js/daily_today.js が決め、js/paint_data.js・paint_view.js・today_card_view.js・paint_text_ja.js が出す（紙ふぶきは塗り終えたときだけ confetti.js）。
   最終更新は js/last_updated_view.js、日数は company_days.js、
@@ -45,10 +45,15 @@
 <!-- Google Search Console の所有権の確認（公開されてよい値）。消すと確認が外れるので消さない -->
 <meta name="google-site-verification" content="DRMRNizrtKxoNGWkSGP-5yyrqOF_DW4ScWJ_Nh_0c70">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 端末の明るい・ダークの設定に従う（サイトに切り替えボタンは置かない）。色の値は css/tokens.css -->
+<meta name="color-scheme" content="light dark">
 <title>Yu｜AI仮想会社の社長</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<!-- home_base.css（色と大きさの値）を先に読み込む。home_motion.css（PC幅・動きを減らす設定）は最後 -->
+<!-- tokens.css（色・文字・余白・ボタン・切り欠きの決まり）を先に読み込む。次に共通のバー・ボタン。motion.css（動きを減らす設定）は最後 -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site_bar.css">
+<link rel="stylesheet" href="css/buttons.css">
 <link rel="stylesheet" href="css/home_base.css">
 <link rel="stylesheet" href="css/home_hero.css">
 <link rel="stylesheet" href="css/home_today.css">
@@ -58,6 +63,7 @@
 <link rel="stylesheet" href="css/toolbox.css">
 <link rel="stylesheet" href="css/home_note.css">
 <link rel="stylesheet" href="css/home_motion.css">
+<link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
 
@@ -65,7 +71,7 @@
   <a class="bar-logo" href="#top"><i aria-hidden="true"></i>Yu</a>
   <!-- 言語の切り替え。押したときだけ移る（ブラウザの言語で勝手に移さない・選んだ言語は保存しない） -->
   <a class="bar-link bar-lang" href="en/" hreflang="en" lang="en">English</a>
-  <a class="bar-link" id="bar-tiktok" target="_blank" rel="noopener" hidden>TikTok</a>
+  <a class="bar-link" id="bar-tiktok" target="_blank" rel="noopener" hidden>TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
 </nav>
 
 <main>
@@ -105,7 +111,7 @@
           </div>
           <div class="hint">
             <span id="paint-hint" aria-live="polite"></span>
-            <button type="button" id="paint-auto"></button>
+            <button type="button" class="pill" id="paint-auto"></button>
           </div>
           <p class="tomorrow" id="today-tomorrow"></p>
           <!-- AI役員のひとこと（1日1つ・全員同じ）。出せないときは js が隠す -->
@@ -139,7 +145,7 @@
 
   <!-- ② AI役員。顔のボタンは js/officer_view.js が並べる -->
   <section id="officers" aria-labelledby="officers-title">
-    <div class="wrap reveal">
+    <div class="wrap">
       <p class="kicker">会議のメンバー</p>
       <h2 id="officers-title"><span class="nowrap-unit">相談相手は、</span><span class="nowrap-unit">AIの役員たち。</span></h2>
       <p class="desc">けっこう止められます。顔を押すと、会議の日記に載った発言が読めます。</p>
@@ -161,7 +167,7 @@
 
   <!-- ③ 日記。状態（読み込み中・失敗・0件・通常）は js/diary_latest_panel.js が切り替える -->
   <section class="night" id="diary-latest" aria-labelledby="diary-title">
-    <div class="wrap reveal">
+    <div class="wrap">
       <p class="kicker">経営会議の日記</p>
       <h2 id="diary-title"><span class="nowrap-unit">うまくいかない日も、</span><span class="nowrap-unit">そのまま。</span></h2>
       <p class="desc"><span id="diary-count-area" hidden>日記<span id="diary-count"></span>本。</span></p>
@@ -176,14 +182,14 @@
 
       <p class="links">
         <a href="diary/">全部の日記 ›</a>
-        <a id="diary-zenn" target="_blank" rel="noopener" hidden>作り方の記事（Zenn）›</a>
+        <a id="diary-zenn" target="_blank" rel="noopener" hidden>作り方の記事（Zenn）›<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
       </p>
     </div>
   </section>
 
   <!-- ④ 無料の道具。行は js/tools_view.js が js/tools_data.js から作る -->
   <section class="tools" id="tools" aria-labelledby="tools-title">
-    <div class="wrap reveal">
+    <div class="wrap">
       <p class="kicker">無料の道具</p>
       <h2 id="tools-title">会議から生まれた道具</h2>
       <ul class="tool-list" id="tool-list"></ul>
@@ -192,18 +198,18 @@
 
   <!-- ⑤ LINE。2つとも出せないときは区画ごと隠す -->
   <section class="line-area" id="line-panel" aria-labelledby="line-title">
-    <div class="wrap reveal">
+    <div class="wrap">
       <p class="kicker">LINE</p>
       <h2 id="line-title">続きは、LINEで。</h2>
       <p class="desc"><span class="nowrap-unit">会議の裏話と、新しい道具のお知らせ。</span><span class="nowrap-unit">見るだけでもOKです。</span></p>
-      <a class="btn btn-line" id="line-openchat" target="_blank" rel="noopener" hidden>オープンチャットに参加</a>
-      <p class="links"><a id="line-official" target="_blank" rel="noopener" hidden>お知らせだけなら公式アカウント ›</a></p>
+      <a class="btn btn-line" id="line-openchat" target="_blank" rel="noopener" hidden>オープンチャットに参加<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
+      <p class="links"><a id="line-official" target="_blank" rel="noopener" hidden>お知らせだけなら公式アカウント ›<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
     </div>
   </section>
 
   <!-- ⑥ Yuの道具箱。中身は js/toolbox_view.js が作る。表示できる道具が0件なら区画ごと隠したまま -->
   <section id="toolbox" aria-labelledby="toolbox-title" hidden>
-    <div class="wrap reveal">
+    <div class="wrap">
       <p class="kicker">Yuの道具箱</p>
       <h2 id="toolbox-title">実際に使っている物だけ。</h2>
       <!-- PR表示：紹介リンクが1件以上あるときだけ toolbox_view.js が出す -->
@@ -216,10 +222,10 @@
 
   <!-- ⑦ 締めくくり。お問い合わせは同じサイトの contact.html（フォームのURLは js/site_config.js の CONTACT_FORM_URL） -->
   <section class="end" aria-labelledby="end-title">
-    <div class="wrap reveal">
+    <div class="wrap">
       <h2 id="end-title"><span class="nowrap-unit">自分は、</span><span class="nowrap-unit">意外ともっとやれる。</span></h2>
       <p class="desc"><span class="nowrap-unit">そう思える驚きを、増やしていきます。</span></p>
-      <a class="btn btn-ink" id="end-contact" href="contact.html">感想・仕事の相談を送る ›</a>
+      <a class="btn btn-sub" id="end-contact" href="contact.html">感想・仕事の相談を送る ›</a>
     </div>
   </section>
 </main>
@@ -227,7 +233,7 @@
 <!-- ⑧ 共通の注意書き。文言を変えるときは、ここを直す -->
 <footer class="note" id="note">
   <p>このサイトの計算ツールは、入力された数字をもとに計算するだけのものです。特定の商品や売買をすすめるものではなく、将来の結果を約束するものでもありません。計算は端末の中だけで行い、入力内容はどこにも送信されません。実際の判断はご自身の責任で、必要に応じて専門家にご相談ください。</p>
-  <p>このサイトでは、第三者配信の広告サービス（Google AdSense）を使っています。Google などの広告配信事業者は、Cookie を使って、このサイトやほかのサイトへの過去のアクセスをもとに広告を出すことがあります。パーソナライズ広告は <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google の広告設定</a> で無効にできます。広告は、ブラウザの「トラッキングしない」の設定に関係なく表示されます。</p>
+  <p>このサイトでは、第三者配信の広告サービス（Google AdSense）を使っています。Google などの広告配信事業者は、Cookie を使って、このサイトやほかのサイトへの過去のアクセスをもとに広告を出すことがあります。パーソナライズ広告は <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google の広告設定<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a> で無効にできます。広告は、ブラウザの「トラッキングしない」の設定に関係なく表示されます。</p>
   <p>このサイトでは、ページごとの閲覧数と、どのサイトから来たかを知るために、アクセス解析サービス（GoatCounter と、Google タグマネージャー・Google アナリティクス）を使っています。ページを開くと、これらのサービスと通信し、見ているページの場所・来る前のサイト名・IPアドレス・ブラウザの種類などが届きます。Google のサービスは Cookie を使うことがあります。個人を特定する情報は集めません。ブラウザで「トラッキングしない」を設定している場合は計測しません。</p>
 </footer>
 
@@ -239,7 +245,6 @@
 <script src="js/hero_image.js" defer></script>
 <script src="js/tools_view.js" defer></script>
 <script src="js/link_button.js" defer></script>
-<script src="js/reveal_motion.js" defer></script>
 <script src="js/hash_jump.js" defer></script>
 <script src="js/daily_pick.js" defer></script>
 <script src="js/daily_today.js" defer></script>
@@ -274,6 +279,7 @@
 <script src="js/asp_tag_place.js" defer></script>
 <script src="js/toolbox_data.js" defer></script>
 <script src="js/toolbox_validate.js" defer></script>
+<script src="js/external_mark.js" defer></script>
 <script src="js/toolbox_link.js" defer></script>
 <script src="js/toolbox_view.js" defer></script>
 <script src="js/main.js" defer></script>

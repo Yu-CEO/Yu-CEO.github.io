@@ -96,8 +96,9 @@ test("AC-36：LINEの区画の見出し・説明が文言どおりで、仮の�
 });
 
 test("AC-37：LINEの緑は濃い緑 #00743a（入口・日記で同じ）で、以前の明るい緑は残っていない", function () {
+  // 緑の変数の定義は css/tokens.css の1か所だけ（以前は home_base.css と variables.css の二重だった）
   assert.ok(STYLE_CSS.includes("--line-green:#00743a"));
-  assert.ok(STYLE_CSS.includes("--color-line-green:#00743a"));
+  assert.ok(!STYLE_CSS.includes("--color-line-green:"));
   assert.ok(!STYLE_CSS.toLowerCase().includes("#06c755"));
 });
 

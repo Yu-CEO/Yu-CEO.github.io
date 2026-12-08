@@ -1,0 +1,13 @@
+/*
+ * motion.css：全ページ共通の「動きを減らす」の決まり。css の最後に読み込む。
+ * 動きを減らす設定（prefers-reduced-motion: reduce）の人には、線の動き・紙ふぶき・読み込み中の光・色の変化・なめらかなスクロールを全部止める。
+ * 動きだけで伝える情報は無い（塗り終わりは文字でも出る）。残す動きそのものは各ファイル（home_today.css・home_diary.css）に書く。
+ */
+html{scroll-behavior:auto}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth} /* ページ内の移動をなめらかにする。動きを減らす設定では使わない */
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  .confetti{display:none}
+}

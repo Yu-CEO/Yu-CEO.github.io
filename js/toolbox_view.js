@@ -12,6 +12,7 @@
 if (typeof module !== "undefined" && module.exports) {
   globalThis.appendAspTag = require("./asp_tag_place.js").appendAspTag;
   globalThis.hasAspTagImage = require("./asp_tag_place.js").hasAspTagImage;
+  globalThis.appendExternalMark = require("./external_mark.js").appendExternalMark;
 }
 
 // ジャンルの表示の順番と見出しの文言（お金・NISA → AI・開発の道具 → ふだん使い）
@@ -132,6 +133,8 @@ function createToolboxCardFoot(plan) {
   button.target = plan.target;
   button.rel = plan.rel;
   button.setAttribute("aria-label", plan.ariaLabel);
+  // 読み上げは aria-label（「新しいタブで開きます」を含む）で伝えているので、「↗」だけ足す
+  appendExternalMark(button, "");
   foot.appendChild(button);
   return foot;
 }

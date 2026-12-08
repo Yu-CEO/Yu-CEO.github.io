@@ -11,9 +11,9 @@ const EMPTY_TOOLS_TEXT = "ただいま準備中です。ツールができたら
 // 開けるようにする状態の値（tools_validate.js で認めている値の1つ）
 const STATUS_PUBLISHED = "公開中";
 // 行全体を押したときの読み上げ名のつけ足し
-const TOOL_ROW_LABEL_SUFFIX = "を開く（新しいタブ）";
-// 行の右の矢印（飾り）
-const TOOL_ARROW = "›";
+const TOOL_ROW_LABEL_SUFFIX = "を開く（新しいタブで開きます）";
+// 行の右の矢印（飾り）。新しいタブで開く印の「↗」
+const TOOL_ARROW = "↗";
 // imageAlt がないときに、ツール名のあとにつける言葉（例：「おかね収支シミュレーターの画面」）
 const IMAGE_ALT_SUFFIX = "の画面";
 

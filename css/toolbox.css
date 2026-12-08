@@ -1,23 +1,23 @@
 /*
  * toolbox.css：「Yuの道具箱」（ジャンルごとの折りたたみ・道具の行・PRの印・PR表示・ボタン・ASPのタグの置き方・注意書き）。
- * 色の値は home_base.css。中身は js/toolbox_view.js が作る。クラス名に広告ブロックに消される言葉（ad・banner など）を使わない。
+ * 値は tokens.css。中身は js/toolbox_view.js が作る。クラス名に広告ブロックに消される言葉（ad・banner など）を使わない。
+ * PR の表示は本文と同じ大きさ（15px）。「PR」の札は最小の12px。ボタンは枠だけ・高さ44px・枠の色は --control。
  */
-.tb-pr-notice{display:flex;gap:8px;align-items:center;margin:12px 0;padding:8px 12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);font-size:13px;font-weight:700}
-.tb-pr{flex:none;padding:0 6px;border:1.5px solid var(--ink);border-radius:5px;font-size:11px;font-weight:900;line-height:1.7}
+.tb-pr-notice{display:flex;gap:var(--sp-2);align-items:center;margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-3);border-radius:var(--radius-sm);background:var(--surface-2);font-size:var(--fs-sub);font-weight:var(--fw-strong)}
+.tb-pr{flex:none;padding:0 6px;border:1.5px solid currentColor;border-radius:5px;font-size:var(--fs-cap);font-weight:var(--fw-head);line-height:1.7}
 .tb-genre{border-bottom:1px solid var(--line)}
-.tb-genre summary{display:flex;align-items:center;gap:8px;min-height:56px;cursor:pointer;font-weight:800;list-style:none}
+.tb-genre summary{display:flex;align-items:center;gap:var(--sp-2);min-height:56px;cursor:pointer;font-weight:var(--fw-head);list-style:none}
 .tb-genre summary::-webkit-details-marker{display:none}
-.tb-genre summary::after{content:"＋";margin-left:auto;font-size:20px;color:var(--accent)}
+.tb-genre summary::after{content:"＋";margin-left:auto;font-size:var(--fs-title3);color:var(--accent)}
 .tb-genre[open] summary::after{content:"−"}
-.tb-genre-count{font-weight:400;font-size:var(--fs-note);color:var(--ink-sub)}
-.tb-list{margin:0 0 12px;padding:0;list-style:none}
-.tb-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
-.tb-name{grid-column:1;margin:0;font-size:var(--fs-sub);line-height:1.5;overflow-wrap:anywhere}
-.tb-note{grid-column:1;font-size:var(--fs-note);color:var(--ink-sub);line-height:1.6}
-.tb-foot{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:4px}
-.tb-btn{display:inline-flex;align-items:center;justify-content:center;min-width:88px;max-width:9em;min-height:44px;padding:4px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);font-size:var(--fs-note);font-weight:800;line-height:1.4;text-align:center;text-decoration:none}
-.tb-disclaimer{margin-top:12px;font-size:var(--fs-note);color:var(--ink-sub)}
+.tb-genre-count{font-weight:var(--fw-body);font-size:var(--fs-foot);color:var(--text-2)}
+.tb-list{margin:0 0 var(--sp-3);padding:0;list-style:none}
+.tb-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--sp-3);align-items:center;padding:var(--sp-3) 0;border-top:1px dashed var(--line)}
+.tb-name{grid-column:1;margin:0;font-size:var(--fs-body);line-height:1.5;overflow-wrap:anywhere}
+.tb-note{grid-column:1;font-size:var(--fs-sub);color:var(--text-2);line-height:1.6}
+.tb-foot{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:var(--sp-1)}
+.tb-btn,.tb-tag a{display:inline-flex;align-items:center;justify-content:center;min-width:88px;max-width:9em;min-height:var(--tap);padding:var(--sp-1) var(--sp-3);border:1.5px solid var(--control);border-radius:999px;background:var(--surface);color:var(--text);font-size:var(--fs-sub);font-weight:var(--fw-strong);line-height:1.4;text-align:center;text-decoration:none}
+.tb-disclaimer{margin-top:var(--sp-3);font-size:var(--fs-foot);color:var(--text-2)}
 /* ASPのタグ（紹介リンク）を置く場所。a を公式のボタン（.tb-btn）と同じ形に見せる。タグの中身は変えない。計測用の1×1画像は場所を取らせない */
 .tb-tag{position:relative}
-.tb-tag a{display:inline-flex;align-items:center;justify-content:center;min-width:88px;max-width:9em;min-height:44px;padding:4px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--fs-note);font-weight:800;line-height:1.4;text-align:center;text-decoration:none}
 .tb-tag img{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}

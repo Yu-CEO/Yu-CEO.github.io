@@ -27,24 +27,30 @@
 <meta property="og:url" content="https://yu-ceo.github.io/contact.html">
 <link rel="canonical" href="https://yu-ceo.github.io/contact.html">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 端末の明るい・ダークの設定に従う（サイトに切り替えボタンは置かない）。色の値は css/tokens.css -->
+<meta name="color-scheme" content="light dark">
 <title>お問い合わせ｜Yu</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<!-- 変数（variables.css）を先に読み込む。ほかのCSSがその値を使うため -->
+<!-- 決まりの数字（tokens.css）を先に読み込む。次に共通のバー・ボタン、日記・お問い合わせ専用の変数（variables.css）。motion.css（動きを減らす設定）は最後 -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site_bar.css">
+<link rel="stylesheet" href="css/buttons.css">
 <link rel="stylesheet" href="css/variables.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/hero.css">
 <link rel="stylesheet" href="css/diary.css">
 <link rel="stylesheet" href="css/contact.css">
+<link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
-<!-- 上部の固定バー（入口ページと同じ）。「Yu」で入口ページへ -->
+<!-- 上のバー（全ページ共通の形）。「Yu」でホームへ -->
 <nav class="bar" aria-label="サイトのメニュー">
-  <a class="bar-logo" href="./">Yu</a>
+  <a class="bar-logo" href="./"><i aria-hidden="true"></i>Yu</a>
 </nav>
-<!-- 紺の帯：入口ページへ戻る・見出し -->
+<!-- 紺の帯：ホームへ戻る・見出し -->
 <header class="night d-head">
-  <div class="back-row"><a class="back-link" href="./">ホームに戻る</a></div>
+  <div class="back-row"><a class="back-link" href="./">ホームへ戻る</a></div>
   <div class="d-head-inner">
     <p class="d-eyebrow">CONTACT</p>
     <h1 class="d-h1">お問い合わせ</h1>
@@ -67,6 +73,7 @@
     <p>3日以内を目安にお返事します（会社員なので、夜にまとめて読んでいます）。</p>
   </section>
   <section class="contact-section contact-section-caution" aria-labelledby="contact-refuse-title">
+    <p class="contact-caution-label">ご注意</p>
     <h2 class="contact-title" id="contact-refuse-title">受け付けないもの</h2>
     <p>投資・保険・不動産の個別のご相談（「何を買えばいい？」など）にはお答えできません。</p>
   </section>
@@ -78,10 +85,10 @@
     <h2 class="contact-title" id="contact-send-title">フォームを開く</h2>
     <p>フォームは Google フォームを使っています（Google のページが新しいタブで開きます）。</p>
     <!-- href・target・rel は js/contact_main.js が入れる。URLが正しくないときは隠れたまま -->
-    <a class="btn btn-main contact-button" id="contact-form-button" hidden>フォームを開く（Google フォーム）</a>
+    <a class="btn btn-main contact-button" id="contact-form-button" hidden>フォームを開く（Google フォーム）<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
     <p class="contact-missing" id="contact-form-missing" hidden>ただいまフォームを準備中です。しばらくしてからもう一度お試しください。</p>
   </section>
-  <a class="contact-back" href="./">ホームに戻る</a>
+  <div class="back-row contact-back"><a class="back-link" href="./">ホームへ戻る</a></div>
 </main>
 <!-- 共通の注意書き（広告の説明は、このページでは広告を出さないので載せない） -->
 <footer class="note d-page-note">

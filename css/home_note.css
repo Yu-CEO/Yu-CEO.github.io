@@ -1,5 +1,7 @@
 /*
- * home_note.css：ページ最下部の注意書き（日本語版・英語版で共有）。色の値は home_base.css。
+ * home_note.css：ページ最下部の注意書き（日本語版・英語版で共有）。値は tokens.css。
+ * 下の余白＝ホームバー（切り欠き）の分＋48px。文の中の「Google の広告設定」は、上下の余白で押せる範囲だけ 44px 以上に広げる（見た目は変えない）。
  */
-.note{padding:28px 0 calc(64px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:var(--fs-note);color:var(--ink-sub)}
-.note p{max-width:var(--max);margin:0 auto 10px;padding:0 var(--gutter)}
+.note{padding:var(--sp-6) 0 calc(var(--sp-7) + var(--sa-b));border-top:1px solid var(--line);font-size:var(--fs-foot);color:var(--text-2);line-height:1.8}
+.note p{max-width:var(--max);margin:0 auto var(--sp-3);padding:0 var(--pad-r) 0 var(--pad-l)}
+.note a{display:inline-block;padding:var(--sp-3) 0;margin:calc(var(--sp-3) * -1) 0}

@@ -53,7 +53,7 @@ test("AC-2（案B）：contact.html に、仕様 2-3 の 1〜8 の文が全部�
     "3日以内を目安にお返事します", "投資・保険・不動産の個別のご相談", "お答えできません",
     "半年を目安に削除します", "第三者に渡すことはありません", "パスワードやカード番号",
     "Google フォームを使っています（Google のページが新しいタブで開きます）",
-    "フォームを開く（Google フォーム）", "ホームに戻る"
+    "フォームを開く（Google フォーム）", "ホームへ戻る"
   ].forEach(function (text) {
     assert.ok(html.includes(text), "contact.html に「" + text + "」がありません");
   });
@@ -62,7 +62,7 @@ test("AC-2（案B）：contact.html に、仕様 2-3 の 1〜8 の文が全部�
 
 test("AC-1：ホームの締めくくりに、contact.html（同じサイト）への「感想・仕事の相談を送る」ボタンがある", function () {
   const html = readPortalFile("index.html");
-  assert.ok(/<a class="btn btn-ink" id="end-contact" href="contact\.html">感想・仕事の相談を送る ›<\/a>/.test(html));
+  assert.ok(/<a class="btn btn-sub" id="end-contact" href="contact\.html">感想・仕事の相談を送る ›<\/a>/.test(html));
   assert.ok(html.indexOf('id="end-contact"') > html.indexOf('id="toolbox"'));
 });
 

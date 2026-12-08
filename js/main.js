@@ -4,7 +4,7 @@
  *    大ボタンで今日の1枚へ移る（today_jump.js）。会社づくりの日数を出す（company_days.js）
  * 2. AI役員の顔と発言を出す（officer_view.js）
  * 3. 無料の道具の一覧（tools_view.js）、設定のURLで TikTok・Zenn・LINE の出し分け（link_button.js）、道具箱（toolbox_view.js）
- * 4. 下から出る動き（reveal_motion.js）、URLの # の場所への移動（hash_jump.js）。開いたときの紙ふぶきは出さない（紙ふぶきは塗り終えたときだけ）
+ * 4. URLの # の場所への移動（hash_jump.js）。開いたときの紙ふぶきは出さない（紙ふぶきは塗り終えたときだけ）
  * 5. 最新の日記と前の3件を読み込み、「最終更新」も出す（diary_latest_panel.js・last_updated_view.js）。失敗したら「もう一度読み込む」でやり直せる
  * index.html の最後に読み込まれる。
  */
@@ -31,7 +31,8 @@ function loadHomeDiary() {
 
 // 今日の1枚：日本時間の日付で、絵・色・ひとことが決まる（全員が同じ。端末には何も保存しない）
 const todayPick = pickDailyToday(Date.now(), PAINT_SCENES.length, PAINT_PALETTES.length, OFFICER_QUOTES);
-document.body.classList.add("theme-" + todayPick.paletteIndex);
+// 今日の色は「今日の1枚」のカードの中だけに効かせる（サイト全体の差し色は夕焼けに固定。css/home_today.css）
+document.getElementById("today").classList.add("theme-" + todayPick.paletteIndex);
 startPaintCanvas(PAINT_SCENES[todayPick.sceneIndex], PAINT_PALETTES[todayPick.paletteIndex], PAINT_TEXT_JA);
 showTodayCard({
   text: PAINT_TEXT_JA,
@@ -53,7 +54,6 @@ applyLinkButton("line-official", SITE_CONFIG.LINE_OFFICIAL_URL);
 setPanelVisible("line-panel", decideLineButtons(SITE_CONFIG.LINE_OPENCHAT_URL, SITE_CONFIG.LINE_OFFICIAL_URL).showPanel);
 showToolbox(TOOLBOX_DATA, ASP_LIST);
 
-startRevealMotion();
 jumpToHashTarget();
 document.getElementById("diary-retry").addEventListener("click", loadHomeDiary);
 loadHomeDiary();

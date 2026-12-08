@@ -14,16 +14,16 @@
   gap:4px 10px;
   margin:0;
   font-size:var(--fs-diary-meta);
-  color:var(--color-text-sub);
+  color:var(--text-2);
 }
-.d-day{font-weight:700;letter-spacing:.12em;color:var(--diary-accent)}
+.d-day{font-weight:600;letter-spacing:.12em;color:var(--accent)}
 
 /* 抜粋：決まった行数まで。はみ出した分は「…」で省略する（-webkit-line-clamp＝行数で切る指定） */
 .d-summary{
   margin:8px 0 0;
   font-size:var(--fs-diary-body);
   line-height:1.75;
-  color:var(--color-text-sub);
+  color:var(--text-2);
   display:-webkit-box;
   -webkit-box-orient:vertical;
   -webkit-line-clamp:var(--diary-summary-lines);
@@ -46,7 +46,7 @@
 .avatar svg{display:block;width:100%;height:100%}
 .avatar img{display:block;width:100%;height:100%;object-fit:cover}
 /* Yu（人間）の顔の背景は夜の紺。細い枠でほかの役員と見分ける */
-.avatar.sp-yu{background:var(--diary-yu-bg);box-shadow:inset 0 0 0 1.5px var(--hero-frame-border)}
+.avatar.sp-yu{background:var(--diary-yu-bg);box-shadow:inset 0 0 0 1.5px var(--night-frame)}
 .avatar-large{width:var(--av-size-lg);height:var(--av-size-lg)}
 .avatar-small{width:var(--av-size-sm);height:var(--av-size-sm);box-shadow:0 0 0 2px var(--av-ring)}
 /* 話者ごとの色（--sp に入れ、顔の背景・名前の文字で使う） */
@@ -62,103 +62,39 @@
 /* 登場した話者の小さな顔を、少し重ねて並べる */
 .faces{display:flex;align-items:center;padding-left:var(--av-overlap)}
 .faces .avatar{margin-left:calc(var(--av-overlap) * -1)}
-.faces .faces-more{margin-left:6px;font-size:var(--fs-diary-small);font-weight:700;color:var(--color-text-sub)}
-.night .faces .avatar-small{box-shadow:0 0 0 2px var(--hero-bg-dark)}
-.night .faces .faces-more{color:var(--hero-text-sub)}
-
-/* ===== 入口ページの「最新の日記」パネル（ほかのパネルと同じ全画面の形） ===== */
-.diary-panel .panel-body{align-items:center}
-.diary-card{
-  position:relative;
-  width:100%;
-  max-width:var(--diary-card-max);
-  margin:26px auto 0;
-  padding:20px 20px 22px;
-  text-align:left;
-  background:var(--diary-card-bg);
-  border:1px solid var(--diary-card-border);
-  border-radius:var(--diary-card-radius);
-  box-shadow:var(--diary-card-shadow);
-}
-/* カードの上の短い線（日誌の目印。差し色） */
-.diary-card::before{
-  content:"";
-  position:absolute;
-  left:20px;
-  top:-1px;
-  width:32px;
-  height:2px;
-  background:var(--diary-accent);
-  border-radius:2px;
-}
-.diary-card h3{
-  margin:8px 0 0;
-  font-size:var(--fs-diary-card-title);
-  line-height:1.5;
-  font-weight:700;
-  overflow-wrap:anywhere;
-}
-.diary-card .faces{margin-top:14px}
-/* 見出しのリンクをカード全体に広げる（カードのどこを触っても、その日の日記が開く） */
-.d-card-link{color:inherit;text-decoration:none}
-.d-card-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
-.diary-card:has(.d-card-link):hover{border-color:var(--diary-accent)}
-.d-card-link:focus-visible{outline:none}
-.diary-card:has(.d-card-link:focus-visible){outline:2px solid var(--diary-accent);outline-offset:2px}
-.diary-panel .actions{margin-top:28px}
-
-/* ===== 「戻る」リンク（一覧・1件の上部） ===== */
-.back-row{max-width:var(--content-max);margin:0 auto;padding:calc(var(--bar-height) + 8px) var(--gutter) 0}
-.back-link{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  min-height:var(--back-height);
-  font-size:var(--fs-diary-link);
-  font-weight:600;
-  text-decoration:none;
-  color:var(--hero-text-sub);
-}
-/* 左向きの矢印（CSSの線だけで描く） */
-.back-link::before{
-  content:"";
-  width:8px;
-  height:8px;
-  border-left:1.5px solid currentColor;
-  border-bottom:1.5px solid currentColor;
-  transform:rotate(45deg);
-}
-.back-link:hover{text-decoration:underline}
+.faces .faces-more{margin-left:6px;font-size:var(--fs-diary-small);font-weight:600;color:var(--text-2)}
+.night .faces .avatar-small{box-shadow:0 0 0 2px var(--night)}
+.night .faces .faces-more{color:var(--night-sub)}
 
 /* ===== 一覧・1件の見出しの帯（夜の紺の中身） ===== */
 .d-head{padding:0 0 36px}
-.d-head-inner{max-width:var(--content-max);margin:0 auto;padding:16px var(--gutter) 0}
+.d-head-inner{max-width:var(--content-max);margin:0 auto;padding:var(--sp-4) var(--pad-r) 0 var(--pad-l)}
 .d-eyebrow{
   margin:0 0 10px;
-  font-size:var(--fs-hero-eyebrow);
+  font-size:var(--fs-foot);
   font-weight:600;
-  letter-spacing:var(--fs-eyebrow-track);
-  color:var(--hero-accent);
+  letter-spacing:var(--eyebrow-track);
+  color:var(--night-accent);
 }
 .d-h1{
   margin:0;
   font-size:var(--fs-diary-h1);
   line-height:1.45;
-  font-weight:600;
-  letter-spacing:.04em;
+  font-weight:var(--fw-head);
+  letter-spacing:.02em;
   overflow-wrap:anywhere;
 }
 .d-lead{
   margin:12px 0 0;
   font-size:var(--fs-diary-body);
   line-height:1.85;
-  color:var(--hero-text-sub);
+  color:var(--night-sub);
   overflow-wrap:anywhere;
 }
-.d-count{margin:16px 0 0;font-size:var(--fs-diary-meta);color:var(--hero-text-sub);letter-spacing:.04em}
+.d-count{margin:16px 0 0;font-size:var(--fs-diary-meta);color:var(--night-sub);letter-spacing:.04em}
 
 /* ===== 一覧ページ ===== */
-.d-listwrap{background:var(--color-gray);padding:28px var(--gutter) 8px}
+.d-listwrap{background:var(--surface-2);padding:var(--sp-5) var(--pad-r) var(--sp-2) var(--pad-l)}
 .d-list{
   list-style:none;
   margin:0 auto;
@@ -170,10 +106,10 @@
 }
 .d-month{
   margin:14px 0 -2px;
-  font-size:var(--fs-label);
-  font-weight:700;
+  font-size:var(--fs-foot);
+  font-weight:600;
   letter-spacing:.1em;
-  color:var(--color-text-sub);
+  color:var(--text-2);
 }
 .d-month:first-child{margin-top:0}
 /* カード全体が1つのリンク（どこを押しても開ける＝指で押しやすい） */
@@ -188,13 +124,13 @@
   color:inherit;
   transition:border-color .15s;
 }
-.d-item a:hover{border-color:var(--diary-accent)}
-.d-item a:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
+.d-item a:hover{border-color:var(--control)}
+.d-item a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .d-item h2{
-  margin:6px 0 0;
+  margin:var(--sp-2) 0 0;
   font-size:var(--fs-diary-card-title);
   line-height:1.5;
-  font-weight:700;
+  font-weight:var(--fw-head);
   overflow-wrap:anywhere;
 }
 .d-item .d-summary{-webkit-line-clamp:var(--diary-summary-lines-list);line-clamp:var(--diary-summary-lines-list)}
@@ -213,8 +149,8 @@
   min-height:44px;                  /* 指で押せる高さ */
   padding:0 4px 0 12px;
   font-size:var(--fs-diary-read);
-  font-weight:700;
-  color:var(--diary-accent);
+  font-weight:600;
+  color:var(--accent);
 }
 /* 右向きの矢印（CSSの線だけで描く） */
 .d-read .read-label::after{
@@ -227,26 +163,15 @@
 }
 /* 0件・読み込み失敗のときの案内 */
 .d-empty{max-width:var(--content-max);margin:0 auto;padding:40px 8px 48px;text-align:center}
-.d-empty h2{margin:0;font-size:var(--fs-diary-notice-title);font-weight:600;letter-spacing:.04em}
-.d-empty p{margin:12px auto 0;max-width:26em;font-size:var(--fs-diary-body);color:var(--color-text-sub)}
+.d-empty h2{margin:0;font-size:var(--fs-diary-notice-title);font-weight:var(--fw-head);letter-spacing:.02em}
+.d-empty p{margin:12px auto 0;max-width:26em;font-size:var(--fs-diary-body);color:var(--text-2)}
 .d-empty .actions{margin-top:24px}
 
 /* ===== 日記のページの注意書き（2段落） ===== */
 .d-page-note{border-top:1px solid var(--diary-card-border);margin-top:32px}
 .note p + p{margin-top:10px}
 
-/* Zenn への文字のリンク（ボタンではない。押せる高さ44px以上・下線つき・新しい色は使わない） */
-.text-link{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:44px;
-  padding:0 8px;
-  color:inherit;
-  text-decoration:underline;
-}
-.text-link[hidden]{display:none}
-.diary-panel .text-link{margin-top:12px}
+/* Zenn への文字のリンク（.text-link）の形は buttons.css */
 .d-zenn{margin-top:12px}
 .d-zenn[hidden]{display:none}
 .d-zenn p{margin:0 0 4px}
@@ -255,11 +180,11 @@
 .d-card-hero{display:block;width:100%;height:auto;aspect-ratio:16 / 9;margin:0 0 12px;border-radius:calc(var(--diary-card-radius) - 6px)}
 .d-card-hero[hidden]{display:none}
 
-/* ===== 読みやすさ（2026-11-28）：日記は丸ゴシック系の字にする。外部のフォントは読み込まず、端末にある字を使う ===== */
-body{font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic",system-ui,-apple-system,"Hiragino Sans","Meiryo",sans-serif;letter-spacing:.02em}
+/* ===== 読みやすさ：日記は少し字間を広げる（字は全ページ共通のシステムの字） ===== */
+body{letter-spacing:.02em}
 /* 概要は1文を1行のかたまりに */
-.d-lead{white-space:pre-line;font-weight:700;line-height:1.9}
+.d-lead{white-space:pre-line;font-weight:600;line-height:1.9}
 /* 結果は1項目ずつ白い札にして、文の羅列に見えないようにする */
-.d-results li{padding:12px 14px 12px 30px;border:1px solid var(--color-gray);border-left:4px solid var(--diary-accent);border-radius:10px}
+.d-results li{padding:12px 14px 12px 30px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px}
 .d-results li::before{display:none}
 .d-results li{padding-left:14px}

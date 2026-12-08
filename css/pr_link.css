@@ -3,20 +3,20 @@
  * 色・大きさは css/variables.css の「日記の紹介枠」の節。中身は js/pr_link_view.js が作る。
  * class は d-used〜。広告ブロックに消されやすい名前（ad・banner・sponsor など）は使わない。ASPのタグの中身は変えず、見た目だけをここで整える。
  */
-.d-used{box-sizing:border-box;width:calc(100% - var(--gutter) * 2);max-width:var(--used-max);margin:var(--used-gap-top) auto 0;background:var(--used-bg);border:1.5px solid var(--used-border);border-radius:var(--used-radius);overflow:hidden}
-.d-used-pr{display:flex;align-items:center;gap:8px;margin:0;padding:10px var(--used-pad);background:var(--used-pr-bg);border-bottom:1px solid var(--used-border);color:var(--used-pr-text);font-size:var(--fs-used-pr);font-weight:700;line-height:1.5}
-.d-used-mark{flex:none;padding:0 6px;border:1.5px solid var(--used-pr-text);border-radius:5px;font-size:var(--fs-used-pr-badge);font-weight:900;line-height:1.7}
+.d-used{box-sizing:border-box;width:calc(100% - var(--pad-l) - var(--pad-r));max-width:var(--used-max);margin:var(--used-gap-top) auto 0;background:var(--used-bg);border:1.5px solid var(--used-border);border-radius:var(--used-radius);overflow:hidden}
+.d-used-pr{display:flex;align-items:center;gap:8px;margin:0;padding:10px var(--used-pad);background:var(--used-pr-bg);border-bottom:1px solid var(--used-border);color:var(--used-pr-text);font-size:var(--fs-used-pr);font-weight:600;line-height:1.5}
+.d-used-mark{flex:none;padding:0 6px;border:1.5px solid var(--used-pr-text);border-radius:5px;font-size:var(--fs-used-pr-badge);font-weight:800;line-height:1.7}
 .d-used-in{padding:14px var(--used-pad) var(--used-pad)}
 .d-used-in p{margin:0}
-.d-used-kicker{font-size:var(--fs-used-kicker);color:var(--color-text-sub);font-weight:700}
-.d-used-name{margin-top:2px;font-size:var(--fs-used-name);font-weight:700;line-height:1.5;overflow-wrap:anywhere}
-.d-used-note{margin-top:6px;font-size:var(--fs-used-note);color:var(--color-text-sub);line-height:1.7;overflow-wrap:anywhere}
-/* ASPのタグを置く場所。a をボタンの形にする（タグの中身は変えない）。画像（計測用の1×1）は場所を取らせないが、読み込みは止めないので消さない */
+.d-used-kicker{font-size:var(--fs-used-kicker);color:var(--text-2);font-weight:600}
+.d-used-name{margin-top:2px;font-size:var(--fs-used-name);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.d-used-note{margin-top:6px;font-size:var(--fs-used-note);color:var(--text-2);line-height:1.7;overflow-wrap:anywhere}
+/* ASPのタグを置く場所。a を枠だけのボタンの形にする（タグの中身は変えない。塗りは1画面に1つだけにするため）。画像（計測用の1×1）は場所を取らせないが、読み込みは止めないので消さない */
 .d-used-tag{position:relative;margin-top:14px}
-.d-used-tag a{display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:var(--used-link-height);padding:8px 20px;border-radius:var(--used-link-radius);background:var(--used-link-bg);color:var(--used-link-text);font-size:var(--fs-used-link);font-weight:700;line-height:1.4;text-align:center;text-decoration:none;overflow-wrap:anywhere}
-.d-used-tag a::after{content:"›";font-size:20px;line-height:1}
+.d-used-tag a{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);box-sizing:border-box;width:100%;min-height:var(--used-link-height);padding:var(--sp-2) var(--sp-5);border:1.5px solid var(--control);border-radius:var(--used-link-radius);background:var(--used-link-bg);color:var(--used-link-text);font-size:var(--fs-used-link);font-weight:600;line-height:1.4;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.d-used-tag a::after{content:"›";font-size:var(--fs-title3);line-height:1}
 .d-used-tag a:hover{opacity:.86}
-.d-used-tag a:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
+.d-used-tag a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .d-used-tag img{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.d-used-in .d-used-dest{margin-top:8px;font-size:var(--fs-used-small);color:var(--color-text-sub);text-align:center}
-.d-used-in .d-used-disc{margin-top:14px;padding-top:12px;border-top:1px dashed var(--color-line);font-size:var(--fs-used-small);color:var(--color-text-sub);line-height:1.7}
+.d-used-in .d-used-dest{margin-top:8px;font-size:var(--fs-used-small);color:var(--text-2);text-align:center}
+.d-used-in .d-used-disc{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:var(--fs-used-small);color:var(--text-2);line-height:1.7}

@@ -434,7 +434,7 @@ test("AC-89：v5 の見た目は 3版目（.f3）の中だけに効く。2版目
   assert.strictEqual(findByClass(oldShown.area, "flow-step") === undefined, false, "2版目の道しるべ（今までのもの）は残る");
 });
 
-test("AC-89・AC-91：3版目の節の見出しに番号の札（section-number）がある。CSS が使う変数はすべて variables.css に定義がある", function () {
+test("AC-89・AC-91：3版目の節の見出しに番号の札（section-number）がある。CSS が使う変数はすべて tokens.css か variables.css に定義がある", function () {
   const shown = render(readSample(SAMPLE_DATE));
   assert.strictEqual(findAllByClass(shown.area, "section-number").length, 4);
   const css = fs.readFileSync(path.join(CSS_FOLDER, "diary_format3.css"), "utf8");
@@ -444,8 +444,9 @@ test("AC-89・AC-91：3版目の節の見出しに番号の札（section-number�
     if (name === "--read") {
       return; // 読んだ量の線の長さ。js/diary_flow_sticky.js が入れる
     }
-    const isDefined = variables.includes(name + ":") || fs.readFileSync(path.join(CSS_FOLDER, "style.css"), "utf8").includes(name + ":");
-    assert.ok(isDefined || /--(color|bar|gutter)/.test(name), name + " の定義が見つかりません");
+    // 色・文字・余白の共通の変数は tokens.css、日記専用の変数は variables.css にある
+    const isDefined = variables.includes(name + ":") || fs.readFileSync(path.join(CSS_FOLDER, "tokens.css"), "utf8").includes(name + ":");
+    assert.ok(isDefined, name + " の定義が見つかりません");
   });
 });
 

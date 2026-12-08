@@ -31,9 +31,10 @@ test("絵は3種・色は5組で、塗る色の番号は組の中に収まる。
       assert.ok(part[1] >= -1 && part[1] < 5, scene.name);
     });
   });
-  const css = fs.readFileSync(path.join(__dirname, "..", "css", "home_base.css"), "utf8");
+  // 今日の色は「今日の1枚」のカードの中だけ（.today.theme-N）。body には付けない（requirements_hig.md AC-HIG-5）
+  const css = fs.readFileSync(path.join(__dirname, "..", "css", "home_today.css"), "utf8");
   PAINT_PALETTES.forEach(function (palette, index) {
-    assert.ok(css.includes("body.theme-" + index + "{"), palette.name);
+    assert.ok(css.includes(".today.theme-" + index + "{"), palette.name);
   });
 });
 

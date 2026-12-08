@@ -192,20 +192,23 @@ test("AC-8：決定がない日は「今日は決定なし」と出て、冒頭�
   assert.strictEqual(findByClass(area, "d-none").textContent, "今日は決定なし");
 });
 
-test("AC-33：本文の最後に「見るだけの参加もOK。」・オープンチャットのボタン・一覧へ戻るがある", function () {
+test("AC-33：本文の最後に「見るだけの参加もOK。」・オープンチャットのボタン・「日記の一覧へ」の文字リンクがある", function () {
   installFakeDocument({});
   const area = createFakeElement("main");
   showDiaryEntry(area, readSample("2026-11-14"), LIST_PATHS);
   const box = findByClass(area, "d-cta-box");
   assert.match(box.textContent, /見るだけの参加もOK。/);
-  const openchat = findByClass(box, "btn-line");
+  // 主役のボタン（夕焼けの塗り）。文字のあとに「↗」と読み上げ用の文が続く
+  const openchat = findByClass(box, "btn-main");
   assert.strictEqual(openchat.id, "diary-openchat");
-  assert.strictEqual(openchat.textContent, "オープンチャットで続きを話そう");
+  assert.ok(openchat.textContent.startsWith("オープンチャットで続きを話そう"));
   assert.strictEqual(openchat.rel, "noopener");
-  assert.strictEqual(findByClass(box, "btn-sub").href, "./");
+  const back = findByClass(box, "exit-back");
+  assert.strictEqual(back.href, "./");
+  assert.strictEqual(back.textContent, "日記の一覧へ ›");
 });
 
-test("AC-42：出口の枠に、Zenn の説明の1行と文字のリンク（新しいタブ・noopener・最初は隠れる）があり、ボタンは2つのまま", function () {
+test("AC-42：出口の枠に、Zenn の説明の1行と文字のリンク（新しいタブ・noopener・最初は隠れる）があり、ボタンは1つだけ（一覧へは文字リンク）", function () {
   installFakeDocument({});
   const area = createFakeElement("main");
   showDiaryEntry(area, readSample("2026-11-14"), LIST_PATHS);
@@ -216,10 +219,11 @@ test("AC-42：出口の枠に、Zenn の説明の1行と文字のリンク（新
   assert.match(note.textContent, /会議で決めたことの作り方は、記事にまとめています。/);
   const link = findByClass(note, "text-link");
   assert.strictEqual(link.id, "diary-zenn");
-  assert.strictEqual(link.textContent, "作り方の記事を読む（Zenn）");
+  assert.ok(link.textContent.startsWith("作り方の記事を読む（Zenn）"));
   assert.strictEqual(link.target, "_blank");
   assert.strictEqual(link.rel, "noopener");
-  assert.strictEqual(findAllByClass(findByClass(box, "actions"), "btn").length, 2);
+  // 塗りのボタン（主役）は1つだけ。一覧へ戻るのは文字のリンク
+  assert.strictEqual(findAllByClass(findByClass(box, "actions"), "btn").length, 1);
 });
 
 test("AC-10・AC-35：HTMLの記号や表にない話者のデータでも、文字のまま表示し、絵の場所には使わない", function () {

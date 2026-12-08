@@ -1,0 +1,28 @@
+/*
+ * site_bar.css：全ページ共通の「土台の字」と「上のバー」と「戻るリンク」。tokens.css のあとに読み込む。
+ * バーは全ページ同じ形（position:sticky）。高さ＝中身 52px＋上の切り欠きの分。左右の余白＝16px と切り欠きの幅の大きい方（横向き用）。
+ * ホームの区画の並びは home_base.css、日記・お問い合わせの土台は style.css、ボタンは buttons.css。
+ */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important} /* 隠した部品の場所が空いて見えないようにする */
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs-body);font-weight:var(--fw-body);line-height:var(--lh-body)}
+h1,h2,h3,p,ul,ol,blockquote,figure{margin:0}
+h1,h2,h3{line-height:var(--lh-head);font-weight:var(--fw-head);word-break:auto-phrase}
+img{max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.nowrap-unit{display:inline-block} /* 文の途中で改行させず、切れ目で折り返す */
+
+/* ===== 上のバー ===== */
+/* 中身の高さ52px が、切り欠きの下に必ず残るよう、高さは固定せず「最小の高さ＝52px＋切り欠き」にする */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--gap-framed);min-height:calc(var(--bar-h) + var(--sa-t));padding:var(--sa-t) var(--pad-r) 0 var(--pad-l);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-logo{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);min-width:var(--tap);margin-right:auto;font-size:var(--fs-title3);font-weight:var(--fw-head);text-decoration:none}
+.bar-logo i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+
+/* ===== 戻るリンク（「ホームへ戻る」「日記の一覧へ」） ===== */
+.back-row{max-width:var(--max);margin:0 auto;padding:var(--sp-2) var(--pad-r) 0 var(--pad-l)}
+.back-link{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--tap);font-size:var(--fs-sub);font-weight:var(--fw-strong);text-decoration:none;color:inherit}
+.back-link::before{content:"‹";font-size:var(--fs-title2);line-height:1}
+.back-link:hover{text-decoration:underline}

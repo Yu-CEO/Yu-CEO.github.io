@@ -107,7 +107,7 @@ test("AC-8：公式リンクのカードは noopener だけで、PRの印・画�
   const parts = render([OFFICIAL_ITEM]);
   const button = findAllByClass(parts.genres, "tb-btn")[0];
   assert.strictEqual(button.rel, "noopener");
-  assert.strictEqual(button.textContent, "公式サイト");
+  assert.ok(button.textContent.startsWith("公式サイト"), "ボタンの文字のあとに「↗」が続く");
   assert.strictEqual(findAllByClass(parts.genres, "tb-pr").length, 0);
   assert.strictEqual(findAllByTag(parts.genres, "img").length, 0);
 });

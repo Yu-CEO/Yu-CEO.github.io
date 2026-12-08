@@ -32,14 +32,20 @@
 <link rel="alternate" hreflang="en" href="https://yu-ceo.github.io/en/">
 <link rel="alternate" hreflang="x-default" href="https://yu-ceo.github.io/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Follows the device setting (light / dark). No switch on the site. Values are in ../css/tokens.css -->
+<meta name="color-scheme" content="light dark">
 <title>Yu | One new picture to color each day</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/site_bar.css">
+<link rel="stylesheet" href="../css/buttons.css">
 <link rel="stylesheet" href="../css/home_base.css">
 <link rel="stylesheet" href="../css/home_hero.css">
 <link rel="stylesheet" href="../css/home_today.css">
 <link rel="stylesheet" href="../css/home_note.css">
 <link rel="stylesheet" href="../css/home_motion.css">
+<link rel="stylesheet" href="../css/motion.css">
 </head>
 <body>
 
@@ -78,7 +84,7 @@
           </div>
           <div class="hint">
             <span id="paint-hint" aria-live="polite"></span>
-            <button type="button" id="paint-auto"></button>
+            <button type="button" class="pill" id="paint-auto"></button>
           </div>
           <p class="tomorrow" id="today-tomorrow"></p>
           <div class="quote" id="today-quote" hidden>

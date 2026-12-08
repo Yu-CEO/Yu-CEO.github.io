@@ -243,7 +243,7 @@ test("AC-42：Zenn の説明と文字リンクが出口の枠にある（新し�
   const note = findByClass(findByClass(shown.area, "d-cta-box"), "d-zenn");
   assert.strictEqual(note.hidden, true);
   const link = findByClass(note, "text-link");
-  assert.strictEqual(link.textContent, "作り方の記事を読む（Zenn）");
+  assert.ok(link.textContent.startsWith("作り方の記事を読む（Zenn）"), "リンクの文字のあとに「↗」と読み上げ用の文が続く");
   assert.strictEqual(link.target, "_blank");
   assert.strictEqual(link.rel, "noopener");
 });

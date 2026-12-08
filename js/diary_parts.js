@@ -93,7 +93,7 @@ function createFacesRow(entry, faceFile) {
  * 「見つかりませんでした」「まだ日記はありません」などの案内（見出し・説明・ボタン1つ）を作る。
  * @param {{ title: string, text: string, linkText: string, linkHref: string }} notice 案内の中身
  * @returns {HTMLElement} 案内の要素
- * @example createDiaryNotice({ title: "まだ日記はありません", text: "…", linkText: "入口ページへ戻る", linkHref: "../" })
+ * @example createDiaryNotice({ title: "まだ日記はありません", text: "…", linkText: "ホームへ戻る", linkHref: "../" })
  */
 function createDiaryNotice(notice) {
   const box = makeDiaryElement("div", "d-empty", "");

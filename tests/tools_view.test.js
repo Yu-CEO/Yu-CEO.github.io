@@ -136,7 +136,7 @@ test("AC-3：「公開中」のツールは名前・説明が出て、行全体�
   assert.strictEqual(row.target, "_blank");
   assert.strictEqual(row.rel, "noopener");
   assert.match(row.attributes["aria-label"], /おかね収支シミュレーターを開く/);
-  assert.strictEqual(findByClass(row, "tl-arrow").textContent, "›");
+  assert.strictEqual(findByClass(row, "tl-arrow").textContent, "↗");
 });
 
 test("AC-4：ツールを2件にすると2行になり、足した順に並ぶ", function () {

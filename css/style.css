@@ -1,74 +1,21 @@
 /*
- * style.css：入口ページの共通の見た目（基本・固定バー・全画面パネル・ボタン・ツール・LINE・注意書き・動き）
- * diary/ と contact.html から読み込まれる（入口ページは css/home_*.css）。色・大きさの値は variables.css、ヒーローだけの見た目は hero.css。
- * 構成：②固定バー ③パネル共通 ⑤ボタン ⑥ツール ⑦LINE ⑧注意書き ⑨動き（①は variables.css、④は hero.css）
+ * style.css：日記（diary/）とお問い合わせ（contact.html）の共通の土台（見つからないときの全画面の案内・ボタンの並び・注意書き）
+ * 色・大きさの値は tokens.css（日記専用の値は variables.css）、上のバーは site_bar.css、ボタンの形は buttons.css。入口ページ（index.html）は css/home_*.css。
+ * 構成：全画面の案内（.panel）／ボタンの並び（.actions）／注意書き（.note）
  * スマホ幅（360px）を基準にし、640px以上ではボタンを横に並べる。外部のフォント・画像は読み込まない。
  */
+body{overflow-x:hidden} /* スマホ幅で横スクロールを出さないため */
 
-/* ===== 基本 ===== */
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--color-paper);
-  color:var(--color-text);
-  font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
-  line-height:1.7;
-  overflow-x:hidden; /* スマホ幅で横スクロールを出さないため */
-}
-a{color:inherit}
-[hidden]{display:none !important} /* 隠したボタン・パネルの場所が空いて見えないようにする */
-/* 動きを減らす設定の人には、ページ内移動のなめらかなスクロールも出さない */
-@media (prefers-reduced-motion:no-preference){ html{scroll-behavior:smooth} }
-
-/* ===== ② 上部の固定バー（どのパネルの上でも同じ見た目） ===== */
-.bar{
-  position:fixed;
-  inset:0 0 auto 0;
-  z-index:20;
-  height:var(--bar-height);
-  padding:0 var(--gutter);
-  padding-top:env(safe-area-inset-top); /* iPhoneの画面上部の切り欠きに文字が隠れないようにする */
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background:var(--bar-bg);
-  color:var(--bar-text);
-  border-bottom:1px solid var(--color-line);
-}
-.bar-logo{
-  font-weight:800;
-  font-size:var(--fs-bar-logo);
-  gap:8px;
-  text-decoration:none;
-  min-height:44px;                  /* 指で押せる高さ */
-  display:flex;
-  align-items:center;
-}
-.bar-link{
-  font-size:var(--fs-bar-link);
-  font-weight:600;
-  text-decoration:none;
-  min-height:44px;                  /* 指で押せる高さ */
-  display:flex;
-  align-items:center;
-  padding:0 2px;
-}
-.bar-link:hover{text-decoration:underline}
-/* 入口ページと同じ：「Yu」の左に差し色の丸、TikTok は丸い枠 */
-.bar-logo::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--diary-accent)}
-.bar-link{padding:0 14px;border:1.5px solid var(--color-text);border-radius:999px;font-size:13px}
-
-/* ===== ③ 全画面パネル（共通） ===== */
+/* ===== 全画面の案内（日記が見つからないとき） ===== */
 .panel{
   position:relative;
-  min-height:100vh;
-  min-height:100svh; /* svh（スマホのアドレスバーを除いた画面の高さ）が使えないブラウザは上の vh を使う */
+  min-height:calc(100vh - var(--bar-h) - var(--sa-t));
+  min-height:calc(100svh - var(--bar-h) - var(--sa-t)); /* svh（スマホのアドレスバーを除いた画面の高さ）が使えないブラウザは上の vh を使う */
   display:flex;
   flex-direction:column;
   align-items:center;
   text-align:center;
-  padding:calc(var(--bar-height) + var(--panel-pad-top)) var(--gutter) var(--panel-pad-bottom);
+  padding:var(--panel-pad-top) var(--pad-r) var(--panel-pad-bottom) var(--pad-l);
 }
 .panel-body{
   flex:1;
@@ -78,167 +25,38 @@ a{color:inherit}
   width:100%;
   max-width:var(--content-max);
 }
-.tone-white{background:var(--color-white)}
-.tone-gray{background:var(--color-gray)}
+.tone-gray{background:var(--surface-2)}
+.eyebrow{
+  margin:0 0 var(--sp-4);
+  font-size:var(--fs-foot);
+  font-weight:var(--fw-strong);
+  letter-spacing:.2em;
+  color:var(--text-2);
+}
+.panel-title{margin:0;font-size:var(--fs-title1);line-height:1.35;letter-spacing:.02em}
+.panel-title span{display:inline-block}
+.panel-desc{margin:var(--sp-4) auto 0;max-width:30em;font-size:var(--fs-body);color:var(--text-2)}
 
-/* ===== ⑤ ボタン（角丸の横長。パネルの下部に最大2つ） ===== */
+/* ===== ボタンの並び（縦に並べる。640px以上は横） ===== */
 .actions{
   width:100%;
   max-width:var(--content-max);
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:var(--gap-framed);
   align-items:center;
 }
-.btn{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  max-width:var(--btn-max);
-  min-height:var(--btn-height);
-  padding:0 24px;
-  border-radius:var(--btn-radius);
-  font-size:var(--fs-button);
-  font-weight:700;
-  text-decoration:none;
-  letter-spacing:.03em;
-  border:1.5px solid transparent;
-  transition:opacity .15s;
-}
-.btn:hover{opacity:.86}
-.btn:focus-visible,
-.btn-pill:focus-visible,
-.bar a:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
-.btn-main{background:var(--color-btn-main);color:var(--color-btn-main-text)}
-.btn-sub{background:var(--color-btn-sub);color:var(--color-btn-sub-text);border-color:var(--color-text)}
-/* ヒーロー用（暗い背景の上で読める配色。緑はLINEパネルだけなので使わない） */
-.btn-hero-main{background:var(--hero-btn-main);color:var(--hero-btn-main-text)}
-.btn-hero-sub{background:var(--hero-btn-sub-bg);color:var(--hero-btn-sub-text);border-color:var(--hero-btn-sub-border)}
-/* LINEパネル用 */
-.btn-line{background:var(--color-line-green);color:var(--color-line-green-text)}
-/* 640px以上（タブレット・PC幅）では、ボタンを横に並べる */
+.actions .btn{max-width:360px}
 @media (min-width:640px){ .actions{flex-direction:row;justify-content:center} }
 
-/* ===== ⑥ ツールのパネル ===== */
-.eyebrow{
-  margin:0 0 16px;
-  font-size:var(--fs-label);
-  font-weight:600;
-  letter-spacing:var(--fs-eyebrow-track);
-  color:var(--color-text-sub);
-}
-/* 小見出しの下の細い線（ヒーローの細い線とそろえる） */
-.eyebrow::after{
-  content:"";
-  display:block;
-  width:24px;
-  height:1px;
-  margin:10px auto 0;
-  background:currentColor;
-  opacity:.55;
-}
-.panel-title{
-  margin:0;
-  font-size:var(--fs-panel-title);
-  line-height:1.35;
-  font-weight:600;
-  letter-spacing:.04em;
-}
-.panel-title span{display:inline-block}
-.panel-desc{margin:18px auto 0;max-width:30em;font-size:var(--fs-body);color:var(--color-text-sub)}
-.status{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  margin:22px auto 0;
-  padding:6px 14px;
-  border-radius:999px;
-  font-size:var(--fs-label);
-  font-weight:700;
-  border:1px solid var(--color-line);
-  background:var(--color-white);
-}
-/* 状態の前の丸い点（文字と同じ色） */
-.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.status-published{color:var(--color-published)}
-.status-preparing{color:var(--color-text-sub)}
-.tone-white .status{background:var(--color-gray);border-color:transparent}
-/* 無料ツールの1枚のパネル：1ツール＝1行（行全体が押せる）。画面写真は左・名前と説明は右 */
-.tl-list{
-  list-style:none;
-  margin:24px auto 0;
-  padding:0;
-  width:100%;
-  max-width:var(--list-max);
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  text-align:left;
-}
-.tl-row{
-  display:grid;
-  grid-template-columns:var(--tl-shot-w) minmax(0,1fr);
-  gap:12px;
-  align-items:start;
-  min-height:var(--tl-min-h);
-  padding:12px;
-  border-radius:14px;
-  background:var(--color-white);
-  border:1px solid var(--diary-card-border);
-  box-shadow:var(--diary-card-shadow);
-  text-decoration:none;
-}
-a.tl-row:hover{border-color:var(--diary-accent)}
-/* 画像がない行は、文字の部分だけを横いっぱいに使う */
-.tl-row > span:only-child{grid-column:1 / -1}
-.tl-shot{
-  width:var(--tl-shot-w);
-  aspect-ratio:3 / 4;               /* 画面写真は縦長。上の部分だけ見せる */
-  object-fit:cover;
-  object-position:top;
-  border-radius:8px;
-  border:1px solid var(--color-line);
-  background:var(--color-gray);
-}
-.tl-name{margin:0;font-size:var(--fs-tl-name);font-weight:700;line-height:1.4}
-.tl-desc{margin:4px 0 0;font-size:var(--fs-tl-desc);line-height:1.6;color:var(--color-text-sub)}
-.tl-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
-.tl-foot .status{margin:0;padding:2px 10px;font-size:12px}
-.tl-foot b{font-size:15px;color:var(--diary-accent)}
-.tool-panel .panel-desc{margin-top:14px}
-
-/* ===== ⑦ LINEのパネル ===== */
-.nowrap-unit{display:inline-block} /* 文の途中で改行させず、文の切れ目で折り返す */
-/* 「LINE」の目印。公式ロゴは使わず、文字と緑の角丸だけで作る */
-.line-mark{
-  width:56px;
-  height:56px;
-  margin:0 auto 22px;
-  border-radius:16px;
-  background:var(--color-line-green);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:var(--color-line-green-text);
-  font-weight:800;
-  font-size:var(--fs-line-mark);
-  letter-spacing:.04em;
-}
-
-/* ===== ⑧ 注意書き ===== */
-.note{padding:40px var(--gutter) calc(48px + env(safe-area-inset-bottom));text-align:left}
+/* ===== 注意書き（ページ下。下の余白は切り欠き＋ホームバーの分） ===== */
+.note{padding:var(--sp-6) 0 calc(var(--sp-7) + var(--sa-b));text-align:left}
 .note p{
   margin:0 auto;
   max-width:var(--content-max);
-  font-size:var(--fs-note);
+  padding:0 var(--pad-r) 0 var(--pad-l);
+  font-size:var(--fs-foot);
   line-height:1.9;
-  color:var(--color-text-sub);
+  color:var(--text-2);
 }
-
-/* ===== ⑨ スクロールで少し浮かび上がる動き（js/reveal_motion.js が html に anim をつけたときだけ） ===== */
-/* 動きを減らす設定（prefers-reduced-motion: reduce）の人には出さない */
-@media (prefers-reduced-motion:no-preference){
-  .anim .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
-  .anim .reveal.is-in{opacity:1;transform:none}
-}
+.note a{display:inline-block;padding:var(--sp-3) 0;margin:calc(var(--sp-3) * -1) 0} /* 文の中のリンクの押せる範囲だけ44px以上に広げる（見た目は変えない） */

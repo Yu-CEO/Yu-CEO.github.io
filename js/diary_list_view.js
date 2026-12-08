@@ -109,7 +109,7 @@ function showDiaryList(listArea, countLine, entries, paths) {
     listArea.appendChild(createDiaryNotice({
       title: message.title,
       text: message.text,
-      linkText: "入口ページへ戻る",
+      linkText: "ホームへ戻る",
       linkHref: paths.homePage
     }));
     return;

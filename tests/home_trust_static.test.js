@@ -54,10 +54,11 @@ test("AC-4・AC-5：一番大きいボタンは「今日の1枚を塗る（写�
 });
 
 test("AC-5：写真のボタンは大ボタンより小さく、3項目の文字は本文（.lead）と同じ以上の大きさ", function () {
-  const base = readCss("home_base.css");
+  // 数字は css/tokens.css の1か所（大ボタン＝主役 --btn-lg、写真のボタン＝標準 --btn-md）
+  const base = readCss("tokens.css");
   const hero = readCss("home_hero.css");
-  const bigButton = Number(base.match(/--btn-h:(\d+)px/)[1]);
-  const smallButton = Number(base.match(/--btn-h-sub:(\d+)px/)[1]);
+  const bigButton = Number(base.match(/--btn-lg:(\d+)px/)[1]);
+  const smallButton = Number(base.match(/--btn-md:(\d+)px/)[1]);
   assert.ok(smallButton < bigButton && smallButton >= 44);
   const itemSize = Number(base.match(/--fs-body:(\d+)px/)[1]);
   const leadSize = Number(base.match(/--fs-sub:(\d+)px/)[1]);

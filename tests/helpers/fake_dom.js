@@ -21,10 +21,8 @@ function createFakeElement(tagName) {
     text: "",
     // 文字は、自分の文字か、中の部品の文字をつなげたもの（ブラウザの textContent と同じ考え方）
     get textContent() {
-      if (this.children.length === 0) {
-        return this.text;
-      }
-      return this.children.map(function (child) {
+      // 自分の文字のあとに、中の部品の文字が続く（文字を入れたあとに部品を足したリンクも、ブラウザと同じ結果になる）
+      return this.text + this.children.map(function (child) {
         return child.textContent;
       }).join("");
     },

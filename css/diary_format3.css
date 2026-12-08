@@ -5,7 +5,7 @@
  */
 
 /* ===== 〔v4〕3版目（.f3）：太字・ハイライト。強調は diary_markup_view.js が strong・mark の要素で作る ===== */
-.f3 strong{font-weight:var(--diary-strong-weight)}
+.f3 strong{font-weight:var(--fw-strong)}
 /* もとが太い文（紺の箱の決定・帯の決定・今日の一言）の中は、太さで見分けられないので色で見分ける */
 .f3 .d-dec strong,.f3 .d-pick strong,.f3 .d-decision strong{color:var(--diary-strong-on-dark)}
 .f3 mark{
@@ -22,7 +22,7 @@
 .f3 .d-sec > .d-fig{margin-top:22px}
 .d-fig .fig-tag.is-summary{border-color:var(--diary-take-border);background:var(--diary-take-bg);color:var(--diary-take-label)}
 /* 〔v5〕3枚目（意見と決定のあいだ）の札「比べる」：1枚目と同じグレーの枠に、薄いグレーの背景 */
-.d-fig .fig-tag.is-compare{border-color:var(--diary-sec-rule);background:var(--color-gray)}
+.d-fig .fig-tag.is-compare{border-color:var(--diary-sec-rule);background:var(--surface-2)}
 
 /* ===== 〔v4〕今日の学び：本文の最後の枠。薄い黄色＋左の太い線 ===== */
 .d-take{
@@ -39,9 +39,9 @@
   display:flex;
   align-items:center;
   gap:8px;
-  margin:0 0 6px;
+  margin:0 0 var(--sp-1);
   font-size:var(--fs-diary-take-label);
-  font-weight:700;
+  font-weight:600;
   letter-spacing:.14em;
   color:var(--diary-take-label);
 }
@@ -54,9 +54,9 @@
   box-shadow:inset 0 0 0 2px currentColor;
   background:radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
 }
-.d-take .take-text{margin:0;font-size:var(--fs-diary-take);line-height:1.65;font-weight:500;overflow-wrap:anywhere}
+.d-take .take-text{margin:0;font-size:var(--fs-diary-take);line-height:1.65;font-weight:400;overflow-wrap:anywhere}
 /* 学びの枠はもともと黄色。中のハイライトは下半分だけの線＋太字にして、背景に沈まないようにする */
-.d-take mark{padding:0;font-weight:700;background:linear-gradient(transparent 62%, var(--diary-mark-bg) 62%)}
+.d-take mark{padding:0;font-weight:600;background:linear-gradient(transparent 62%, var(--diary-mark-bg) 62%)}
 .d-fig + .d-take{margin-top:var(--diary-section-gap)}
 
 /* ===== 入口画像（hero）：本文の一番上。16:9・幅いっぱい・角丸。読み込めないときは JS が hidden にする ===== */
@@ -70,10 +70,10 @@
 .f3 .d-fig + .d-take,
 .f3 .d-sec + .d-take{margin-top:var(--diary-section-gap-long)}
 .f3 .d-sec-title{
-  padding-top:22px;
+  padding-top:var(--sp-5);
   border-top:1px solid var(--diary-sec-rule);
   font-size:var(--fs-diary-sec-title-long);
-  margin-bottom:18px;
+  margin-bottom:var(--sp-4);
 }
 /* 最初の節は道しるべのすぐ下なので線を引かない */
 .f3 .d-flow + .d-sec .d-sec-title{padding-top:0;border-top:0}
@@ -103,25 +103,18 @@
   .f3 .d-line .bubble{padding:var(--diary-bubble-pad-sm)}
 }
 
-/* ===== 〔v5〕案B：付いてくる道しるべ（押せない。今読んでいる節の札が青くなり、下の細い線で読んだ量が分かる） ===== */
+/* ===== 〔v5〕案B：付いてくる道しるべ（押せない。枠・札の形はなく、文字と今の節の下線だけ。下の細い線で読んだ量が分かる） ===== */
 .f3 .d-flow{
   position:sticky;
-  top:calc(var(--bar-height) + env(safe-area-inset-top));
-  z-index:10;                       /* 固定バー（z-index:20）の下、本文の上 */
-  margin:0 calc(var(--gutter) * -1) 28px;
-  padding:8px var(--gutter);
+  top:calc(var(--bar-h) + var(--sa-t)); /* ページ上のバー（中身52px＋切り欠き）のすぐ下 */
+  z-index:10;                       /* 上のバー（z-index:20）の下、本文の上 */
+  margin:0 calc(var(--pad-r) * -1) var(--sp-5) calc(var(--pad-l) * -1);
+  padding:var(--sp-2) var(--pad-r) var(--sp-2) var(--pad-l);
   background:var(--diary-sticky-bg);
-  -webkit-backdrop-filter:blur(8px);
-  backdrop-filter:blur(8px);
   border-bottom:1px solid var(--diary-sticky-line);
   flex-wrap:nowrap;
-  gap:4px;
+  gap:var(--sp-3);
 }
-.f3 .d-flow .flow-step{padding:0 10px;transition:background .2s, color .2s}
-.f3 .d-flow li + li::before{width:5px;height:5px}
-.f3 .d-flow .flow-step.is-now{background:var(--diary-flow-now-bg);color:var(--diary-flow-now-text)}
-/* 紺の「決定」の札が今の節のときは、青い輪で見分ける */
-.f3 .d-flow .flow-step.is-decision.is-now{box-shadow:0 0 0 2px var(--diary-flow-now-bg)}
 .f3 .d-flow::after{
   content:"";
   position:absolute;
@@ -134,4 +127,4 @@
 /* 節・図・学びへ移ったとき、道しるべに見出しが隠れないようにする */
 .f3 .d-sec,
 .f3 .d-fig,
-.f3 .d-take{scroll-margin-top:calc(var(--bar-height) + var(--diary-sticky-offset))}
+.f3 .d-take{scroll-margin-top:calc(var(--bar-h) + var(--sa-t) + var(--diary-sticky-offset))}

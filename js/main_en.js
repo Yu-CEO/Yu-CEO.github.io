@@ -28,7 +28,8 @@ function buildEnglishPalette(paletteIndex) {
 function startEnglishHome() {
   const todayPick = pickDailyToday(Date.now(), PAINT_SCENES.length, PAINT_PALETTES.length, OFFICER_QUOTES);
   const palette = buildEnglishPalette(todayPick.paletteIndex);
-  document.body.classList.add("theme-" + todayPick.paletteIndex);
+  // 今日の色は「今日の1枚」のカードの中だけに効かせる（css/home_today.css）
+  document.getElementById("today").classList.add("theme-" + todayPick.paletteIndex);
   startPaintCanvas(buildEnglishScene(todayPick.sceneIndex), palette, PAINT_TEXT_EN);
   showTodayCard({
     text: PAINT_TEXT_EN,

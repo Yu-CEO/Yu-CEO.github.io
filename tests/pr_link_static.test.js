@@ -66,13 +66,13 @@ test("AC-16：紹介枠の CSS の class に ad・ads・banner・sponsor など�
 });
 
 test("AC-17：スマホ幅360pxで崩れない作り（幅は画面の幅から左右の余白を引いた値まで・長い文字は折り返す・リンクの高さは44px以上）", function () {
-  assert.ok(/\.d-used\{[^}]*width:calc\(100% - var\(--gutter\) \* 2\)/.test(PR_CSS));
+  assert.ok(/\.d-used\{[^}]*width:calc\(100% - var\(--pad-l\) - var\(--pad-r\)\)/.test(PR_CSS));
   assert.ok(/\.d-used\{[^}]*max-width:var\(--used-max\)/.test(PR_CSS));
   assert.ok(/\.d-used-name\{[^}]*overflow-wrap:anywhere/.test(PR_CSS));
   assert.ok(/\.d-used-note\{[^}]*overflow-wrap:anywhere/.test(PR_CSS));
   const variables = fs.readFileSync(path.join(PORTAL_FOLDER, "css", "variables.css"), "utf8");
-  const height = variables.match(/--used-link-height:(\d+)px/);
-  assert.ok(height && Number(height[1]) >= 44, "リンクの高さが44px未満です");
+  // 高さは標準のボタン（--btn-md＝48px）の参照。tokens.css 側で44px以上を確かめている（hig_tokens.test.js）
+  assert.ok(variables.includes("--used-link-height:var(--btn-md);"), "リンクの高さが --btn-md の参照ではありません");
   // CSP のため、HTML・JS に style 属性を書かない（枠の見た目は CSS だけで整える）
   PR_JS_FILES.forEach(function (fileName) {
     const code = fs.readFileSync(path.join(PORTAL_FOLDER, "js", fileName), "utf8");

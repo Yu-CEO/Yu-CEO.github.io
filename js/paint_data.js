@@ -1,6 +1,6 @@
 /*
  * paint_data.js：最初の画面の「指で塗れる絵」のデータ（今日の色5組と、絵3種）。絵はこのサイトのオリジナル
- * 色の名前はぬりえシアターにそろえた。並び順は css/home_base.css の theme-0〜4 と同じ。
+ * 色の名前はぬりえシアターにそろえた。並び順は css/tokens.css の --today-0〜4（css/home_today.css の .today.theme-0〜4）と同じ。
  * 絵の1か所＝[形（SVGの path の d）, 色番号]。色番号 -1 は空の色。後ろに書いたものが手前に重なる。
  * paint_view.js・main.js から使われる。tests/paint.test.js でテストする。
  */
