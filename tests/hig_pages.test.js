@@ -111,8 +111,8 @@ test("AC-HIG-13（秘書の決定 12-08）：「写真はどこにも送りま�
   const visible = home.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, "");
   assert.ok(!visible.includes("通信はしません"));
   assert.ok(!visible.includes("（仮）"));
-  // 写真を使わない大ボタンから、次の場面（大きなアバター）までの間に、写真の一言が無い
-  const ctaBlock = home.slice(home.indexOf('id="go-today"'), home.indexOf('id="showcase"'));
+  // 写真を使わない大ボタンから、次の場面（今日の1枚）までの間に、写真の一言が無い
+  const ctaBlock = home.slice(home.indexOf('id="go-today"'), home.indexOf('id="today-scene"'));
   assert.ok(!ctaBlock.includes("写真はどこに"), "大ボタンの下に写真の一言があります");
   // 写真を使うボタン（ぬりえシアター）の場面に、写真は送られないことが書いてあり、ボタンはその場面の中にある
   const photoBlock = home.slice(home.indexOf('id="nurie"'), home.indexOf('id="officers"'));

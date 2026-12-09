@@ -41,7 +41,7 @@ test("AC-A1：日本語版は メニュー→最初の画面→今日の1枚→�
 });
 
 test("AC-A1：英語版は メニュー→最初の画面→今日の1枚→ぬりえシアター→夜の一言→注意書き の並び（英語版に置く区画だけ）", function () {
-  assertInOrder(withoutComments(EN), ['<nav class="bar"', 'id="top"', 'id="go-today"', 'id="showcase"', 'id="today-scene"', 'id="nurie"', 'id="boss-h"', '<footer class="note"']);
+  assertInOrder(withoutComments(EN), ['<nav class="bar"', 'id="top"', 'id="go-today"', 'id="today-scene"', 'id="nurie"', 'id="boss-h"', '<footer class="note"']);
 });
 
 test("AC-A1：上のメニューに「塗る・道具・日記」の場面リンクと English があり、TikTok は注意書きの中（上）にある", function () {
@@ -79,17 +79,16 @@ test("AC-A2：今日の1枚から「AI役員のひとこと」を外している
   assert.ok(!JA.includes('id="today-quote"') && !EN.includes('id="today-quote"'));
 });
 
-test("AC-A2：主役ボタン（塗りのボタン）は日本語版の最初の画面の1つだけで、アバターより上にある", function () {
+test("AC-A2：主役ボタン（塗りのボタン）は日本語版の最初の画面の1つだけ（12-09 CEO：最初の画面の大きなアバターは外した）", function () {
   assert.strictEqual((JA.match(/class="[^"]*\bbtn-main\b/g) || []).length, 1);
-  assert.ok(JA.indexOf('id="go-today"') < JA.indexOf('id="showcase"'));
+  assert.ok(!JA.includes('id="showcase"'), "最初の画面に大きなアバターは置かない");
 });
 
-test("AC-A2：「AIで作ったアバター」の表記が、最初の札・写真の下・夜の一言の3か所にある。アバターの大きな写真は最初の画面と夜の一言の2回", function () {
+test("AC-A2：「AIで作ったアバター」の表記が、最初の札・夜の一言の2か所にある。アバターの大きな写真は夜の一言の1回だけ（12-09 CEO：最初の画面の大きなアバターは外した）", function () {
   const text = withoutComments(JA).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, "");
   assert.ok(text.includes("Yuの画像はAIで作ったアバターです（顔出しなし）"));
-  assert.ok(text.includes("この画像は、AIで作ったアバターです。"));
   assert.ok(text.includes("Yuの画像もAIで作ったアバターです。"));
-  assert.strictEqual((JA.match(/src="assets\/yu\.jpg"/g) || []).length, 2);
+  assert.strictEqual((JA.match(/src="assets\/yu\.jpg"/g) || []).length, 1);
 });
 
 test("AC-A3：動きは <html class=\"motion\"> のときだけ。.rv を隠す規則は必ず .motion の下にあり、動きを減らす設定では全部見える", function () {
