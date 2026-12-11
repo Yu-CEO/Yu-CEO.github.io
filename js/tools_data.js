@@ -18,6 +18,12 @@ const TOOLS_DATA = [
     imageAlt: "AI役員会議おためしの最初の画面"
   },
   {
+    name: "帰省で15分 親のスマホ いっしょにチェック",
+    description: "帰省のとき、親といっしょにスマホを7つ確かめます。家族の合言葉カードも印刷できます（入力も保存もしません）",
+    url: "https://yu-ceo.github.io/kisei-check/",
+    status: "公開中"
+  },
+  {
     name: "おみせ すごろく",
     description: "親子で遊べるすごろくです。お店を育てて、ミニゲームで星を集めます（作り話のゲームです）",
     url: "https://yu-ceo.github.io/ai-board-game/",
