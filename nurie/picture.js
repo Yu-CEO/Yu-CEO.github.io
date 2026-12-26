@@ -1,6 +1,6 @@
 // 写真を線画・色・塗る順番に変える（画像の下ごしらえ）。画面には出さず、計算だけをする
 // 主な関数：prepare（全部をまとめて work を作る）／fitImage・lineArt・brighten・regions・schedule
-// app.js の begin から prepare が使われる。WIDTH・COLOR_END・view・screen2d・aoiWords は app.js・aoi.js のものを使う（index.html で先に読み込む）
+// app.js の begin から prepare が使われる。印刷用のページ（print.html）は lineArt・blur だけを使う。WIDTH・COLOR_END・view・screen2d・aoiWords は app.js・aoi.js のものを使う（index.html で先に読み込む）
 
 /* ---------- 画像の下ごしらえ ---------- */
 
@@ -18,31 +18,47 @@ function fitImage(image) {
   return pen.getImageData(0, 0, w, h);
 }
 
-// まわりの平均をとってぼかす（横→縦）
+// まわりの平均をとってぼかす（横→縦）。端は端の値をくり返して使う
+// 計算は「幅 2×radius＋1 の窓をずらしながら、入る値を足し、出る値を引く」方法。窓の広さが変わっても計算量は同じ
+// 縦は列ごとではなく行ごとにまとめて進める（メモリを順番に読めるので、大きな画像でもスマホで速い）。結果は列ごとに計算した場合と同じ
 function blur(values, w, h, radius) {
-  const pass = (src, length, lines, step, lineStep) => {
-    const out = new Float32Array(src.length);
-    for (let l = 0; l < lines; l++) {
-      const start = l * lineStep;
-      const at = (i) => src[start + Math.min(length - 1, Math.max(0, i)) * step];
-      let sum = 0;
-      for (let i = -radius; i <= radius; i++) sum += at(i);
-      for (let i = 0; i < length; i++) {
-        out[start + i * step] = sum / (radius * 2 + 1);
-        sum += at(i + radius + 1) - at(i - radius);
-      }
+  const size = radius * 2 + 1;
+  const horizontal = new Float32Array(values.length);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = 0;
+    for (let i = -radius; i <= radius; i++) sum += values[row + Math.min(w - 1, Math.max(0, i))];
+    for (let x = 0; x < w; x++) {
+      horizontal[row + x] = sum / size;
+      sum += values[row + Math.min(w - 1, x + radius + 1)] - values[row + Math.max(0, x - radius)];
     }
-    return out;
-  };
-  return pass(pass(values, w, h, 1, w), h, w, w, 1);
+  }
+  const out = new Float32Array(values.length);
+  const sums = new Float64Array(w); // 列ごとの窓の合計（行を進めながら更新する）
+  for (let i = -radius; i <= radius; i++) {
+    const row = Math.min(h - 1, Math.max(0, i)) * w;
+    for (let x = 0; x < w; x++) sums[x] += horizontal[row + x];
+  }
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    const addRow = Math.min(h - 1, y + radius + 1) * w;
+    const dropRow = Math.max(0, y - radius) * w;
+    for (let x = 0; x < w; x++) {
+      out[row + x] = sums[x] / size;
+      sums[x] += horizontal[addRow + x] - horizontal[dropRow + x];
+    }
+  }
+  return out;
 }
 
 // 色の変わり目を線にする（白い紙に黒い線）
-function lineArt(pixels, w, h) {
+// fineRadius・wideRadius＝ぼかしの幅（px）。初期値（1と4）は動画の画面（横720px）に合わせた値で、変えると動画の線画も変わる。
+// 印刷用は画像が大きいので、print_lineart.js が画像の大きさに合わせた幅を渡す
+function lineArt(pixels, w, h, fineRadius = 1, wideRadius = 4) {
   const gray = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) gray[i] = pixels[i * 4] * .3 + pixels[i * 4 + 1] * .59 + pixels[i * 4 + 2] * .11;
-  const fine = blur(gray, w, h, 1);
-  const wide = blur(gray, w, h, 4);
+  const fine = blur(gray, w, h, fineRadius);
+  const wide = blur(gray, w, h, wideRadius);
   const paper = new Uint8ClampedArray(w * h);
   for (let i = 0; i < w * h; i++) {
     const dark = wide[i] - fine[i]; // 周りより暗い所ほど大きい
@@ -141,4 +157,9 @@ function prepare(image) {
   view.height = h;
   const words = aoiWords(); // 作った時間に合わせた一言
   return { w, h, line, color, when, pops, words, frame: screen2d.createImageData(w, h) };
+}
+
+// テスト（Node）から使うための出口。ブラウザでは module が無いので何もしない
+if (typeof module !== "undefined") {
+  module.exports = { blur, lineArt, brighten };
 }

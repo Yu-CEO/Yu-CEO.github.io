@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- 通信は一切させない。読み込めるのは同じ場所のファイルと、埋め込んだ画像だけ（index.html と同じ） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="写真1枚から、家のプリンターで印刷して塗れる線画（PDF）を作ります。登録なし・透かしなし。写真は端末の外に送りません。">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>写真から、印刷できる塗り絵｜ぬりえシアター</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+  <!-- 上の帯：ホームへ（左）・言語（右）。スクロールしても残る -->
+  <div class="topbar">
+    <a class="home" href="../" data-t="home">← ホームへ</a>
+    <div class="lang" id="langsw" role="group" aria-label="言語 / Language">
+      <button type="button" data-lang="ja" aria-pressed="true" lang="ja">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">English</button>
+    </div>
+  </div>
+
+  <main>
+    <h1 data-t="title">写真から、
+印刷できる塗り絵</h1>
+    <p class="lead" data-t="lead">うちの犬も、旅の写真も、塗り絵になる。</p>
+
+    <!-- 写真を選ぶ（最初の状態。選べなかったときのエラーもここに出す） -->
+    <section id="pickcard" class="card">
+      <div id="pickerr" class="msg err" role="alert" hidden></div>
+      <label id="pick" class="big">
+        <span data-t="pick">📷 写真をえらぶ</span>
+        <input id="file" type="file" accept="image/*" multiple>
+      </label>
+      <p class="pickcap" data-t="pickCaption"></p>
+      <ul class="promise">
+        <li class="key"><span class="ic" aria-hidden="true">✓</span><span data-t="promise"></span></li>
+        <li><span class="ic" aria-hidden="true">🙋</span><span data-t="own"></span></li>
+        <li><span class="ic" aria-hidden="true">💡</span><span data-t="tip"></span></li>
+      </ul>
+    </section>
+
+    <!-- 線画のプレビュー・設定・保存 -->
+    <section id="workcard" class="card" hidden>
+      <div id="workmsg" class="msg" role="status" hidden></div>
+      <div class="workgrid">
+        <div>
+          <div id="bookbox" hidden>
+            <p class="booknote" data-t="bookNote"></p>
+            <div class="thumbs" id="thumbs"></div>
+          </div>
+          <div class="paperwrap">
+            <canvas id="paper" role="img" tabindex="0"></canvas>
+            <div id="busy" class="busy" role="status" hidden>
+              <div class="spin" aria-hidden="true"></div>
+              <span id="busytext"></span>
+              <div class="bar" id="busybar" hidden><i id="busyfill"></i></div>
+            </div>
+          </div>
+          <p class="paperinfo" id="paperinfo"></p>
+          <p class="hint zoomnote" id="zoomnote" data-t="zoomNote" hidden></p>
+        </div>
+
+        <div>
+          <div class="opts" id="opts">
+            <fieldset>
+              <legend data-t="styleLabel"></legend>
+              <div class="seg" data-opt="style">
+                <button type="button" data-v="free"><span data-t="free"></span><small data-t="freeSub"></small></button>
+                <button type="button" data-v="number"><span data-t="number"></span><small data-t="numberSub"></small></button>
+              </div>
+              <div class="subopt" id="colorsbox" hidden>
+                <p class="sublegend" id="colorsL" data-t="colorsLabel"></p>
+                <div class="seg" data-opt="colors" role="group" aria-labelledby="colorsL">
+                  <button type="button" data-v="8"><span data-t="easy"></span><small data-t="colors8"></small></button>
+                  <button type="button" data-v="16"><span data-t="medium"></span><small data-t="colors16"></small></button>
+                  <button type="button" data-v="24"><span data-t="hard"></span><small data-t="colors24"></small></button>
+                </div>
+                <p class="hint" data-t="numberHint"></p>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend data-t="amountLabel"></legend>
+              <div class="seg" data-opt="amount">
+                <button type="button" data-v="0" data-t="few"></button>
+                <button type="button" data-v="1" data-t="normal"></button>
+                <button type="button" data-v="2" data-t="many"></button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend data-t="widthLabel"></legend>
+              <div class="seg" data-opt="thick">
+                <button type="button" data-v="1"><span data-t="thick"></span><small data-t="thickSub"></small></button>
+                <button type="button" data-v="0"><span data-t="thin"></span><small data-t="thinSub"></small></button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend data-t="paperLabel"></legend>
+              <div class="seg" data-opt="paper">
+                <button type="button" data-v="a4"><span>A4</span><small data-dims="a4"></small></button>
+                <button type="button" data-v="letter"><span>US Letter</span><small data-dims="letter"></small></button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend data-t="sampleLabel"></legend>
+              <div class="seg" data-opt="sample">
+                <button type="button" data-v="0" data-t="sampleOff"></button>
+                <button type="button" data-v="1" data-t="sampleOn"></button>
+              </div>
+              <p class="hint" id="samplenote" data-t="sampleNote" hidden></p>
+            </fieldset>
+          </div>
+
+          <div class="savebar">
+            <button id="save" class="big" type="button" data-t="save"></button>
+            <p class="fname" id="fname"></p>
+          </div>
+          <button id="again" class="textbtn" type="button" data-t="again"></button>
+        </div>
+      </div>
+    </section>
+    <!-- プレビューを押したときの拡大表示 -->
+    <div id="zoom" class="zoom" role="dialog" aria-modal="true" hidden>
+      <button id="zoomclose" class="zoomclose" type="button" data-t="zoomClose"></button>
+      <div id="zoomscroll" class="zoomscroll"><canvas id="zoomcanvas"></canvas></div>
+    </div>
+    <noscript><p>このページは JavaScript を使います。 / This page needs JavaScript.</p></noscript>
+
+    <footer>
+      <p><a href="index.html" id="tovideo" data-t="toVideo"></a></p>
+      <p><a href="../" data-t="toYu"></a></p>
+    </footer>
+  </main>
+
+  <script src="picture.js"></script>
+  <script src="paper.js"></script>
+  <script src="components.js"></script>
+  <script src="print_lineart.js"></script>
+  <script src="line_width.js"></script>
+  <script src="color_steps.js"></script>
+  <script src="number_areas.js"></script>
+  <script src="number_key.js"></script>
+  <script src="color_sample.js"></script>
+  <script src="print_page.js"></script>
+  <script src="pdf_image.js"></script>
+  <script src="pdf_content.js"></script>
+  <script src="pdf_writer.js"></script>
+  <script src="i18n.js"></script>
+  <script src="print_words.js"></script>
+  <script src="print_file.js"></script>
+  <script src="print_decode.js"></script>
+  <script src="print_book.js"></script>
+  <script src="print_render.js"></script>
+  <script src="print_zoom.js"></script>
+  <script src="print_view.js"></script>
+  <script src="print_app.js"></script>
+</body>
+</html>

@@ -1,10 +1,10 @@
-// 録画した mp4 の「長さ」の情報を直す。iPhone の Safari で録画すると、中身は約9秒なのに長さが数時間と書かれることがある（12-01 CEO報告）
+// 録画した mp4 の「長さ」の情報を直す。iPhone の Safari で録画すると、中身は約9秒なのに長さが数時間と書かれることがある（12-01 に報告された不具合）
 // 主な関数：fixMp4Duration（長さの情報を本当の秒数に書き直す）
 // recorder.js から使われる。ブラウザでは globals として、テストでは require で読み込む
 // mp4 は「箱（ボックス）」の入れ子。長さは moov の中の mvhd（全体）・tkhd（トラック）・mdhd（トラックの中身）・mehd（分割録画）・elst（再生する区間）に書いてある
 
 const MP4_FIX = {
-  CONTAINERS: ["moov", "trak", "mdia", "mvex", "edts", "moof", "traf"], // moof・traf＝分割して書かれた mp4 の断片 // 中に箱を持つ箱（この中も探す）
+  CONTAINERS: ["moov", "trak", "mdia", "mvex", "edts", "moof", "traf"], // 中に箱を持つ箱（この中も探す）。moof・traf＝分割して書かれた mp4 の断片
   TOO_LONG: 3                                    // 本当の秒数のこの倍より長い長さを「壊れている」とみなす
 };
 

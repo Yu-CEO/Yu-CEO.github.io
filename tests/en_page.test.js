@@ -76,6 +76,8 @@ test("AC-16：英語版に置くのは 2-4 の区画と道具の一覧だけ。�
 test("AC-21：英語版の、日本語だけのページへのリンク（日記・ぬりえシアター）は、リンクの文字に「(Japanese)」が入っている", function () {
   const links = Array.from(EN_HTML.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g));
   const japaneseOnly = links.filter(function (match) {
+    // 印刷できる塗り絵（print.html?lang=en）は英語の画面があるので除く
+    if (/lang=en/.test(match[1])) return false;
     return /href="\.\.\/(nurie|diary|contact)/.test(match[1]) || /hreflang="ja"/.test(match[1]) && !/class="bar-link/.test(match[1]);
   });
   assert.ok(japaneseOnly.length >= 1, "ぬりえシアターのリンクがあるはずです");
@@ -155,4 +157,8 @@ test("英語版の道具の一覧：js/tools_data.js の「公開中」の道具
   });
   assert.ok(names.length >= 1);
   names.forEach(function (name) { assert.ok(name.endsWith("(Japanese)"), name); });
+});
+
+test("英語版から、印刷できる塗り絵の英語の画面（../nurie/print.html?lang=en）へのリンクがある", function () {
+  assert.ok(EN_HTML.includes('href="../nurie/print.html?lang=en"'));
 });

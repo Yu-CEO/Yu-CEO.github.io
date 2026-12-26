@@ -111,3 +111,7 @@ footer a { color: inherit; }
 .confirm-buttons .stay { background: var(--main); color: #fff; border: 0; }
 .confirm-buttons .leave { background: #fff; color: var(--ink); border: 2px solid #bbb; }
 .confirm-buttons button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+/* 印刷して塗れる線画のページへのリンク（入口のカードの下） */
+.printlink { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); margin-top: 14px; padding: 0 18px; border-radius: 999px; background: #fff; border: 2px solid var(--sub); color: var(--ink); font-weight: bold; text-decoration: none; }
+.printlink:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }

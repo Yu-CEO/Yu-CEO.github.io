@@ -3,7 +3,7 @@
 // 使うファイル：angle.js（回り込みの計算）・direction.js（向き）・wait_progress.js（待ち時間）・picture.js（線画と塗る順番）・sound.js（音）・recorder.js（録画）・panels.js（画面の切り替え）
 // すべて index.html で app.js より先に読み込む。ここにある const・let（view・work・audio など）は、それらのファイルからも使う
 const WIDTH = 720;      // 動画の横幅
-const SECONDS = 7;      // 動画の長さ（アオイの声が長いときは伸ばす）。12-01 CEO「15秒は長い」で12→7
+const SECONDS = 7;      // 動画の長さ（アオイの声が長いときは伸ばす）。12-01「15秒は長い」で12→7
 const COLOR_END = 4.5;  // この秒までに塗り終わる
 const AOI_AT = 4.2;    // この秒からアオイの一言（キラキラと重ねて待ち時間を減らす）
 
@@ -20,7 +20,7 @@ const nowText = document.getElementById("now");
 let work = null;     // 作った線画・色・塗る順番
 let playing = false;
 let isRecording = false; // いま録画中か（録画中に「ホームへ」を押したときだけ確認を出すため。home.js が見る）
-let pickedDirection = ANGLE.NONE;  // 再生の前に選んだ向き（選ばなければ回り込まない。12-01 CEO指示）
+let pickedDirection = ANGLE.NONE;  // 再生の前に選んだ向き（選ばなければ回り込まない。12-01 の仕様変更）
 let savedDirection = ANGLE.NONE;   // いま保存できる動画の向き（最後に再生した向き）
 let audio = null;
 
@@ -146,6 +146,7 @@ async function play(direction, replay) {
 
 function showStage() {
   document.getElementById("start").hidden = true;
+  document.getElementById("printlink").hidden = true;
   document.getElementById("stage").hidden = false;
   discardSavedVideo();
   showPanel("none");
@@ -184,6 +185,7 @@ function begin(image) {
 function backToStart() {
   document.getElementById("stage").hidden = true;
   document.getElementById("start").hidden = false;
+  document.getElementById("printlink").hidden = false;
   burst();
 }
 
