@@ -1,7 +1,7 @@
 /*
  * tools_view.js：検査を通ったツールから、「会議から生まれた道具」の一覧（1ツール＝1行）を作って並べる
  * 主な関数：showToolList（検査→問題の報告→表示までの流れ）、createToolRow（1行を作る）、createEmptyRow（0件のとき）
- * 「公開中」は行全体が新しいタブで開くリンク、「準備中」はリンクなし。画像がある項目は画面写真も出す。説明は省略しない。
+ * 「公開中」と「試作」は行全体が新しいタブで開くリンク、「準備中」はリンクなし。「試作」は名前の下に試作の印を出す。画像がある項目は画面写真も出す。説明は省略しない。
  * 1行目は色の枠で目立たせる（データの先頭はぬりえシアター）。
  * main.js から使われる。データは tools_data.js、検査は tools_validate.js、読めない画像を隠すのは hero_image.js。tests/tools_view.test.js でテストする。
  */
@@ -10,6 +10,10 @@
 const EMPTY_TOOLS_TEXT = "ただいま準備中です。ツールができたら、ここに並びます。";
 // 開けるようにする状態の値（tools_validate.js で認めている値の1つ）
 const STATUS_PUBLISHED = "公開中";
+// 開けるが「試作」の印を出す状態の値（開発を止めた試作。2026-12-26 追加）
+const STATUS_PROTOTYPE = "試作";
+// 試作の行に出す印の文
+const PROTOTYPE_STATUS_TEXT = "試作・開発は止めました";
 // 行全体を押したときの読み上げ名のつけ足し
 const TOOL_ROW_LABEL_SUFFIX = "を開く（新しいタブで開きます）";
 // 行の右の矢印（飾り）。新しいタブで開く印の「↗」
@@ -75,21 +79,24 @@ function createToolRowText(tool) {
   const text = createElementWithText("span", "tl-text", "");
   text.appendChild(createElementWithText("span", "tl-name", tool.name));
   text.appendChild(createElementWithText("span", "tl-desc", tool.description));
-  if (tool.status !== STATUS_PUBLISHED) {
+  if (tool.status === STATUS_PROTOTYPE) {
+    text.appendChild(createElementWithText("span", "tl-status", PROTOTYPE_STATUS_TEXT));
+  } else if (tool.status !== STATUS_PUBLISHED) {
     text.appendChild(createElementWithText("span", "tl-status", tool.status));
   }
   return text;
 }
 
 /**
- * ツール1件ぶんの1行を作る。「公開中」なら行全体が新しいタブで開くリンク、「準備中」ならリンクなし（まだ開けないページへ移動させないため）。
+ * ツール1件ぶんの1行を作る。「公開中」「試作」なら行全体が新しいタブで開くリンク、「準備中」ならリンクなし（まだ開けないページへ移動させないため）。
  * @param {{ name: string, description: string, url: string, status: string, image?: string, imageAlt?: string }} tool 検査を通ったツール1件
  * @returns {HTMLElement} li 要素
  * @example createToolRow({ name: "A", description: "B", url: "https://x", status: "公開中" })
  */
 function createToolRow(tool) {
   const item = document.createElement("li");
-  const published = tool.status === STATUS_PUBLISHED;
+  // 「試作」も開けるようにする（試作の印は createToolRowText で出す）
+  const published = tool.status === STATUS_PUBLISHED || tool.status === STATUS_PROTOTYPE;
   let row;
   if (published) {
     row = createElementWithText("a", "tl-row", "");

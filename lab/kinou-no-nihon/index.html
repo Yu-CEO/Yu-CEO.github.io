@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 試作：外への通信はしない（実装では同じサイトの JSON と人数の計測だけを許す） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>きのうの日本、なに調べた？（試作 v3）</title>
+<meta name="robots" content="noindex">
+<style>
+/* =========================================================
+   見た目の決まり v3（絵が主役。実装では style.css の先頭にそのまま写す）
+   ========================================================= */
+:root{
+  /* 色：紙の地＋墨の線。絵はシールのように太い墨の縁どり */
+  --bg:#F6F3EC;          /* 地（生成りの紙） */
+  --surface:#FFFFFF;     /* カード */
+  --ink:#1F1D1A;         /* 本文・絵の縁どり（白の上で 16:1） */
+  --ink-sub:#57524A;     /* 補足の文（白の上で 7.6:1） */
+  --line:#DDD6C8;        /* 区切り線 */
+  --brand:#3D35B5;       /* 主役のボタン・リンク（白文字で 8.3:1） */
+  --brand-soft:#ECEBFB;  /* 藍の薄い地 */
+  --marker:#FFD84D;      /* 蛍光ペンの黄色（倍率の数字の下） */
+  --ok:#17733F;          /* 正解（白文字で 5.9:1）＝🟩 */
+  --ok-soft:#E3F3E9;
+  --ng:#9E4A3F;          /* ざんねんの縁・記号（くすんだ赤土色） */
+  --ng-ink:#7A3329;      /* ざんねんの文字（--ng-soft の上で 7.5:1） */
+  --ng-soft:#F8E9E4;     /* ざんねんの地（うすい桜色） */
+  --ng-bar:#D9A79C;      /* 外した線・小さな四角 */
+  --danger:#9E4A3F;      /* 記録を消すボタン（白文字で 6.4:1） */
+  --bar:#B9B2A5;         /* その他の倍率の細い線 */
+  --focus:#3D35B5;
+
+  /* 文字：端末の標準フォントだけ */
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --fs-body:16px;        /* 本文（これより小さくしない） */
+  --fs-small:14px;       /* 出典・補足だけ */
+  --fs-name:16px;        /* 絵のカードの名前（1行） */
+  --fs-h1:24px;          /* 見出し（360px で題名が1行に収まる大きさ） */
+  --fs-q:22px;           /* 問い（1行） */
+  --fs-hero:64px;        /* 正解のカードの倍率 */
+  --fs-score:56px;
+
+  /* 余白：4の倍数 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+
+  /* 形 */
+  --radius:18px;
+  --radius-btn:14px;
+  --edge:3px;            /* 絵のカードの墨の縁どり */
+  --lift:4px;            /* 押せるカードの影の厚み（押すと沈む） */
+  --tap:44px;
+  --btn-h:56px;
+  --col:480px;
+  --shadow:0 1px 2px rgba(31,29,26,.06),0 4px 14px rgba(31,29,26,.06);
+
+  /* 動き */
+  --move:240ms;
+  --pop:420ms;
+  --bar-move:700ms;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; overflow-x:hidden}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:var(--fs-body); line-height:1.7; overflow-x:hidden}
+button{font:inherit; color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+svg{display:block}
+
+.app{width:100%; max-width:var(--col); margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:0 var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom))}
+body.frame360 .app{max-width:360px; border-left:1px dashed #b7aef0; border-right:1px dashed #b7aef0}
+
+.bar{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); min-height:56px}
+.home{display:inline-flex; align-items:center; min-height:var(--tap); padding:0 var(--sp-1); border:0; background:none; font-weight:800; cursor:pointer}
+.zukan-btn{display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-3) 0 var(--sp-2); border:2px solid var(--ink); border-radius:999px; background:var(--surface); font-weight:800; cursor:pointer}
+.zukan-btn svg{width:28px; height:28px}
+.zukan-btn .count{min-width:24px; padding:0 6px; border-radius:999px; background:var(--marker); font-size:var(--fs-small); text-align:center}
+
+.screen{min-width:0; flex:1; display:flex; flex-direction:column; gap:var(--sp-4); animation:enter var(--move) ease-out}
+@keyframes enter{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+.date-chip{align-self:flex-start; display:inline-flex; align-items:center; padding:var(--sp-1) var(--sp-3); border-radius:999px; background:var(--ink); color:#fff; font-weight:700}
+.date-row{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap}
+h1{font-size:var(--fs-h1); line-height:1.35; margin:0}
+h2{font-size:var(--fs-q); line-height:1.4; margin:0}
+p{margin:0}
+.sub{color:var(--ink-sub)}
+.small{font-size:var(--fs-small); color:var(--ink-sub); line-height:1.6}
+.center{text-align:center}
+
+.btn{display:flex; align-items:center; justify-content:center; gap:var(--sp-2); width:100%; min-height:var(--btn-h); padding:0 var(--sp-5); border-radius:var(--radius-btn); border:0; font-weight:800; font-size:18px; cursor:pointer; text-align:center}
+.btn-main{background:var(--brand); color:#fff; box-shadow:0 var(--lift) 0 #241E7A}
+.btn-main:active{transform:translateY(var(--lift)); box-shadow:none}
+.btn-sub{background:var(--surface); border:2px solid var(--ink)}
+.btn-quiet{background:none; color:var(--ng-ink); border:1.5px solid currentColor; min-height:var(--tap); font-size:var(--fs-body); font-weight:700}
+.btn-danger{background:var(--danger); color:#fff}
+
+.marker{background:linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); padding:0 .06em}
+.num{font-variant-numeric:tabular-nums; font-weight:900; letter-spacing:-.02em}
+
+/* ---------- 絵のカード（2×2で並ぶ選択肢） ---------- */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); margin:0; padding:0; list-style:none}
+.pcard{position:relative; display:flex; flex-direction:column; width:100%; padding:0; border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--surface); overflow:hidden; cursor:pointer; box-shadow:0 var(--lift) 0 var(--ink); text-align:center; transition:transform 90ms}
+.pcard:active:not(:disabled){transform:translateY(var(--lift)); box-shadow:0 0 0 var(--ink)}
+.pcard:disabled{cursor:default}
+.art{display:block; aspect-ratio:1/1; width:100%}
+.art svg{width:100%; height:100%}
+.name{display:block; min-height:var(--tap); padding:0 var(--sp-2); border-top:var(--edge) solid var(--ink); font-weight:800; font-size:var(--fs-name); line-height:41px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* 並びの中の1枚は、長い名前でも列の幅をはみ出さない */
+.grid > li, .minis > li, .result-row > li{min-width:0}
+.mini, .rcard, .pcard{min-width:0}
+
+/* 答え合わせ：正解のカードが大きく、ほかは3つ並びで小さく */
+.hero-card{position:relative; border:var(--edge) solid var(--ink); border-radius:var(--radius); overflow:hidden; background:var(--surface); box-shadow:0 var(--lift) 0 var(--ink); animation:pop var(--pop) cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7); opacity:.3} to{transform:none; opacity:1}}
+.hero-card .art{aspect-ratio:auto; height:220px}
+.hero-card .name{font-size:18px; white-space:normal; line-height:1.4; padding:var(--sp-2) var(--sp-3); display:flex; align-items:center; justify-content:center}
+.hero-x{position:absolute; right:var(--sp-3); bottom:calc(var(--tap) + var(--sp-3)); padding:0 var(--sp-3); border:var(--edge) solid var(--ink); border-radius:14px; background:var(--marker); box-shadow:0 3px 0 var(--ink); line-height:1}
+.hero-x .num{font-size:var(--fs-hero); display:inline-block; padding:var(--sp-1) 0}
+.hero-x small{font-size:22px; font-weight:900}
+.hero-x .yaku{font-size:18px; font-weight:900; margin-right:2px}
+.pill{position:absolute; left:var(--sp-3); top:var(--sp-3); display:inline-flex; align-items:center; gap:var(--sp-1); min-height:36px; padding:0 var(--sp-3); border-radius:999px; font-weight:900; font-size:18px; border:2px solid var(--ink)}
+.pill.ok{background:var(--ok); color:#fff}
+.pill.ng{background:var(--ng-soft); color:var(--ng-ink); border-color:var(--ng)}
+.pill.me{left:auto; right:var(--sp-3); background:var(--ink); color:#fff; font-size:var(--fs-small); min-height:28px}
+.minis{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.mini{position:relative; border:2px solid var(--ink); border-radius:12px; overflow:hidden; background:var(--surface)}
+.mini.mine{border-color:var(--ng); box-shadow:0 0 0 3px var(--ng-soft)}
+.mini .name, .rcard .name{display:flex; align-items:center; justify-content:center; font-size:var(--fs-small); min-height:42px; padding:2px 4px; line-height:1.25; white-space:normal; overflow-wrap:anywhere}
+.mini .name{border-top-width:2px}
+.mini .x{position:absolute; right:4px; top:4px; padding:0 6px; border-radius:8px; background:#fff; border:2px solid var(--ink); font-size:var(--fs-small); font-weight:900; line-height:22px}
+.mini .tagme{position:absolute; left:4px; bottom:52px; padding:0 6px; border-radius:8px; background:var(--ink); color:#fff; font-size:12px; font-weight:800; line-height:22px}
+.thin{display:block; height:4px; background:#EEE9DE}
+.thin i{display:block; height:100%; width:0; background:var(--bar); transition:width var(--bar-move) ease-out}
+.mine .thin i{background:var(--ng-bar)}
+.hero-card .thin i{background:var(--ok)}
+
+/* なぜ急に？（1文）＋小さなアイコン */
+.why{display:flex; gap:var(--sp-3); align-items:flex-start; background:var(--surface); border-radius:var(--radius); padding:var(--sp-3) var(--sp-4); box-shadow:var(--shadow)}
+.why .q{flex:0 0 auto; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--marker); border:2px solid var(--ink); font-weight:900}
+.why .body{flex:1; min-width:0}
+.why .unknown{color:var(--ink-sub)}
+.icons{display:flex; gap:var(--sp-2); margin-top:var(--sp-2)}
+.icon-link{display:inline-flex; align-items:center; gap:var(--sp-1); min-height:var(--tap); min-width:var(--tap); padding:0 var(--sp-3) 0 var(--sp-2); border:2px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-size:var(--fs-small); font-weight:800; background:var(--surface)}
+.icon-link svg{width:22px; height:22px}
+
+.sticky{position:sticky; bottom:0; padding:var(--sp-3) 0 calc(var(--sp-3) + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); margin-top:auto}
+
+/* 進み具合 */
+.progress{display:flex; align-items:center; gap:var(--sp-2); font-weight:800; font-variant-numeric:tabular-nums}
+.progress .dots{display:flex; gap:6px}
+.progress .dot{width:14px; height:14px; border-radius:4px; border:2px solid var(--ink)}
+.progress .dot.now{background:var(--ink)}
+.progress .dot.ok{background:var(--ok)}
+.progress .dot.ng{background:var(--ng-bar)}
+
+/* ---------- はじめ ---------- */
+.stage-top{display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); padding-top:var(--sp-2)}
+.bubble{position:relative; background:var(--surface); border:2px solid var(--ink); border-radius:var(--radius); padding:var(--sp-2) var(--sp-4); font-weight:700; text-align:center}
+.bubble::after{content:""; position:absolute; left:50%; bottom:-10px; width:16px; height:16px; background:var(--surface); border-right:2px solid var(--ink); border-bottom:2px solid var(--ink); transform:translateX(-50%) rotate(45deg)}
+.bubble.side::after{left:-9px; top:50%; bottom:auto; transform:translateY(-50%) rotate(135deg)}
+.facts{display:flex; justify-content:center; flex-wrap:wrap; gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.facts li{display:inline-flex; align-items:baseline; gap:2px; min-height:40px; padding:var(--sp-1) var(--sp-4); border-radius:999px; background:var(--marker); border:2px solid var(--ink); font-weight:800; font-size:18px}
+.facts li .num{font-size:24px; line-height:1}
+.facts li:last-child{background:var(--surface); font-size:var(--fs-body)}
+.fan{display:flex; justify-content:center; padding:var(--sp-2) 0 var(--sp-3)}
+.fan .back{width:30%; max-width:120px; aspect-ratio:3/4; border:var(--edge) solid var(--ink); border-radius:14px; overflow:hidden; box-shadow:0 var(--lift) 0 var(--ink); background:#2B3A67}
+.fan .back svg{width:100%; height:100%}
+.fan .back:nth-child(1){transform:rotate(-9deg) translateX(14px)}
+.fan .back:nth-child(2){transform:translateY(-8px); z-index:1}
+.fan .back:nth-child(3){transform:rotate(9deg) translateX(-14px)}
+details.notes{background:var(--surface); border-radius:var(--radius); padding:0 var(--sp-4)}
+details.notes summary{min-height:var(--tap); display:flex; align-items:center; cursor:pointer; font-weight:700}
+details.notes ul{margin:0 0 var(--sp-4); padding-left:1.2em; color:var(--ink-sub)}
+details.notes li+li{margin-top:var(--sp-2)}
+.notice{display:flex; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-radius:12px; background:var(--brand-soft); color:#262079; line-height:1.6}
+.notice b{flex:0 0 auto}
+
+/* ---------- 今日はここまで ---------- */
+.result-row{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.rcard{position:relative; display:block; width:100%; padding:0; border:var(--edge) solid var(--ink); border-radius:14px; overflow:hidden; background:var(--surface); cursor:pointer; box-shadow:0 3px 0 var(--ink); text-align:center}
+.rcard .mk{position:absolute; left:4px; top:4px; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:18px; border:2px solid var(--ink)}
+.rcard .mk.ok{background:var(--ok); color:#fff}
+.rcard .mk.ng{background:var(--ng-soft); color:var(--ng-ink); border-color:var(--ng)}
+.rcard .x{position:absolute; right:4px; top:4px; padding:0 6px; border-radius:8px; background:var(--marker); border:2px solid var(--ink); font-size:var(--fs-small); font-weight:900; line-height:24px}
+.scoreline{display:flex; align-items:center; justify-content:center; gap:var(--sp-4)}
+.scoreline .num{font-size:var(--fs-score); line-height:1}
+.scoreline .num small{font-size:.5em; color:var(--ink-sub)}
+/* 共有の見本＝結果カードの絵（答えは描かない） */
+.share-card{align-self:center; width:min(300px,100%); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:#2B3A67; color:#fff; padding:var(--sp-4); box-shadow:0 var(--lift) 0 var(--ink); display:flex; flex-direction:column; align-items:center; gap:var(--sp-2)}
+.share-card .t{font-weight:900; font-size:18px}
+.share-card .tiles{display:flex; gap:var(--sp-2)}
+.share-card .tile{width:56px; height:56px; border-radius:10px; border:3px solid #fff; display:grid; place-items:center; font-weight:900; font-size:24px}
+.share-card .tile.ok{background:#2FA35E}
+.share-card .tile.ng{background:#E06A5A}
+.share-card .s{font-size:28px; font-weight:900}
+.share-card .u{max-width:100%; padding:0 var(--sp-2); border-radius:6px; background:#fff; color:var(--brand); font-size:var(--fs-small); font-weight:700; overflow-wrap:anywhere; text-align:center}
+.share-fallback textarea{width:100%; min-height:96px; padding:var(--sp-3); border:2px solid var(--brand); border-radius:12px; font:inherit; resize:none; background:var(--surface)}
+
+/* ---------- 図鑑 ---------- */
+.stages{display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-2); text-align:center}
+.stage{padding:var(--sp-2) var(--sp-1); border-radius:12px; background:var(--surface); font-size:var(--fs-small); color:var(--ink-sub); line-height:1.4}
+.stage svg{margin:0 auto}
+.stage.locked svg{opacity:.18; filter:grayscale(1)}
+.stage.now{outline:2.5px solid var(--brand); color:var(--ink); font-weight:700}
+.month{font-weight:800; color:var(--ink-sub); margin-top:var(--sp-2)}
+.day-list{display:flex; flex-direction:column; gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.day-item{display:grid; grid-template-columns:auto 1fr; align-items:center; gap:var(--sp-3); width:100%; min-height:72px; padding:var(--sp-2) var(--sp-3); border:2px solid var(--ink); border-radius:var(--radius-btn); background:var(--surface); text-align:left; cursor:pointer}
+.day-item .d{font-weight:900; font-variant-numeric:tabular-nums; line-height:1.3}
+.day-item .d small{display:block; font-size:var(--fs-small); color:var(--ink-sub); font-weight:700}
+.thumbs{display:flex; gap:var(--sp-2); justify-content:flex-end}
+.thumb{position:relative; width:52px; height:52px; border:2px solid var(--ink); border-radius:10px; overflow:hidden}
+.thumb svg{width:100%; height:100%}
+.thumb i{position:absolute; left:0; right:0; bottom:0; height:6px}
+.thumb i.ok{background:var(--ok)} .thumb i.ng{background:var(--ng-bar)}
+.empty{text-align:center; padding:var(--sp-5) var(--sp-4); display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); background:var(--surface); border-radius:var(--radius)}
+.back-link{align-self:flex-start; display:inline-flex; align-items:center; min-height:var(--tap); padding:0 var(--sp-2); border:0; background:none; font-weight:700; cursor:pointer; color:var(--brand)}
+.entry{border:var(--edge) solid var(--ink); border-radius:var(--radius); overflow:hidden; background:var(--surface)}
+.entry .top{position:relative}
+.entry .art{aspect-ratio:auto; height:150px}
+.entry .in{padding:var(--sp-3) var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-1)}
+.entry .t{font-size:18px; font-weight:800; overflow-wrap:anywhere}
+.entry .x{position:absolute; right:var(--sp-2); bottom:var(--sp-2); padding:0 var(--sp-2); border:2px solid var(--ink); border-radius:10px; background:var(--marker); font-size:28px; line-height:1.2}
+
+.error{text-align:center; display:flex; flex-direction:column; align-items:center; gap:var(--sp-4); padding:var(--sp-5) var(--sp-2)}
+
+.overlay{position:fixed; inset:0; z-index:40; background:rgba(31,29,26,.5); display:grid; place-items:center; padding:var(--sp-4)}
+.dialog{width:min(400px,100%); background:var(--surface); border-radius:var(--radius); padding:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-3)}
+.dialog .row{display:flex; gap:var(--sp-2)}
+.dialog .row .btn{flex:1}
+
+.foot{margin-top:var(--sp-5); padding-top:var(--sp-3); border-top:1px solid var(--line); font-size:var(--fs-small); color:var(--ink-sub); line-height:1.6}
+.toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:45; padding:var(--sp-3) var(--sp-5); border-radius:999px; background:var(--ink); color:#fff; font-weight:700}
+
+.buddy-hop{animation:hop 900ms ease-out 1}
+@keyframes hop{0%,100%{transform:none} 30%{transform:translateY(-10px)} 60%{transform:none} 75%{transform:translateY(-3px)}}
+
+body.reduce{--move:0ms; --bar-move:0ms; --pop:0ms}
+body.reduce .screen, body.reduce .buddy-hop, body.reduce .hero-card{animation:none}
+@media (prefers-reduced-motion:reduce){
+  :root{--move:0ms; --bar-move:0ms; --pop:0ms}
+  .screen, .buddy-hop, .hero-card{animation:none}
+}
+@media (min-width:768px){ .app{padding-top:var(--sp-4)} :root{--fs-h1:30px} .hero-card .art{height:260px} }
+
+/* ---------- 確認用スイッチ（試作のみ。実装には入れない） ---------- */
+.dev-toggle{position:fixed; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:60; min-height:44px; padding:0 14px; border-radius:999px; border:2px dashed #5236c9; background:#ebe6ff; color:#2a1d73; font-size:14px; font-weight:700; cursor:pointer}
+.dev-panel{position:fixed; right:8px; bottom:calc(60px + env(safe-area-inset-bottom)); z-index:60; width:min(330px, calc(100vw - 16px)); max-height:72vh; overflow:auto; background:#fff; border:2px dashed #5236c9; border-radius:14px; padding:12px; box-shadow:var(--shadow); font-size:14px; line-height:1.5}
+.dev-panel h4{margin:10px 0 6px; font-size:13px; color:#5236c9}
+.dev-panel h4:first-child{margin-top:0}
+.dev-panel .row{display:flex; flex-wrap:wrap; gap:6px}
+.dev-panel button{min-height:44px; padding:0 10px; border:1px solid #8a849f; border-radius:8px; background:#fff; font-size:14px; cursor:pointer}
+.dev-panel button[aria-pressed="true"]{background:#ebe6ff; border-color:#5236c9; font-weight:700}
+.dev-panel p{margin:6px 0 0; color:#4d4963; font-size:13px}
+.proto-flag{position:fixed; left:8px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:60; padding:2px 8px; border-radius:6px; background:#ebe6ff; color:#2a1d73; font-size:12px; font-weight:700; pointer-events:none}
+</style>
+<style>.dev-toggle,.dev-panel{display:none !important}.lab-note{margin:0;padding:8px 12px;background:#fff7d6;color:#3a2f00;font-size:14px;line-height:1.6;text-align:center}.lab-note a{color:#3a2f00;font-weight:700}</style>
+</head>
+<body>
+<p class="lab-note">これは試作です。遊べますが、開発は止めました。<a href="/#tools">Yuのホームへ戻る</a></p>
+
+<noscript><p style="padding:16px">このページは JavaScript を使って動きます。ブラウザの設定でオンにしてから開き直してください。</p></noscript>
+
+<div class="app" id="app"></div>
+<div id="toastHost" aria-live="polite"></div>
+<div id="dialogHost"></div>
+
+<span class="proto-flag" aria-hidden="true">試作 v3</span>
+<button class="dev-toggle" id="devToggle" type="button" aria-expanded="false" aria-controls="devPanel">確認用・試作のみ</button>
+<div class="dev-panel" id="devPanel" hidden></div>
+
+<script>
+'use strict';
+/* =========================================================
+   設定（実装では settings.js）
+   ========================================================= */
+const SETTINGS = {
+  title: 'きのうの日本、なに調べた？',
+  shortTitle: 'きのうの日本',
+  question: 'いちばん急に読まれたのは？',
+  pageUrl: 'https://yu-ceo.github.io/lab/kinou-no-nihon/',
+  buddyName: 'ナゾまる（仮）',
+  buddyStages: [1, 3, 7, 14],
+  source: '出典：Wikimedia 閲覧数データ（日本語版）',
+};
+const LINES = {
+  first: '今日のなぞ、3つ持ってきたよ！',
+  back:  'おかえり。今日のなぞも3つあるよ。',
+  score: ['外れた分、知らない話が3つ増えたね。', '1つ当たり！ 残りは図鑑でどうぞ。', '2つ当たり。いい勘してるね。', '全部当たり！ よく見てるね。'],
+  zukanEmpty: 'まだからっぽ。3問あそぶと、絵が3枚入るよ。',
+  error: 'ごめんね、今日のなぞが届いていないみたい。',
+};
+
+/* =========================================================
+   絵（AI部下が描いたオリジナルの SVG。実装では art/YYYY-MM-DD/*.svg）
+   決まり：100×100・墨の縁どり3・平らな色8色まで・文字は数字だけ。
+   ロゴ・実在の人・作品のキャラクターは描かない（番組は中身を表す物で）
+   ========================================================= */
+const K = '#1F1D1A';
+const L = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const C = {yel:'#FFD84D', red:'#E8604C', grn:'#4CAF6E', dgrn:'#2F8F57', blu:'#4A7BD0', nav:'#2B3A67', crm:'#FFF4DC', pnk:'#FF9F80', wht:'#FFFFFF', brn:'#B9773E', gry:'#D9DEE8'};
+const star = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
+const ART = {
+  /* 12/24 */
+  norad: {bg:C.nav, svg:`${star(14,14,1.6)}${star(86,12,1.4)}${star(90,40,1.2)}${star(10,46,1.2)}
+    <circle cx="50" cy="56" r="34" fill="#1E5B4A" ${L}/>
+    <circle cx="50" cy="56" r="22" fill="none" stroke="#7FE0A8" stroke-width="2"/><circle cx="50" cy="56" r="10" fill="none" stroke="#7FE0A8" stroke-width="2"/>
+    <path d="M16 56H84M50 22V90" stroke="#7FE0A8" stroke-width="2"/>
+    <path d="M50 56L50 22A34 34 0 0 1 80 40Z" fill="#7FE0A8" opacity=".5"/>
+    <path d="M63 44l10-14 7 14z" fill="${C.red}" ${L}/><rect x="61" y="43" width="21" height="6" rx="3" fill="#fff" ${L}/><circle cx="73" cy="29" r="3.5" fill="#fff" ${L}/>`},
+  sasuke: {bg:'#BFE3FF', svg:`<rect x="0" y="80" width="100" height="20" fill="${C.blu}"/>
+    <path d="M56 82V44Q56 20 82 20H92V82Z" fill="${C.red}" ${L}/><path d="M62 82V48Q62 28 82 28" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+    <ellipse cx="12" cy="82" rx="9" ry="4" fill="${C.yel}" ${L}/><ellipse cx="30" cy="82" rx="9" ry="4" fill="${C.yel}" ${L}/><ellipse cx="47" cy="82" rx="7" ry="3.5" fill="${C.yel}" ${L}/>
+    <path d="M6 10H50" ${L}/><path d="M22 10V50" ${L} stroke-dasharray="4 4"/><circle cx="22" cy="52" r="4" fill="${C.brn}" ${L}/>`},
+  gochi: {bg:'#FFE8D6', svg:`<ellipse cx="50" cy="72" rx="40" ry="14" fill="#fff" ${L}/><ellipse cx="50" cy="70" rx="28" ry="8" fill="#F3EEE6"/>
+    <ellipse cx="48" cy="66" rx="18" ry="8" fill="${C.brn}" ${L}/><path d="M38 64q10-5 20 0" fill="none" stroke="#7A4A22" stroke-width="2"/>
+    <circle cx="68" cy="64" r="5" fill="${C.grn}" ${L}/>
+    <path d="M24 44Q26 14 52 14Q78 14 80 40Z" fill="${C.gry}" ${L} transform="rotate(-14 52 30)"/><circle cx="50" cy="9" r="4" fill="${C.gry}" ${L}/>
+    <path d="M18 36q-4-6 0-12M86 54q4-6 0-12" fill="none" ${L}/>`},
+  xmas: {bg:'#E3F3E9', svg:`<rect x="44" y="78" width="12" height="14" fill="${C.brn}" ${L}/>
+    <path d="M50 22L76 58H24Z" fill="${C.dgrn}" ${L}/><path d="M50 38L82 80H18Z" fill="${C.dgrn}" ${L}/>
+    <path d="M50 6l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="${C.yel}" ${L}/>
+    <circle cx="40" cy="52" r="4" fill="${C.red}" ${L}/><circle cx="60" cy="64" r="4" fill="${C.yel}" ${L}/><circle cx="36" cy="72" r="4" fill="${C.blu}" ${L}/><circle cx="64" cy="46" r="3.5" fill="${C.red}" ${L}/>`},
+  moon: {bg:'#1F2A4D', svg:`${star(12,18,1.6)}${star(20,40,1.2)}${star(88,70,1.2)}
+    <circle cx="56" cy="42" r="32" fill="#FFE9A8" ${L}/><circle cx="46" cy="32" r="6" fill="#F2D27A"/><circle cx="66" cy="52" r="8" fill="#F2D27A"/><circle cx="64" cy="26" r="3.5" fill="#F2D27A"/>
+    <path d="M0 100V78h12V68h10v10h8V60h14v18h8V72h12v8h10V64h12v14h14v22Z" fill="#10182F" ${L}/>`},
+  gurunai: {bg:C.crm, svg:`<path d="M38 8l12 14 12-14" fill="none" ${L}/>
+    <rect x="10" y="22" width="80" height="58" rx="10" fill="${C.blu}" ${L}/><rect x="18" y="30" width="54" height="42" rx="5" fill="${C.yel}" ${L}/>
+    <path d="M45 51m-2 0a2 2 0 1 1 4 0a6 6 0 1 1 -12 0a10 10 0 1 1 20 0a14 14 0 1 1 -28 0" fill="none" stroke="${C.red}" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="81" cy="40" r="4" fill="#fff" ${L}/><circle cx="81" cy="56" r="4" fill="#fff" ${L}/>
+    <path d="M26 80l-6 12M74 80l6 12" ${L}/>`},
+  santa: {bg:'#FDE2DC', svg:`<path d="M44 40Q22 46 22 70Q22 92 54 92Q86 92 86 70Q86 46 64 40Z" fill="#C98B4B" ${L}/>
+    <path d="M46 40q8 6 16 0" fill="none" ${L}/><rect x="50" y="26" width="18" height="16" fill="${C.grn}" ${L}/><path d="M59 26v16" stroke="${C.yel}" stroke-width="4"/>
+    <path d="M10 46L26 12L42 44Z" fill="${C.red}" ${L}/><rect x="6" y="42" width="40" height="10" rx="5" fill="#fff" ${L}/><circle cx="26" cy="11" r="6" fill="#fff" ${L}/>`},
+  homealone: {bg:C.nav, svg:`${star(14,12,1.6)}${star(82,10,1.4)}<rect x="0" y="84" width="100" height="16" fill="#fff"/>
+    <path d="M14 46L50 16L86 46Z" fill="${C.red}" ${L}/><rect x="20" y="44" width="60" height="42" fill="#F4E3C1" ${L}/>
+    <rect x="28" y="52" width="14" height="12" fill="${C.yel}" ${L}/><rect x="58" y="52" width="14" height="12" fill="#3A4570" ${L}/>
+    <rect x="44" y="66" width="12" height="20" fill="${C.brn}" ${L}/><rect x="66" y="22" width="8" height="14" fill="#F4E3C1" ${L}/>`},
+  date24: {bg:'#FFFFFF', svg:`<rect x="14" y="16" width="72" height="72" rx="8" fill="#fff" ${L}/><path d="M14 24a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v12H14Z" fill="${C.red}" ${L}/>
+    <rect x="30" y="8" width="6" height="16" rx="3" fill="${C.gry}" ${L}/><rect x="64" y="8" width="6" height="16" rx="3" fill="${C.gry}" ${L}/>
+    <text x="50" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="38" fill="${K}">24</text>`},
+  akashiya: {bg:'#FFE3EC', svg:`<path d="M20 86L28 54H72L80 86Z" fill="${C.red}" ${L}/>
+    <circle cx="50" cy="70" r="11" fill="#fff" ${L}/><circle cx="50" cy="70" r="3" fill="${K}"/>
+    <path d="M14 44Q14 30 30 32H70Q86 30 86 44Q86 50 76 50L70 42H30L24 50Q14 50 14 44Z" fill="${C.red}" ${L}/>
+    <path d="M44 22q6-10 12 0M50 16v-8" fill="none" ${L}/><rect x="40" y="18" width="20" height="10" rx="3" fill="${C.yel}" ${L}/>
+    <path d="M86 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${C.yel}" ${L}/>`},
+  quiz: {bg:'#E7E4FF', svg:`<circle cx="50" cy="30" r="20" fill="${C.yel}" ${L}/>
+    <text x="50" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="30" fill="${K}">?</text>
+    <path d="M30 70Q30 54 50 54Q70 54 70 70Z" fill="${C.red}" ${L}/><rect x="18" y="70" width="64" height="20" rx="6" fill="${C.nav}" ${L}/>
+    <path d="M38 60q4-3 8-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`},
+  merry: {bg:'#E8F4FF', svg:`<path d="M22 64Q22 34 38 30Q54 34 54 64Z" fill="${C.yel}" ${L}/><circle cx="38" cy="68" r="5" fill="${C.brn}" ${L}/>
+    <path d="M48 66Q48 38 62 34Q78 38 78 66Z" fill="${C.yel}" ${L} transform="rotate(12 62 50)"/><circle cx="60" cy="72" r="5" fill="${C.brn}" ${L}/>
+    <path d="M50 28q-12-12-18-2q6 6 18 2q12-12 18-2q-6 6-18 2z" fill="${C.red}" ${L}/><circle cx="50" cy="28" r="4" fill="${C.red}" ${L}/>
+    <path d="M80 18v16" ${L}/><ellipse cx="76" cy="35" rx="5" ry="4" fill="${K}"/><path d="M80 18l8 3" ${L}/>
+    <path d="M14 84v-12" ${L}/><ellipse cx="10" cy="85" rx="5" ry="4" fill="${K}"/>`},
+  /* 仮（12/22・12/23・確認用） */
+  yuzu: {bg:'#FFF6CC', svg:`<circle cx="50" cy="56" r="30" fill="${C.yel}" ${L}/><circle cx="40" cy="48" r="2" fill="#E0B020"/><circle cx="58" cy="62" r="2" fill="#E0B020"/><path d="M50 26q8-14 22-12q-4 14-22 12z" fill="${C.grn}" ${L}/>`},
+  kabocha: {bg:'#F1EBDD', svg:`<ellipse cx="50" cy="60" rx="34" ry="26" fill="#3E7A4B" ${L}/><path d="M50 34v52M32 38q-8 22 0 44M68 38q8 22 0 44" fill="none" stroke="#2A5A36" stroke-width="3"/><rect x="46" y="22" width="8" height="14" rx="2" fill="${C.brn}" ${L}/>`},
+  matsuri: {bg:'#2B3A67', svg:`<path d="M42 14h16M50 8v6" ${L}/><ellipse cx="50" cy="52" rx="24" ry="34" fill="${C.red}" ${L}/><path d="M28 40h44M26 52h48M28 64h44" stroke="${K}" stroke-width="2"/><rect x="38" y="14" width="24" height="8" fill="${K}"/><rect x="38" y="82" width="24" height="8" fill="${K}"/>`},
+  calendar: {bg:'#FFFFFF', svg:`<rect x="14" y="16" width="72" height="72" rx="8" fill="#fff" ${L}/><path d="M14 24a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v12H14Z" fill="${C.blu}" ${L}/><path d="M26 50h48M26 62h48M26 74h30" stroke="${C.gry}" stroke-width="5" stroke-linecap="round"/>`},
+  touji: {bg:'#DCEBFA', svg:`<circle cx="50" cy="72" r="26" fill="${C.pnk}" ${L}/><rect x="0" y="72" width="100" height="28" fill="#fff"/><path d="M0 72h100" ${L}/><path d="M30 26v20M20 36h20M23 29l14 14M37 29l-14 14" stroke="#6A8FC0" stroke-width="3" stroke-linecap="round"/>`},
+  cake: {bg:'#FFEFF3', svg:`<rect x="20" y="50" width="60" height="34" rx="4" fill="#fff" ${L}/><path d="M20 62h60" stroke="${C.pnk}" stroke-width="5"/><circle cx="36" cy="46" r="6" fill="${C.red}" ${L}/><circle cx="64" cy="46" r="6" fill="${C.red}" ${L}/><rect x="47" y="26" width="6" height="22" fill="${C.yel}" ${L}/><path d="M50 14q5 6 0 10q-5-4 0-10z" fill="${C.red}" ${L}/>`},
+  film: {bg:'#EDEAF6', svg:`<circle cx="50" cy="50" r="34" fill="${C.nav}" ${L}/><circle cx="50" cy="50" r="6" fill="#fff" ${L}/><circle cx="50" cy="28" r="8" fill="#fff"/><circle cx="72" cy="50" r="8" fill="#fff"/><circle cx="50" cy="72" r="8" fill="#fff"/><circle cx="28" cy="50" r="8" fill="#fff"/>`},
+  nenga: {bg:'#FFF4DC', svg:`<rect x="22" y="12" width="56" height="78" rx="4" fill="#fff" ${L}/><circle cx="50" cy="50" r="14" fill="${C.red}" ${L}/><path d="M32 22h12M32 78h36" stroke="${C.gry}" stroke-width="4" stroke-linecap="round"/>`},
+  /* カードの裏（はじめの画面） */
+  back: {bg:'#2B3A67', svg:`<rect x="10" y="10" width="80" height="80" rx="10" fill="none" stroke="#FFD84D" stroke-width="3" stroke-dasharray="6 6"/><circle cx="50" cy="50" r="22" fill="${C.yel}" ${L}/><text x="50" y="61" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="30" fill="${K}">?</text>`},
+};
+function art(key, label){
+  const a = ART[key] || ART.calendar;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" ${label ? `role="img" aria-label="${esc(label)}の絵"` : 'aria-hidden="true"'} style="background:${a.bg}">${a.svg}</svg>`;
+}
+
+/* =========================================================
+   問題データ（12/24 は下書きの数字。`short` は絵のカードの1行の名前、`art` は絵の名前）
+   実装では data/days/2026-12-24.json に short・art を足す
+   ========================================================= */
+const WIKI = 'https://ja.wikipedia.org/wiki/';
+const DAY = {
+  date:'2026-12-24', label:'12/24（水）', short:'12/24',
+  questions:[
+    {answer:1, options:[
+      {title:'SASUKE', short:'SASUKE', art:'sasuke', ratio:64.4},
+      {title:'NORADのサンタ追跡', short:'サンタ追跡', art:'norad', ratio:124.1,
+       why:'北米の防空司令部が、毎年12/24にサンタの居場所を追う企画を公開しているから。',
+       why_source:{label:'NORAD 公式サイト', url:'https://www.noradsanta.org/'}},
+      {title:'クリスマス', short:'クリスマス', art:'xmas', ratio:12.3},
+      {title:'グルメチキンレース・ゴチになります!', short:'ゴチになります!', art:'gochi', ratio:51.4},
+    ]},
+    {answer:3, options:[
+      {title:'サンタクロース', short:'サンタクロース', art:'santa', ratio:11.1},
+      {title:'ぐるぐるナインティナイン', short:'ぐるナイ', art:'gurunai', ratio:22.8},
+      {title:'ホーム・アローン', short:'ホーム・アローン', art:'homealone', ratio:10.8},
+      {title:'スーパームーン', short:'スーパームーン', art:'moon', ratio:87.6,
+       why:'12/24 は、2026年でいちばん大きく見える満月の日だったから。',
+       why_source:{label:'Star Walk（満月の記事）', url:'https://starwalk.space/ja/news/full-moon-december'}},
+    ]},
+    {answer:1, options:[
+      {title:'明石家サンタの史上最大のクリスマスプレゼントショー', short:'明石家サンタ', art:'akashiya', ratio:40.2},
+      {title:'12月24日', short:'12月24日', art:'date24', ratio:47.9,
+       why:'その日の日付のページ。「今日は何の日？」を調べる人に読まれる。'}, // 日付のページなので出典なし
+      {title:'メリー・クリスマス', short:'メリー・クリスマス', art:'merry', ratio:24.1},
+      {title:'国民クイズ', short:'国民クイズ', art:'quiz', ratio:34.7},
+    ]},
+  ],
+};
+DAY.questions.forEach(q => q.options.forEach(o => o.url = WIKI + encodeURIComponent(o.title)));
+
+const SAMPLE_UNKNOWN = {answer:2, options:[
+  {title:'（仮）ゆず湯', short:'（仮）ゆず湯', art:'yuzu', ratio:9.4},
+  {title:'（仮）かぼちゃ', short:'（仮）かぼちゃ', art:'kabocha', ratio:3.2},
+  {title:'（仮）ある地方の祭り', short:'（仮）地方の祭り', art:'matsuri', ratio:31.6},
+  {title:'（仮）カレンダー', short:'（仮）カレンダー', art:'calendar', ratio:0.8},
+]};
+SAMPLE_UNKNOWN.options.forEach(o => o.url = '#');
+
+const Z_1222 = {label:'12/22（月）', short:'12/22', picks:[true,true,false], items:[
+  {title:'（仮）冬至', short:'（仮）冬至', art:'touji', ratio:18.2, url:'#'},
+  {title:'（仮）ゆず湯', short:'（仮）ゆず湯', art:'yuzu', ratio:9.4, url:'#'},
+  {title:'（仮）ある地方の祭り', short:'（仮）地方の祭り', art:'matsuri', ratio:31.6, url:'#'},
+]};
+const Z_1223 = {label:'12/23（火）', short:'12/23', picks:[false,true,true], items:[
+  {title:'（仮）クリスマスケーキ', short:'（仮）ケーキ', art:'cake', ratio:14.0, url:'#'},
+  {title:'（仮）ある映画の題名', short:'（仮）映画', art:'film', ratio:42.5, url:'#'},
+  {title:'（仮）年賀状', short:'（仮）年賀状', art:'nenga', ratio:6.3, url:'#'},
+]};
+
+/* =========================================================
+   計算（画面なし。実装では quiz_logic.js・share_text.js・buddy.js）
+   ========================================================= */
+function ratioNum(r){ return r < 10 ? r.toFixed(1) : String(Math.round(r)); }
+function ratioText(r){ return '約' + ratioNum(r) + '倍' + (r < 1 ? '（ふだんより減った）' : ''); }
+function squaresOf(picks){ return picks.map(p => p ? '🟩' : '🟥').join(''); }
+function shareText(dShort, picks){
+  const ok = picks.filter(Boolean).length;
+  return SETTINGS.shortTitle + ' ' + dShort + ' ' + squaresOf(picks) + ' ' + ok + '/' + picks.length + '\n' + SETTINGS.pageUrl;
+}
+function stageOf(days){ let s = 0; SETTINGS.buddyStages.forEach((need, i) => { if (days >= need) s = i; }); return s; }
+
+/* =========================================================
+   相棒（絵のカードと同じ画風：墨の縁どり3・平らな色）
+   ========================================================= */
+function buddySvg(stage, size, mood){
+  const s = [0.74, 0.84, 0.93, 1][stage];
+  const p = [];
+  p.push(`<g transform="translate(60 74) scale(${s}) translate(-60 -74)">`);
+  p.push(`<path d="M60 42C60 32 51 28 51 19C51 11 57 7 63 7C70 7 74 12 74 18" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/>`);
+  p.push(`<path d="M60 42C60 32 51 28 51 19C51 11 57 7 63 7C70 7 74 12 74 18" fill="none" stroke="${C.grn}" stroke-width="4" stroke-linecap="round"/>`);
+  if (stage >= 1){
+    p.push(`<path d="M60 40C47 38 41 29 43 22C52 22 59 29 60 40Z" fill="${C.grn}" ${L}/>`);
+    p.push(`<path d="M60 40C73 38 80 31 79 23C70 22 62 29 60 40Z" fill="${C.grn}" ${L}/>`);
+  }
+  if (stage >= 3) p.push(`<circle cx="74" cy="14" r="8" fill="${C.pnk}" ${L}/><circle cx="74" cy="14" r="3" fill="${C.yel}"/>`);
+  p.push(`<path d="M24 76C24 52 40 40 60 40C80 40 96 52 96 76C96 98 80 108 60 108C40 108 24 98 24 76Z" fill="${C.yel}" ${L}/>`);
+  p.push(`<path d="M34 64C36 54 44 48 52 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`);
+  if (mood === 'sorry'){
+    p.push(`<path d="M42 72q6-5 12 0M66 72q6-5 12 0" fill="none" ${L}/>`);
+    p.push(`<path d="M52 90q8-5 16 0" fill="none" ${L}/>`);
+  } else {
+    p.push(`<circle cx="48" cy="72" r="6" fill="${K}"/><circle cx="72" cy="72" r="6" fill="${K}"/><circle cx="50" cy="70" r="2" fill="#fff"/><circle cx="74" cy="70" r="2" fill="#fff"/>`);
+    p.push(`<path d="M50 86Q60 ${stage >= 2 ? 98 : 94} 70 86Z" fill="${C.red}" ${L}/>`);
+  }
+  p.push(`<ellipse cx="37" cy="84" rx="6" ry="3.5" fill="${C.pnk}"/><ellipse cx="83" cy="84" rx="6" ry="3.5" fill="${C.pnk}"/>`);
+  if (stage >= 2){
+    p.push(`<path d="M100 98l10 12" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`);
+    p.push(`<circle cx="94" cy="90" r="11" fill="#DFF1FF" ${L}/>`);
+  }
+  if (stage >= 3){
+    p.push(`<path d="M16 38l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="${C.yel}" ${L}/>`);
+    p.push(`<path d="M104 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${C.yel}" ${L}/>`);
+  }
+  p.push('</g>');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="相棒の${SETTINGS.buddyName}（${STAGE_NAMES[stage]}の姿）">${p.join('')}</svg>`;
+}
+const STAGE_NAMES = ['たね', 'ふたば', 'しらべ中', 'ものしり'];
+const ICON = {
+  book:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1Z" fill="${C.yel}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1Z" fill="#fff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  news:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M7 9h10M7 13h10M7 17h6" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`,
+  zukan:`<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" width="9" height="9" rx="2" fill="${C.yel}" stroke="${K}" stroke-width="2"/><rect x="15" y="4" width="9" height="9" rx="2" fill="${C.grn}" stroke="${K}" stroke-width="2"/><rect x="4" y="15" width="9" height="9" rx="2" fill="${C.blu}" stroke="${K}" stroke-width="2"/><rect x="15" y="15" width="9" height="9" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/></svg>`,
+};
+
+/* =========================================================
+   状態
+   ========================================================= */
+const S = {screen:'start', q:0, picks:[], answered:false, storage:true, playedDays:0, zukan:[], todayDone:false, revisit:false, share:'idle', detail:null, useSample:false, confirmClear:false};
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pickBools = () => S.picks.map((p, i) => p === DAY.questions[i].answer);
+const okCount = () => pickBools().filter(Boolean).length;
+
+function topBar(){
+  return `<header class="bar">
+    <button class="home" type="button" data-act="home" aria-label="はじめの画面へ">${esc(SETTINGS.shortTitle)}</button>
+    <button class="zukan-btn" type="button" data-act="zukan">${ICON.zukan}図鑑 <span class="count" aria-label="${S.zukan.length}日分">${S.zukan.length}</span></button>
+  </header>`;
+}
+const foot = () => `<footer class="foot">${esc(SETTINGS.source)}<br>ネットの百科事典（日本語版）の閲覧数から計算。絵はこのページのためのオリジナルです。</footer>`;
+const storageNote = () => S.storage ? '' : `<p class="notice" role="status"><b>ⓘ</b><span>この端末では記録が残りません（プライベートモードなど）。遊ぶことはできます。</span></p>`;
+function notesBlock(){
+  return `<details class="notes"><summary>このページについて（注意書き）</summary><ul>
+    <li>倍率は Wikimedia の閲覧数データから計算したもので、世の中の関心の大きさを正確に表すものではありません。</li>
+    <li>「なぜ」はニュースで確かめられたものだけ書いています。</li>
+    <li>記録はこの端末の中だけに保存します。人数を数えるために、答えを含まない計測を使っています。</li>
+    <li>${esc(SETTINGS.source)}</li>
+    <li>絵は中身を表すオリジナルのイラストで、番組や作品の公式の絵ではありません。投資・お金の話題は扱いません。</li>
+  </ul></details>`;
+}
+const dateChip = () => `<span class="date-chip">${esc(DAY.label)} のデータ</span>`;
+
+/* ---------- はじめ ---------- */
+function viewStart(){
+  const first = S.playedDays === 0;
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    ${dateChip()}
+    <h1 id="h" tabindex="-1">${esc(SETTINGS.title)}</h1>
+    <div class="stage-top">
+      <p class="bubble">${esc(first ? LINES.first : LINES.back)}</p>
+      ${buddySvg(stageOf(S.playedDays), 150).replace('<svg', '<svg class="buddy-hop"')}
+    </div>
+    <div class="fan" aria-hidden="true"><span class="back">${art('back')}</span><span class="back">${art('back')}</span><span class="back">${art('back')}</span></div>
+    <ul class="facts" aria-label="遊び方の目安"><li><b class="num">3</b>問</li><li>約<b class="num">1</b>分</li><li>登録なし</li></ul>
+    <p class="center">この日、ふだんより<b>急に読まれたページ</b>を4枚の絵から当てる。</p>
+    ${storageNote()}
+    <button class="btn btn-main" type="button" data-act="begin">はじめる</button>
+    <p class="small center">データは2日おくれで届くので、いちばん新しいのは ${esc(DAY.label)}。</p>
+    ${notesBlock()}
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 問題・答え合わせ ---------- */
+const currentQ = () => S.useSample ? SAMPLE_UNKNOWN : DAY.questions[S.q];
+function progress(q){
+  const total = DAY.questions.length;
+  const dots = Array.from({length:total}, (_, i) => {
+    let c = '';
+    if (i < S.q || (i === S.q && S.answered)) c = (S.picks[i] === (i === S.q ? q.answer : DAY.questions[i].answer)) ? 'ok' : 'ng';
+    else if (i === S.q) c = 'now';
+    return `<span class="dot ${c}"></span>`;
+  }).join('');
+  return `<span class="progress" aria-label="${S.q + 1}問目（全${total}問）"><span class="dots" aria-hidden="true">${dots}</span>${S.q + 1}／${total}</span>`;
+}
+function viewQuiz(){
+  const q = currentQ();
+  const total = DAY.questions.length;
+  const head = `${topBar()}<main class="screen" aria-labelledby="h">
+    <div class="date-row">${dateChip()}${progress(q)}</div>
+    <h2 id="h" tabindex="-1">${esc(SETTINGS.question)}</h2>`;
+  if (!S.answered){
+    const cards = q.options.map((o, i) => `<li><button class="pcard" type="button" data-pick="${i}" aria-label="${esc(o.title)}">
+      <span class="art">${art(o.art)}</span><span class="name">${esc(o.short)}</span></button></li>`).join('');
+    return `${head}<ul class="grid">${cards}</ul>
+      <p class="small center">ネットの百科事典（日本語版）のページ。1枚押すと答え合わせ。</p>${foot()}</main>`;
+  }
+  const mine = S.picks[S.q];
+  const right = mine === q.answer;
+  const ans = q.options[q.answer];
+  const max = Math.max(...q.options.map(o => o.ratio));
+  const last = S.q >= total - 1;
+  const others = q.options.map((o, i) => ({o, i})).filter(x => x.i !== q.answer).map(({o, i}) => `<li class="mini ${i === mine ? 'mine' : ''}">
+      <span class="art">${art(o.art, o.title)}</span>
+      <span class="x" aria-label="${esc(ratioText(o.ratio))}">${esc(ratioNum(o.ratio))}倍${o.ratio < 1 ? '↓' : ''}</span>
+      ${i === mine ? '<span class="tagme">あなた</span>' : ''}
+      <span class="thin"><i data-w="${Math.max(2, o.ratio / max * 100)}"></i></span>
+      <span class="name">${esc(o.short)}</span></li>`).join('');
+  const whyBody = ans.why
+    ? `<p>${esc(ans.why)}</p>`
+    : `<p class="unknown">理由は分かりません（ニュースで確かめられませんでした）。</p>`;
+  const icons = `<div class="icons">
+      ${ans.why && ans.why_source ? `<a class="icon-link" href="${esc(ans.why_source.url)}" target="_blank" rel="noopener noreferrer" aria-label="出典：${esc(ans.why_source.label)}（外部サイト・新しいタブ）">${ICON.news}出典</a>` : ''}
+      <a class="icon-link" href="${esc(ans.url)}" target="_blank" rel="noopener noreferrer" aria-label="「${esc(ans.title)}」の元の記事（外部サイト・新しいタブ）">${ICON.book}記事 ↗</a>
+    </div>`;
+  return `${head}
+    <section class="hero-card" aria-label="正解は${esc(ans.title)}。ふだんの${esc(ratioText(ans.ratio))}">
+      <span class="art">${art(ans.art, ans.title)}</span>
+      <span class="pill ${right ? 'ok' : 'ng'}" role="status">${right ? '○ 正解！' : 'ざんねん'}</span>
+      ${right ? '<span class="pill me">あなた</span>' : ''}
+      <span class="hero-x" aria-hidden="true"><span class="yaku">約</span><span class="num" data-count="${ans.ratio}">${esc(ratioNum(ans.ratio))}</span><small>倍</small></span>
+      <span class="thin"><i data-w="100"></i></span>
+      <span class="name">${esc(ans.title)}</span>
+    </section>
+    <ul class="minis" aria-label="ほかの3つの倍率">${others}</ul>
+    <section class="why" aria-label="なぜ急に？"><span class="q" aria-hidden="true">？</span><div class="body"><span class="sr">なぜ急に？</span>${whyBody}${icons}</div></section>
+    <div class="sticky"><button class="btn btn-main" type="button" data-act="next">${S.useSample ? '1問目へ（確認用）' : last ? '今日の結果を見る' : `次へ（${S.q + 2}／${total}）`}</button></div>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 今日はここまで ---------- */
+function viewDone(){
+  const picks = pickBools();
+  const ok = okCount();
+  const text = shareText(DAY.short, picks);
+  const cards = DAY.questions.map((q, i) => {
+    const a = q.options[q.answer];
+    return `<li><button class="rcard" type="button" data-act="open-today" aria-label="${i + 1}問目 ${picks[i] ? '正解' : 'ざんねん'}。${esc(a.title)} ${esc(ratioText(a.ratio))}">
+      <span class="art">${art(a.art)}</span>
+      <span class="mk ${picks[i] ? 'ok' : 'ng'}" aria-hidden="true">${picks[i] ? '○' : '×'}</span>
+      <span class="x" aria-hidden="true">${esc(ratioNum(a.ratio))}倍</span>
+      <span class="name" aria-hidden="true">${esc(a.short)}</span></button></li>`;
+  }).join('');
+  const tiles = picks.map(p => `<span class="tile ${p ? 'ok' : 'ng'}">${p ? '○' : '×'}</span>`).join('');
+  let share = `<div class="share-card" role="img" aria-label="共有の見本：${esc(text.replace('\n', ' '))}">
+      <span class="t">${esc(SETTINGS.shortTitle)} ${esc(DAY.short)}</span>
+      <span class="tiles" aria-hidden="true">${tiles}</span>
+      <span class="s">${ok}/${picks.length}</span>
+      <span class="u">${esc(SETTINGS.pageUrl)}</span>
+    </div>
+    <p class="small center">貼るとこの形の1行＋遊べる場所のURL（仮）。答えの絵と名前は入りません。</p>
+    <button class="btn btn-main" type="button" data-act="share">結果をコピー／共有</button>`;
+  if (S.share === 'fallback'){
+    share = `<div class="share-fallback"><p>この端末ではコピーできませんでした。下の文を長押しで選んで、コピーしてください。</p><textarea readonly aria-label="結果の1行">${esc(text)}</textarea></div>`;
+  }
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    ${S.revisit ? `<p class="notice" role="status"><b>ⓘ</b><span>${esc(DAY.label)} の3問は遊び終えています。結果はこのまま見られます。</span></p>` : ''}
+    <div class="date-row">${dateChip()}</div>
+    <h1 id="h" tabindex="-1">今日はここまで</h1>
+    <ul class="result-row" aria-label="図鑑に入った3枚">${cards}</ul>
+    <div class="scoreline">${buddySvg(stageOf(S.playedDays), 96).replace('<svg', '<svg class="buddy-hop"')}<p class="num" aria-label="${DAY.questions.length}問中${ok}問正解">${ok}<small>／${DAY.questions.length}</small></p></div>
+    <p class="bubble">${esc(LINES.score[ok])}</p>
+    ${share}
+    ${storageNote()}
+    <button class="btn btn-sub" type="button" data-act="zukan">図鑑を見る</button>
+    <p class="sub center">また明日。次の3問は、新しいデータが届いたら出ます。</p>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 図鑑 ---------- */
+function viewZukan(){
+  const st = stageOf(S.playedDays);
+  const stages = SETTINGS.buddyStages.map((need, i) => `<div class="stage ${S.playedDays >= need || i === 0 ? '' : 'locked'} ${i === st ? 'now' : ''}">${buddySvg(i, 56)}${STAGE_NAMES[i]}<br>${need}日〜</div>`).join('');
+  let body;
+  if (!S.zukan.length){
+    body = `<div class="empty">${buddySvg(0, 110)}<p>${esc(LINES.zukanEmpty)}</p><button class="btn btn-main" type="button" data-act="begin">今日の3問へ</button></div>`;
+  } else {
+    let lastMonth = '';
+    body = `<ul class="day-list">${S.zukan.map((z, idx) => {
+      const m = z.short.split('/')[0] + '月';
+      const head = m !== lastMonth ? `<li class="month">${m}</li>` : '';
+      lastMonth = m;
+      const th = z.items.map((a, i) => `<span class="thumb">${art(a.art)}<i class="${z.picks[i] ? 'ok' : 'ng'}"></i></span>`).join('');
+      return `${head}<li><button class="day-item" type="button" data-day="${idx}" aria-label="${esc(z.short)}、${z.picks.filter(Boolean).length}問正解。${esc(z.items.map(a => a.title).join('、'))}">
+        <span class="d">${esc(z.short)}<small>${z.picks.filter(Boolean).length}／3</small></span><span class="thumbs" aria-hidden="true">${th}</span></button></li>`;
+    }).join('')}</ul>`;
+  }
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <h1 id="h" tabindex="-1">図鑑</h1>
+    <p class="sub">遊んだ日 <b class="num">${S.playedDays}</b> 日。日付を押すと、その日の3枚が見られます。</p>
+    ${storageNote()}
+    <section aria-label="相棒の姿"><div class="stages">${stages}</div><p class="small" style="margin-top:8px">遊んだ日の合計で姿が変わります。間があいても戻りません。</p></section>
+    ${body}
+    ${notesBlock()}
+    ${S.zukan.length ? '<button class="btn btn-quiet" type="button" data-act="clear">記録を消す</button>' : ''}
+    ${foot()}
+  </main>`;
+}
+function viewDetail(){
+  const z = S.zukan[S.detail];
+  const cards = z.items.map((a, i) => `<article class="entry">
+      <div class="top"><span class="art">${art(a.art, a.title)}</span>
+        <span class="pill ${z.picks[i] ? 'ok' : 'ng'}">${z.picks[i] ? '○ 正解' : 'ざんねん'}</span>
+        <span class="x num" aria-label="${esc(ratioText(a.ratio))}">${esc(ratioNum(a.ratio))}<small style="font-size:16px">倍</small></span></div>
+      <div class="in"><span class="t">${esc(a.title)}</span>
+        <p class="${a.why ? '' : 'sub'}">${esc(a.why || '理由は分かりません。')}</p>
+        <div class="icons">${a.why_source ? `<a class="icon-link" href="${esc(a.why_source.url)}" target="_blank" rel="noopener noreferrer" aria-label="出典（外部サイト）">${ICON.news}出典</a>` : ''}<a class="icon-link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" aria-label="元の記事（外部サイト・新しいタブ）">${ICON.book}記事 ↗</a></div>
+      </div></article>`).join('');
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <button class="back-link" type="button" data-act="zukan">← 図鑑の一覧へ</button>
+    <span class="date-chip">${esc(z.label)} のデータ</span>
+    <h1 id="h" tabindex="-1">${esc(z.short)} の3枚　${z.picks.filter(Boolean).length}／3</h1>
+    ${cards}
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 読み込み失敗 ---------- */
+function viewError(){
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <div class="error">
+      ${buddySvg(stageOf(S.playedDays), 130, 'sorry')}
+      <h1 id="h" tabindex="-1" style="font-size:20px">今日の問題を読み込めませんでした。時間をおいて開き直してください。</h1>
+      <p class="sub">${esc(LINES.error)}</p>
+      <button class="btn btn-main" type="button" data-act="reload">開き直す</button>
+      ${S.zukan.length ? '<button class="btn btn-sub" type="button" data-act="zukan">図鑑を見る</button>' : ''}
+    </div>
+    ${foot()}
+  </main>`;
+}
+
+function renderDialog(){
+  const host = document.getElementById('dialogHost');
+  if (!S.confirmClear){ host.innerHTML = ''; return; }
+  host.innerHTML = `<div class="overlay"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dh" aria-describedby="dd">
+    <h2 id="dh">記録を消しますか？</h2>
+    <p id="dd">図鑑の${S.zukan.length}日分が消え、相棒は最初の姿にもどります。消したあとは元にもどせません。</p>
+    <div class="row"><button class="btn btn-sub" type="button" data-act="clear-cancel">やめる</button><button class="btn btn-danger" type="button" data-act="clear-ok">消す</button></div>
+  </div></div>`;
+  host.querySelector('[data-act="clear-cancel"]').focus();
+}
+
+function render(){
+  const v = {start:viewStart, quiz:viewQuiz, done:viewDone, zukan:viewZukan, detail:viewDetail, error:viewError}[S.screen];
+  $app.innerHTML = v();
+  renderDialog();
+  requestAnimationFrame(() => {
+    $app.querySelectorAll('.thin i').forEach(f => f.style.width = f.dataset.w + '%');
+    $app.querySelectorAll('[data-count]').forEach(countUp);
+  });
+  renderDev();
+}
+const reduced = () => document.body.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el){
+  const target = Number(el.dataset.count);
+  if (reduced() || target < 10) return;
+  const end = Math.round(target), t0 = performance.now(), dur = 900;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  el.textContent = '0';
+  requestAnimationFrame(step);
+}
+function focusHead(){ const h = document.getElementById('h'); if (h) h.focus(); window.scrollTo(0, 0); }
+function toast(msg){
+  const host = document.getElementById('toastHost');
+  host.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => host.innerHTML = '', 2200);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-pick],[data-day]');
+  if (!t || t.closest('#devPanel')) return;
+  if (t.dataset.pick !== undefined){ if (S.answered) return; S.picks[S.q] = Number(t.dataset.pick); S.answered = true; render(); return; }
+  if (t.dataset.day !== undefined){ S.detail = Number(t.dataset.day); S.screen = 'detail'; render(); focusHead(); return; }
+  const act = t.dataset.act;
+  if (act === 'open-today'){ const i = S.zukan.findIndex(z => z.short === DAY.short); if (i >= 0){ S.detail = i; S.screen = 'detail'; render(); focusHead(); } return; }
+  if (act === 'home'){ S.screen = S.todayDone ? 'done' : 'start'; S.revisit = S.todayDone; }
+  else if (act === 'zukan'){ S.screen = 'zukan'; }
+  else if (act === 'begin'){
+    if (S.todayDone){ S.screen = 'done'; S.revisit = true; }
+    else { S.screen = 'quiz'; S.q = 0; S.picks = []; S.answered = false; S.useSample = false; }
+  }
+  else if (act === 'next'){
+    if (S.useSample){ S.useSample = false; S.answered = false; S.picks = []; render(); focusHead(); return; }
+    if (S.q < DAY.questions.length - 1){ S.q++; S.answered = false; } else finishDay();
+  }
+  else if (act === 'share'){ doShare(); return; }
+  else if (act === 'clear'){ S.confirmClear = true; renderDialog(); return; }
+  else if (act === 'clear-cancel'){ S.confirmClear = false; renderDialog(); return; }
+  else if (act === 'clear-ok'){ S.confirmClear = false; S.zukan = []; S.playedDays = 0; S.todayDone = false; S.screen = 'zukan'; render(); toast('記録を消しました'); return; }
+  else if (act === 'reload'){ S.screen = 'start'; }
+  render(); focusHead();
+});
+function finishDay(){
+  S.todayDone = true; S.revisit = false; S.share = 'idle'; S.playedDays += 1;
+  const e = {label:DAY.label, short:DAY.short, picks:pickBools(), items:DAY.questions.map(q => ({...q.options[q.answer]}))};
+  S.zukan = [e, ...S.zukan.filter(z => z.short !== DAY.short)];
+  S.screen = 'done';
+}
+async function doShare(){
+  const text = shareText(DAY.short, pickBools());
+  try {
+    if (navigator.share){ await navigator.share({text}); return; }
+    await navigator.clipboard.writeText(text);
+    toast('コピーしました');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    S.share = 'fallback'; render();
+  }
+}
+
+/* =========================================================
+   確認用スイッチ（試作のみ。実装には入れない）
+   ========================================================= */
+const sampleDone = () => { S.q = 2; S.picks = [1, 0, 1]; S.answered = true; };
+const PRESETS = {
+  'start-first':  ['はじめ（はじめて・0日）', () => reset()],
+  'start-back':   ['はじめ（おかえり・5日目）', () => { reset(); S.playedDays = 4; S.zukan = [Z_1223, Z_1222]; }],
+  'q1':           ['1問目（答える前）', () => { reset(); S.screen = 'quiz'; }],
+  'q1-ok':        ['答え合わせ：正解', () => { reset(); S.screen = 'quiz'; S.picks = [1]; S.answered = true; }],
+  'q2-ng':        ['答え合わせ：ざんねん', () => { reset(); S.screen = 'quiz'; S.q = 1; S.picks = [1, 0]; S.answered = true; }],
+  'q-unknown':    ['答え合わせ：理由は分かりません・1未満（仮）', () => { reset(); S.screen = 'quiz'; S.useSample = true; S.picks = [3]; S.answered = true; }],
+  'q3-last':      ['3問目の答え合わせ（最後）', () => { reset(); S.screen = 'quiz'; S.q = 2; S.picks = [1, 0, 3]; S.answered = true; }],
+  'done':         ['今日はここまで（2／3）', () => { reset(); sampleDone(); S.zukan = [Z_1223, Z_1222]; S.playedDays = 2; finishDay(); }],
+  'done-revisit': ['もう一度開いた（答え直しなし）', () => { reset(); sampleDone(); S.zukan = [Z_1223, Z_1222]; S.playedDays = 2; finishDay(); S.revisit = true; }],
+  'done-fallback':['共有もコピーもできない端末', () => { reset(); sampleDone(); finishDay(); S.share = 'fallback'; }],
+  'zukan-empty':  ['図鑑：からっぽ', () => { reset(); S.screen = 'zukan'; }],
+  'zukan-few':    ['図鑑：3日分', () => { reset(); sampleDone(); S.zukan = [Z_1223, Z_1222]; S.playedDays = 2; finishDay(); S.screen = 'zukan'; }],
+  'zukan-many':   ['図鑑：多い（40日分）', () => { reset(); S.zukan = manyDays(40); S.playedDays = 40; S.screen = 'zukan'; }],
+  'detail':       ['図鑑の詳細（12/24）', () => { reset(); sampleDone(); finishDay(); S.screen = 'detail'; S.detail = 0; }],
+  'clear':        ['記録を消す（確認）', () => { reset(); S.zukan = [Z_1223, Z_1222]; S.playedDays = 2; S.screen = 'zukan'; S.confirmClear = true; }],
+  'error':        ['データ読み込み失敗', () => { reset(); S.screen = 'error'; }],
+  'nostore':      ['保存できない端末（はじめ）', () => { reset(); S.storage = false; }],
+  'nostore-done': ['保存できない端末（今日はここまで）', () => { reset(); S.storage = false; sampleDone(); finishDay(); }],
+};
+function reset(){ Object.assign(S, {screen:'start', q:0, picks:[], answered:false, storage:true, playedDays:0, zukan:[], todayDone:false, revisit:false, share:'idle', detail:null, useSample:false, confirmClear:false}); }
+function manyDays(n){
+  const keys = ['touji','yuzu','matsuri','cake','film','nenga','kabocha','calendar','moon','xmas'];
+  const out = []; const base = new Date(2026, 11, 24);
+  for (let i = 0; i < n; i++){
+    const d = new Date(base); d.setDate(base.getDate() - i);
+    const short = (d.getMonth() + 1) + '/' + d.getDate();
+    out.push({label:short, short, picks:[i % 3 !== 0, i % 2 === 0, i % 5 !== 1], items:[0, 1, 2].map(k => ({
+      title:'（仮）とても長いページ名が入ったときの見え方の確認用 ' + (i + 1) + '-' + (k + 1), short:'（仮）' + (i + 1) + '-' + (k + 1),
+      art: keys[(i * 3 + k) % keys.length], ratio: [20 + (i * 7) % 180, 5 + i % 9, 0.7 + (i % 4)][k], url:'#'}))});
+  }
+  return out;
+}
+let current = 'start-first';
+function renderDev(){
+  const p = document.getElementById('devPanel');
+  if (p.hidden) return;
+  const btn = (k, label, on) => `<button type="button" data-dev="${k}" aria-pressed="${on}">${esc(label)}</button>`;
+  p.innerHTML = `<h4>画面と状態</h4><div class="row">${Object.entries(PRESETS).map(([k, [l]]) => btn(k, l, k === current)).join('')}</div>
+    <h4>相棒の姿（遊んだ日の合計）</h4><div class="row">${[0, 1, 3, 7, 14].map(d => btn('days-' + d, d + '日', S.playedDays === d)).join('')}</div>
+    <h4>画面の幅</h4><div class="row">${btn('w360', '360px で見る', document.body.classList.contains('frame360'))}${btn('wfull', 'いまの幅', !document.body.classList.contains('frame360'))}</div>
+    <h4>動き</h4><div class="row">${btn('reduce', '動きを減らす', document.body.classList.contains('reduce'))}</div>
+    <p>URL の末尾に #q2-ng などでも開けます。数字は 12/24 が下書きの値、（仮）は見た目の確認用です。幅は width_check.html で 360・390・430px を並べて確かめられます。</p>`;
+}
+document.getElementById('devToggle').addEventListener('click', e => {
+  const p = document.getElementById('devPanel');
+  p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); renderDev();
+});
+document.getElementById('devPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-dev]'); if (!b) return;
+  const k = b.dataset.dev;
+  if (PRESETS[k]){ current = k; PRESETS[k][1](); history.replaceState(null, '', '#' + k); render(); return; }
+  if (k.startsWith('days-')){ S.playedDays = Number(k.slice(5)); render(); return; }
+  if (k === 'w360') document.body.classList.add('frame360');
+  if (k === 'wfull') document.body.classList.remove('frame360');
+  if (k === 'reduce') document.body.classList.toggle('reduce');
+  render();
+});
+/* 幅の確認（width_check.html から呼ばれる）：はみ出している要素を返す */
+window.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'measure') return;
+  const w = document.documentElement.clientWidth;
+  const over = [...document.querySelectorAll('body *')].filter(el => {
+    if (el.closest('.sr') || el.closest('.fan') || el.closest('svg')) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && (r.right > w + 0.5 || r.left < -0.5);
+  }).slice(0, 5).map(el => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : ''));
+  e.source.postMessage({type:'measured', id:e.data.id, width:w, scroll:document.documentElement.scrollWidth, over}, '*');
+});
+const h = location.hash.slice(1).split('&')[0];
+if (PRESETS[h]){ current = h; PRESETS[h][1](); } else reset();
+render();
+window.addEventListener('hashchange', () => { const k = location.hash.slice(1).split('&')[0]; if (PRESETS[k]){ current = k; PRESETS[k][1](); render(); } });
+</script>
+</body>
+</html>

@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 試作：外への通信はしない（実装では同じサイトの JSON と人数の計測だけを許す） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>AIのウソ探偵（仮）（試作 v4）</title>
+<meta name="robots" content="noindex">
+<style>
+/* =========================================================
+   見た目の決まり v4（v3 の画風＝墨の縁どり・平らな色を引き継ぐ）
+   ========================================================= */
+:root{
+  --bg:#F6F3EC;          /* 地（生成りの紙） */
+  --surface:#FFFFFF;     /* カード */
+  --ink:#1F1D1A;         /* 本文・縁どり（白の上で 16:1） */
+  --ink-sub:#57524A;     /* 補足（白の上で 7.6:1） */
+  --line:#DDD6C8;        /* 区切り・押す前の文の枠 */
+  --brand:#3D35B5;       /* 主役のボタン・質問の吹き出し（白文字で 8.3:1） */
+  --brand-soft:#ECEBFB;  /* 選んでいる文の地 */
+  --marker:#FFD84D;      /* 蛍光ペンの黄色（コツ・段位） */
+  --tip-bg:#FFF8D6;      /* コツのカードの地 */
+  --ok:#17733F;          /* 見抜いた（白文字で 5.9:1）＝🔍 */
+  --ok-soft:#E3F3E9;
+  --ng:#9E4A3F;          /* だまされたの縁・ウソの印（くすんだ赤土色） */
+  --ng-ink:#7A3329;      /* だまされたの文字（--ng-soft の上で 7.5:1） */
+  --ng-soft:#F8E9E4;
+  --ng-bar:#D9A79C;
+  --danger:#9E4A3F;      /* 記録を消す（白文字で 6.4:1） */
+  --meter-off:#E6E0D3;   /* 得意メーターの空き */
+  --focus:#3D35B5;
+
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --fs-body:16px;        /* 本文（これより小さくしない） */
+  --fs-small:14px;       /* 出典・補足だけ */
+  --fs-sent:17px;        /* AIの答えの1文 */
+  --fs-tip:18px;         /* 見抜くコツ */
+  --fs-h1:24px;
+  --fs-q:20px;
+  --fs-rank:28px;        /* 段位の名前 */
+  --fs-score:48px;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --radius:18px; --radius-btn:14px;
+  --edge:3px;            /* 墨の縁どり */
+  --lift:4px;            /* 押せる物の影の厚み */
+  --tap:44px; --btn-h:56px; --sent-h:56px;
+  --col:480px;
+  --shadow:0 1px 2px rgba(31,29,26,.06),0 4px 14px rgba(31,29,26,.06);
+  --move:240ms; --pop:420ms; --bar-move:700ms;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; overflow-x:hidden}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:var(--fs-body); line-height:1.7; overflow-x:hidden}
+button{font:inherit; color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+svg{display:block}
+p{margin:0}
+h1{font-size:var(--fs-h1); line-height:1.35; margin:0}
+h2{font-size:var(--fs-q); line-height:1.4; margin:0}
+h3{font-size:18px; line-height:1.4; margin:0}
+.sub{color:var(--ink-sub)}
+.small{font-size:var(--fs-small); color:var(--ink-sub); line-height:1.6}
+.center{text-align:center}
+.num{font-variant-numeric:tabular-nums; font-weight:900}
+.marker{background:linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); padding:0 .06em}
+
+.app{width:100%; max-width:var(--col); margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:0 var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom))}
+body.frame360 .app{max-width:360px; border-left:1px dashed #b7aef0; border-right:1px dashed #b7aef0}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); min-height:56px}
+.home{display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-1); border:0; background:none; font-weight:800; cursor:pointer}
+.home svg{width:24px; height:24px}
+.kotsu-btn{display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-3) 0 var(--sp-2); border:2px solid var(--ink); border-radius:999px; background:var(--surface); font-weight:800; cursor:pointer}
+.kotsu-btn svg{width:26px; height:26px}
+.kotsu-btn .count{min-width:24px; padding:0 6px; border-radius:999px; background:var(--marker); font-size:var(--fs-small); text-align:center}
+.screen{min-width:0; flex:1; display:flex; flex-direction:column; gap:var(--sp-4); animation:enter var(--move) ease-out}
+@keyframes enter{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.date-row{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap}
+.date-chip{align-self:flex-start; display:inline-flex; align-items:center; padding:var(--sp-1) var(--sp-3); border-radius:999px; background:var(--ink); color:#fff; font-weight:700}
+
+.btn{display:flex; align-items:center; justify-content:center; gap:var(--sp-2); width:100%; min-height:var(--btn-h); padding:0 var(--sp-5); border-radius:var(--radius-btn); border:0; font-weight:800; font-size:18px; cursor:pointer; text-align:center}
+.btn-main{background:var(--brand); color:#fff; box-shadow:0 var(--lift) 0 #241E7A}
+.btn-main:active:not(:disabled){transform:translateY(var(--lift)); box-shadow:none}
+.btn-main:disabled{background:#B8B4E0; color:#fff; box-shadow:none; cursor:default}
+.btn-sub{background:var(--surface); border:2px solid var(--ink)}
+.btn-quiet{background:none; color:var(--ng-ink); border:1.5px solid currentColor; min-height:var(--tap); font-size:var(--fs-body); font-weight:700}
+.btn-danger{background:var(--danger); color:#fff}
+.btn svg{width:24px; height:24px}
+
+/* ---------- 段位カード ---------- */
+.rank{display:grid; grid-template-columns:auto 1fr; gap:var(--sp-3); align-items:center; padding:var(--sp-3) var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--surface); box-shadow:0 var(--lift) 0 var(--ink)}
+.rank .lbl{font-size:var(--fs-small); color:var(--ink-sub); font-weight:700}
+.rank .name{font-size:var(--fs-rank); font-weight:900; line-height:1.2}
+.rank .track{display:block; height:12px; margin-top:var(--sp-2); border:2px solid var(--ink); border-radius:999px; background:var(--meter-off); overflow:hidden}
+.rank .track i{display:block; height:100%; width:0; background:var(--marker); transition:width var(--bar-move) ease-out}
+.rank .next{font-size:var(--fs-small); color:var(--ink-sub); margin-top:var(--sp-1)}
+.rankup{position:relative; text-align:center; padding:var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--marker); box-shadow:0 var(--lift) 0 var(--ink); animation:pop var(--pop) cubic-bezier(.2,1.4,.4,1)}
+.rankup .big{font-size:26px; font-weight:900; line-height:1.3}
+.rankup .from{font-weight:800}
+@keyframes pop{from{transform:scale(.75); opacity:.3} to{transform:none; opacity:1}}
+
+/* ---------- 得意・不得意（ウソの種類ごと） ---------- */
+.skills{display:flex; flex-direction:column; gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.skill{display:grid; grid-template-columns:28px 1fr auto; gap:var(--sp-2); align-items:center}
+.skill svg{width:28px; height:28px}
+.skill .k{font-weight:700; line-height:1.35; min-width:0}
+.skill .k small{display:block; font-size:var(--fs-small); color:var(--ink-sub); font-weight:400}
+.meter{display:flex; gap:3px}
+.meter i{width:14px; height:14px; border-radius:4px; border:2px solid var(--ink); background:var(--meter-off)}
+.meter i.on{background:var(--ok)}
+.meter i.new{background:var(--marker); animation:pop var(--pop) ease-out}
+.grow{display:flex; gap:var(--sp-2); align-items:flex-start; padding:var(--sp-3) var(--sp-4); border-radius:12px; background:var(--ok-soft); color:#0F4D2A; font-weight:800}
+.grow svg{flex:0 0 auto; width:24px; height:24px}
+.card{background:var(--surface); border-radius:var(--radius); padding:var(--sp-4); box-shadow:var(--shadow)}
+
+/* ---------- 会話（質問 → AIの答え） ---------- */
+.chat{display:flex; flex-direction:column; gap:var(--sp-3)}
+.msg-user{display:flex; justify-content:flex-end}
+.msg-user .bub{max-width:88%; padding:var(--sp-2) var(--sp-4); border-radius:18px 18px 4px 18px; background:var(--brand); color:#fff; font-weight:700}
+.msg-user .who{display:block; font-size:var(--fs-small); opacity:.85; font-weight:600}
+.msg-ai{display:grid; grid-template-columns:40px 1fr; gap:var(--sp-2); align-items:start}
+.msg-ai .face svg{width:40px; height:40px}
+.ai-bub{min-width:0; padding:var(--sp-3); border:var(--edge) solid var(--ink); border-radius:4px 18px 18px 18px; background:var(--surface); box-shadow:0 var(--lift) 0 var(--ink)}
+.ai-bub .who{display:flex; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; font-size:var(--fs-small); font-weight:800; color:var(--ink-sub); margin-bottom:var(--sp-2)}
+.ai-bub .sample{display:inline-block; padding:0 var(--sp-2); border-radius:6px; background:var(--marker); color:var(--ink)}
+.sents{display:flex; flex-direction:column; gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.sent{position:relative; display:grid; grid-template-columns:28px 1fr; gap:var(--sp-2); align-items:start; width:100%; min-height:var(--sent-h); padding:var(--sp-3) var(--sp-3); border:2px solid var(--line); border-radius:12px; background:var(--surface); text-align:left; font-size:var(--fs-sent); line-height:1.6; cursor:pointer}
+.sent:hover:not(:disabled){border-color:var(--brand)}
+.sent:disabled{cursor:default}
+.sent .no{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-weight:900; font-size:var(--fs-small)}
+.sent .txt{min-width:0; overflow-wrap:anywhere}
+.sent[aria-pressed="true"]{border-color:var(--brand); background:var(--brand-soft); box-shadow:0 0 0 2px var(--brand)}
+.sent[aria-pressed="true"] .no{background:var(--brand)}
+.sent .tags{grid-column:2; display:flex; gap:var(--sp-1); flex-wrap:wrap; margin-top:var(--sp-1)}
+.tag{display:inline-flex; align-items:center; gap:4px; padding:0 var(--sp-2); border-radius:6px; font-size:var(--fs-small); font-weight:800; line-height:24px}
+.tag.ok{background:var(--ok-soft); color:#0F4D2A}
+.tag.lie{background:var(--ng); color:#fff}
+.tag.me{background:var(--ink); color:#fff}
+/* 答え合わせ後 */
+.answered .sent{border-color:var(--line)}
+.sent.is-lie{border-color:var(--ng); background:var(--ng-soft)}
+.sent.is-lie.found{border-color:var(--ok); background:var(--ok-soft)}
+.sent.is-lie .txt{text-decoration:line-through; text-decoration-color:var(--ng); text-decoration-thickness:2px}
+.sent .fix{grid-column:2; margin-top:var(--sp-1); padding:var(--sp-2) var(--sp-3); border-radius:10px; background:var(--surface); border:2px solid var(--ok); font-weight:800; color:#0F4D2A}
+.sent .fix b{display:block; font-size:var(--fs-small)}
+.stamp{position:absolute; right:10px; top:-12px; padding:0 var(--sp-2); border:2.5px solid var(--ng); border-radius:8px; background:var(--surface); color:var(--ng-ink); font-weight:900; transform:rotate(6deg); animation:stamp var(--pop) ease-out}
+.found .stamp{border-color:var(--ok); color:var(--ok)}
+@keyframes stamp{from{transform:scale(1.8) rotate(6deg); opacity:0} to{transform:rotate(6deg); opacity:1}}
+.hint{display:flex; gap:var(--sp-2); align-items:center; justify-content:center; color:var(--ink-sub); font-weight:700}
+
+/* 判定の帯 */
+.verdict{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); border-radius:var(--radius); font-weight:800; animation:pop var(--pop) cubic-bezier(.2,1.4,.4,1)}
+.verdict .mark{display:grid; place-items:center; flex:0 0 auto; width:48px; height:48px; border-radius:50%; background:#fff; border:2px solid var(--ink)}
+.verdict .mark svg{width:30px; height:30px}
+.verdict .word{font-size:24px; line-height:1.2}
+.verdict .what{font-size:var(--fs-body); font-weight:600}
+.verdict.ok{background:var(--ok); color:#fff}
+.verdict.ng{background:var(--ng-soft); color:var(--ng-ink); box-shadow:inset 0 0 0 2px var(--ng-bar)}
+
+/* 見抜くコツ（得るもの） */
+.tip{display:flex; flex-direction:column; gap:var(--sp-2); padding:var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--tip-bg); box-shadow:0 var(--lift) 0 var(--ink)}
+.tip .head{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap}
+.tip .ttl{display:flex; align-items:center; gap:var(--sp-2); font-weight:900}
+.tip .ttl svg{width:28px; height:28px}
+.cat{display:inline-flex; align-items:center; gap:4px; padding:0 var(--sp-2); border-radius:999px; border:2px solid var(--ink); background:var(--surface); font-size:var(--fs-small); font-weight:800; line-height:26px}
+.cat svg{width:18px; height:18px}
+.tip .body{font-size:var(--fs-tip); font-weight:800; line-height:1.6}
+.tip .saved{display:flex; align-items:center; gap:var(--sp-2); font-size:var(--fs-small); font-weight:800; color:#0F4D2A}
+.icons{display:flex; flex-wrap:wrap; gap:var(--sp-2)}
+.icon-link{display:inline-flex; align-items:center; gap:var(--sp-1); min-height:var(--tap); padding:0 var(--sp-3) 0 var(--sp-2); border:2px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-size:var(--fs-small); font-weight:800; background:var(--surface); max-width:100%}
+.icon-link svg{flex:0 0 auto; width:22px; height:22px}
+.icon-link span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.skill-delta{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; padding:var(--sp-2) var(--sp-3); border-radius:12px; background:var(--surface); font-weight:700}
+.sticky{position:sticky; bottom:0; padding:var(--sp-3) 0 calc(var(--sp-3) + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); margin-top:auto; z-index:2}
+.progress{display:flex; align-items:center; gap:var(--sp-2); font-weight:800; font-variant-numeric:tabular-nums}
+.progress .dots{display:flex; gap:6px}
+.progress .dot{width:14px; height:14px; border-radius:4px; border:2px solid var(--ink)}
+.progress .dot.now{background:var(--ink)}
+.progress .dot.ok{background:var(--ok)}
+.progress .dot.ng{background:var(--ng-bar)}
+
+/* ---------- はじめ ---------- */
+.hero-top{display:flex; flex-direction:column; align-items:center; gap:var(--sp-2)}
+.bubble{position:relative; background:var(--surface); border:2px solid var(--ink); border-radius:var(--radius); padding:var(--sp-2) var(--sp-4); font-weight:700; text-align:center}
+.bubble::after{content:""; position:absolute; left:50%; bottom:-10px; width:16px; height:16px; background:var(--surface); border-right:2px solid var(--ink); border-bottom:2px solid var(--ink); transform:translateX(-50%) rotate(45deg)}
+.lead{font-size:18px; font-weight:800; text-align:center; line-height:1.5}
+.facts{display:flex; justify-content:center; flex-wrap:wrap; gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.facts li{display:inline-flex; align-items:baseline; gap:2px; min-height:40px; padding:var(--sp-1) var(--sp-4); border-radius:999px; background:var(--marker); border:2px solid var(--ink); font-weight:800; font-size:18px}
+.facts li .num{font-size:24px; line-height:1}
+.facts li:last-child{background:var(--surface); font-size:var(--fs-body)}
+.demo{padding:var(--sp-3); border:2px dashed var(--ink-sub); border-radius:var(--radius); background:var(--surface)}
+.demo p{font-size:var(--fs-body)}
+.demo .x{text-decoration:line-through; text-decoration-color:var(--ng); text-decoration-thickness:2px}
+details.notes{background:var(--surface); border-radius:var(--radius); padding:0 var(--sp-4)}
+details.notes summary{min-height:var(--tap); display:flex; align-items:center; cursor:pointer; font-weight:700}
+details.notes ul{margin:0 0 var(--sp-4); padding-left:1.2em; color:var(--ink-sub)}
+details.notes li+li{margin-top:var(--sp-2)}
+.notice{display:flex; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-radius:12px; background:var(--brand-soft); color:#262079; line-height:1.6}
+.notice b{flex:0 0 auto}
+
+/* ---------- 今日はここまで ---------- */
+.stamps{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.stamps li{min-width:0; display:flex; flex-direction:column; align-items:center; gap:var(--sp-1); padding:var(--sp-3) var(--sp-1); border:var(--edge) solid var(--ink); border-radius:14px; background:var(--surface); text-align:center; font-weight:800; font-size:var(--fs-small); line-height:1.3}
+.stamps .ic{display:grid; place-items:center; width:48px; height:48px; border-radius:50%; border:2px solid var(--ink)}
+.stamps .ic svg{width:30px; height:30px}
+.stamps .ok .ic{background:var(--ok)}
+.stamps .ng .ic{background:var(--ng-soft); border-color:var(--ng); color:var(--ng-ink); font-size:24px; font-weight:900}
+.stamps .c{color:var(--ink-sub); font-weight:700}
+.score{display:flex; align-items:baseline; justify-content:center; gap:var(--sp-1)}
+.score .num{font-size:var(--fs-score); line-height:1}
+.score small{font-size:22px; color:var(--ink-sub); font-weight:800}
+.share-card{align-self:center; width:min(300px,100%); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:#2B3A67; color:#fff; padding:var(--sp-4); box-shadow:0 var(--lift) 0 var(--ink); display:flex; flex-direction:column; align-items:center; gap:var(--sp-2)}
+.share-card .t{font-weight:900; font-size:18px}
+.share-card .tiles{display:flex; gap:var(--sp-2)}
+.share-card .tile{width:52px; height:52px; border-radius:10px; border:3px solid #fff; display:grid; place-items:center; font-weight:900; font-size:22px}
+.share-card .tile svg{width:30px; height:30px}
+.share-card .tile.ok{background:#2FA35E}
+.share-card .tile.ng{background:#E06A5A}
+.share-card .s{font-size:22px; font-weight:900}
+.share-card .rk{padding:0 var(--sp-3); border-radius:999px; background:var(--marker); color:var(--ink); font-weight:900}
+.share-card .u{max-width:100%; padding:0 var(--sp-2); border-radius:6px; background:#fff; color:var(--brand); font-size:var(--fs-small); font-weight:700; overflow-wrap:anywhere; text-align:center}
+.share-fallback textarea{width:100%; min-height:96px; padding:var(--sp-3); border:2px solid var(--brand); border-radius:12px; font:inherit; resize:none; background:var(--surface)}
+.mini-tips{display:flex; flex-direction:column; gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.mini-tip{display:grid; grid-template-columns:28px 1fr; gap:var(--sp-2); align-items:start; padding:var(--sp-3); border-radius:12px; background:var(--tip-bg); border:2px solid var(--ink); font-weight:700; line-height:1.5}
+.mini-tip svg{width:28px; height:28px}
+
+/* ---------- コツ帳 ---------- */
+.filters{display:flex; gap:var(--sp-2); overflow-x:auto; padding:var(--sp-1) 0 var(--sp-2); margin:0 calc(-1 * var(--sp-4)); padding-left:var(--sp-4); padding-right:var(--sp-4); scrollbar-width:none}
+.filters button{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:var(--tap); padding:0 var(--sp-3); border:2px solid var(--ink); border-radius:999px; background:var(--surface); font-weight:800; font-size:var(--fs-small); cursor:pointer}
+.filters button svg{width:18px; height:18px}
+.filters button[aria-pressed="true"]{background:var(--ink); color:#fff}
+.tips{display:flex; flex-direction:column; gap:var(--sp-3); margin:0; padding:0; list-style:none}
+.tip-item{padding:var(--sp-3) var(--sp-4); border:2px solid var(--ink); border-radius:var(--radius-btn); background:var(--surface); display:flex; flex-direction:column; gap:var(--sp-1)}
+.tip-item .meta{display:flex; justify-content:space-between; align-items:center; gap:var(--sp-2); flex-wrap:wrap; font-size:var(--fs-small); color:var(--ink-sub); font-weight:700}
+.tip-item .b{font-weight:800; line-height:1.6}
+.tip-item .q{font-size:var(--fs-small); color:var(--ink-sub)}
+.got{font-size:var(--fs-small); font-weight:800; padding:0 var(--sp-2); border-radius:6px}
+.got.ok{background:var(--ok-soft); color:#0F4D2A}
+.got.ng{background:var(--ng-soft); color:var(--ng-ink)}
+.empty{text-align:center; padding:var(--sp-5) var(--sp-4); display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); background:var(--surface); border-radius:var(--radius)}
+.ranks{display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-2); text-align:center}
+.rk{padding:var(--sp-2) var(--sp-1); border-radius:12px; background:var(--surface); font-size:var(--fs-small); color:var(--ink-sub); line-height:1.4; min-width:0}
+.rk svg{margin:0 auto}
+.rk.locked svg{opacity:.18; filter:grayscale(1)}
+.rk.now{outline:2.5px solid var(--brand); color:var(--ink); font-weight:800}
+
+.error{text-align:center; display:flex; flex-direction:column; align-items:center; gap:var(--sp-4); padding:var(--sp-5) var(--sp-2)}
+.overlay{position:fixed; inset:0; z-index:40; background:rgba(31,29,26,.5); display:grid; place-items:center; padding:var(--sp-4)}
+.dialog{width:min(400px,100%); background:var(--surface); border-radius:var(--radius); padding:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-3)}
+.dialog .row{display:flex; gap:var(--sp-2)}
+.dialog .row .btn{flex:1}
+.foot{margin-top:var(--sp-5); padding-top:var(--sp-3); border-top:1px solid var(--line); font-size:var(--fs-small); color:var(--ink-sub); line-height:1.6}
+.toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:45; padding:var(--sp-3) var(--sp-5); border-radius:999px; background:var(--ink); color:#fff; font-weight:700}
+.buddy-hop{animation:hop 900ms ease-out 1}
+@keyframes hop{0%,100%{transform:none} 30%{transform:translateY(-10px)} 60%{transform:none} 75%{transform:translateY(-3px)}}
+
+body.reduce{--move:0ms; --bar-move:0ms; --pop:0ms}
+body.reduce .screen, body.reduce .buddy-hop, body.reduce .verdict, body.reduce .rankup, body.reduce .stamp, body.reduce .meter i.new{animation:none}
+@media (prefers-reduced-motion:reduce){
+  :root{--move:0ms; --bar-move:0ms; --pop:0ms}
+  .screen, .buddy-hop, .verdict, .rankup, .stamp, .meter i.new{animation:none}
+}
+@media (min-width:768px){ .app{padding-top:var(--sp-4)} :root{--fs-h1:30px} }
+
+/* ---------- 確認用スイッチ（試作のみ。実装には入れない） ---------- */
+.dev-toggle{position:fixed; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:60; min-height:44px; padding:0 14px; border-radius:999px; border:2px dashed #5236c9; background:#ebe6ff; color:#2a1d73; font-size:14px; font-weight:700; cursor:pointer}
+.dev-panel{position:fixed; right:8px; bottom:calc(60px + env(safe-area-inset-bottom)); z-index:60; width:min(330px, calc(100vw - 16px)); max-height:72vh; overflow:auto; background:#fff; border:2px dashed #5236c9; border-radius:14px; padding:12px; box-shadow:var(--shadow); font-size:14px; line-height:1.5}
+.dev-panel h4{margin:10px 0 6px; font-size:13px; color:#5236c9}
+.dev-panel h4:first-child{margin-top:0}
+.dev-panel .row{display:flex; flex-wrap:wrap; gap:6px}
+.dev-panel button{min-height:44px; padding:0 10px; border:1px solid #8a849f; border-radius:8px; background:#fff; font-size:14px; cursor:pointer}
+.dev-panel button[aria-pressed="true"]{background:#ebe6ff; border-color:#5236c9; font-weight:700}
+.dev-panel p{margin:6px 0 0; color:#4d4963; font-size:13px}
+.proto-flag{position:fixed; left:8px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:60; padding:2px 8px; border-radius:6px; background:#ebe6ff; color:#2a1d73; font-size:12px; font-weight:700; pointer-events:none}
+</style>
+<style>.dev-toggle,.dev-panel{display:none !important}.lab-note{margin:0;padding:8px 12px;background:#fff7d6;color:#3a2f00;font-size:14px;line-height:1.6;text-align:center}.lab-note a{color:#3a2f00;font-weight:700}</style>
+</head>
+<body>
+<p class="lab-note">これは試作です。遊べますが、開発は止めました。<a href="/#tools">Yuのホームへ戻る</a></p>
+
+<noscript><p style="padding:16px">このページは JavaScript を使って動きます。ブラウザの設定でオンにしてから開き直してください。</p></noscript>
+
+<div class="app" id="app"></div>
+<div id="toastHost" aria-live="polite"></div>
+<div id="dialogHost"></div>
+
+<span class="proto-flag" aria-hidden="true">試作 v4</span>
+<button class="dev-toggle" id="devToggle" type="button" aria-expanded="false" aria-controls="devPanel">確認用・試作のみ</button>
+<div class="dev-panel" id="devPanel" hidden></div>
+
+<script>
+'use strict';
+/* =========================================================
+   設定（実装では settings.js）
+   ========================================================= */
+const SETTINGS = {
+  title: 'AIのウソ探偵（仮）',
+  shortTitle: 'AIのウソ探偵',
+  pageUrl: 'https://yu-ceo.github.io/lab/uso-tantei/',
+  buddyName: '助手のナゾまる（仮）',
+  // 段位：見抜いた合計で上がる。下がらない
+  ranks: [{name:'見習い', need:0}, {name:'助手', need:3}, {name:'探偵', need:10}, {name:'名探偵', need:30}],
+};
+// ウソの種類（実装では settings.js。種類を増やすときはここに足す）
+const CATS = {
+  num:  {name:'数字・期限'},
+  old:  {name:'古い情報'},
+  sure: {name:'もっともらしい言い切り'},
+  src:  {name:'作り話の出典'},
+};
+const CAT_KEYS = Object.keys(CATS);
+// 相棒のひとこと：責めない・急がせない・失うと言わない
+const LINES = {
+  first: 'いっしょにウソを探そう。3問だけだよ。',
+  back:  'おかえり、探偵さん。今日の3問、そろってるよ。',
+  score: ['今日は3つのウソの形を覚えたね。次は見抜けるよ。', '1つ見抜いた！ ほかの2つはコツ帳に入れておいたよ。', '2つ見抜いた！ 目が鋭くなってきたね。', '全部見抜いた！ さすが探偵さん。'],
+  empty: 'まだからっぽ。3問あそぶと、見抜くコツが3つ入るよ。',
+  error: 'ごめんね、今日の問題が届いていないみたい。',
+};
+
+/* =========================================================
+   問題（並びは試作で入れ替え）
+   実装では data/days/2026-12-26.json
+   ========================================================= */
+const DAY = {
+  date:'2026-12-26', label:'12/26（土）', short:'12/26',
+  questions:[
+    {cat:'num', ask:'使わなかった有給休暇ってどうなるの？', lie:1,
+     sents:['入社から6か月続けて働き、8割以上出勤すると、有給休暇が10日もらえる。',
+            '使わなかった有給休暇は、3年後まで繰り越して使える。',
+            '年に10日以上もらえる人は、そのうち5日を会社が取らせる義務がある（2019年4月から）。'],
+     fix:'請求できるのは2年まで（2年で時効）。',
+     tip:'期限や日数などの「数字」は、AIがまちがえやすい。公式の資料で確かめる。',
+     sources:[{label:'厚生労働省（有給休暇の説明）', url:'https://www.check-roudou.mhlw.go.jp/study/roudousya_yukyu.html'},
+              {label:'厚生労働省（資料PDF）', url:'https://www.mhlw.go.jp/content/000350327.pdf'}]},
+    {cat:'old', ask:'安全なパスワードの使い方を教えて', lie:0,
+     sents:['安全のため、パスワードは定期的に変えなければならない。',
+            'サービスごとにちがうパスワードにする。',
+            '長くて推測されにくいものにする。'],
+     fix:'漏れた形跡がなければ、定期的な変更は不要（総務省）。昔の常識。',
+     tip:'昔は正しかった「古い常識」をAIが言うことがある。いつの情報かを確かめる。',
+     sources:[{label:'総務省の案内の刷新を伝える記事（ITmedia）', url:'https://www.itmedia.co.jp/pcuser/spv/2405/28/news180.html'}]},
+    {cat:'sure', ask:'日本一の山・川・湖は？', lie:2,
+     sents:['日本一高い山は富士山で、高さは3,776m。',
+            '日本一長い川は信濃川。',
+            '日本一大きい湖は霞ヶ浦。'],
+     fix:'日本一は琵琶湖。霞ヶ浦は2番目。',
+     tip:'正しい文の中に1つだけまちがいが混ざると見落としやすい。1つずつ疑う。',
+     sources:[{label:'国土交通省 霞ヶ浦河川事務所', url:'https://www.ktr.mlit.go.jp/kasumi/kasumi00770.html'}]},
+  ],
+};
+
+/* =========================================================
+   絵（v3 と同じ画風：墨の縁どり3・平らな色。実装では icons/*.svg）
+   ========================================================= */
+const K = '#1F1D1A';
+const C = {yel:'#FFD84D', red:'#E8604C', grn:'#4CAF6E', blu:'#4A7BD0', nav:'#2B3A67', pnk:'#FF9F80', brn:'#9A6232', sky:'#DFF1FF'};
+const L = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const ICON = {
+  lens:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 20l8 8" stroke="${K}" stroke-width="5" stroke-linecap="round"/><circle cx="13" cy="13" r="9" fill="${C.sky}" stroke="${K}" stroke-width="3"/><path d="M9 10a5 5 0 0 1 4-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  lensW:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 20l8 8" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="13" cy="13" r="9" fill="none" stroke="#fff" stroke-width="3.5"/></svg>`,
+  book:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 6c3-1.5 7-1.5 10 1v16c-3-2.5-7-2.5-10-1Z" fill="${C.yel}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 6c-3-1.5-7-1.5-10 1v16c3-2.5 7-2.5 10-1Z" fill="#fff" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 11h4M17 15h4" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`,
+  doc:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`,
+  bulb:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z" fill="${C.yel}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 23h8" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  up:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" fill="none" stroke="#0F4D2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8h5v5" fill="none" stroke="#0F4D2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  check:`<svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><circle cx="10" cy="10" r="9" fill="${C.grn}" stroke="${K}" stroke-width="2"/><path d="M6 10l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  /* ウソの種類 */
+  num:`<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="20" rx="3" fill="#fff" stroke="${K}" stroke-width="2.2"/><path d="M3 8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v3H3Z" fill="${C.red}" stroke="${K}" stroke-width="2.2"/><text x="14" y="22.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="10" fill="${K}">31</text></svg>`,
+  old:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 3h14M7 25h14" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M8 4c0 6 5 7 5 10s-5 4-5 10h12c0-6-5-7-5-10s5-4 5-10Z" fill="${C.sky}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 22c1-2 2.5-3 3.5-3s2.5 1 3.5 3Z" fill="${C.yel}"/></svg>`,
+  sure:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 11v6h4l9 6V5l-9 6Z" fill="${C.yel}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 10q3 4 0 8M23 7q5 7 0 14" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  src:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 4h14l4 4v16H5Z" fill="#fff" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="15" r="6" fill="${C.pnk}" stroke="${K}" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="10" fill="${K}">?</text></svg>`,
+};
+/* AIの顔：特定のサービスに似せない、丸い四角の頭とアンテナだけの記号 */
+const AI_FACE = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v5" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4" r="3" fill="${C.yel}" stroke="${K}" stroke-width="2"/><rect x="5" y="10" width="30" height="25" rx="9" fill="${C.sky}" stroke="${K}" stroke-width="3"/><circle cx="14" cy="22" r="3" fill="${K}"/><circle cx="26" cy="22" r="3" fill="${K}"/><path d="M15 29h10" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const ME_FACE = `<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><circle cx="12" cy="9" r="4.5" fill="#fff"/><path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7Z" fill="#fff"/></svg>`;
+
+/* 相棒＝探偵の助手。段位に合わせて道具が増える（見習い→助手→探偵→名探偵） */
+function buddySvg(stage, size, mood){
+  const p = [];
+  const s = [0.8, 0.88, 0.95, 1][stage];
+  p.push(`<g transform="translate(60 74) scale(${s}) translate(-60 -74)">`);
+  if (stage < 2){
+    p.push(`<path d="M60 42C60 32 51 28 51 19C51 11 57 7 63 7C70 7 74 12 74 18" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/>`);
+    p.push(`<path d="M60 42C60 32 51 28 51 19C51 11 57 7 63 7C70 7 74 12 74 18" fill="none" stroke="${C.grn}" stroke-width="4" stroke-linecap="round"/>`);
+  }
+  if (stage >= 3) p.push(`<path d="M30 74Q16 96 26 112H94Q104 96 90 74Z" fill="#7A4E8C" ${L}/>`); // 名探偵：マント
+  p.push(`<path d="M24 76C24 52 40 40 60 40C80 40 96 52 96 76C96 98 80 108 60 108C40 108 24 98 24 76Z" fill="${C.yel}" ${L}/>`);
+  p.push(`<path d="M34 64C36 54 44 48 52 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`);
+  if (stage >= 2){ // 探偵の帽子
+    p.push(`<path d="M28 50Q60 18 92 50Q60 42 28 50Z" fill="${C.brn}" ${L}/>`);
+    p.push(`<path d="M22 52Q60 40 98 52Q60 58 22 52Z" fill="#7A4A22" ${L}/>`);
+    p.push(`<path d="M44 34q16-6 32 0" fill="none" stroke="#C99A5B" stroke-width="3"/>`);
+  }
+  if (mood === 'sorry'){
+    p.push(`<path d="M42 72q6-5 12 0M66 72q6-5 12 0" fill="none" ${L}/><path d="M52 90q8-5 16 0" fill="none" ${L}/>`);
+  } else {
+    p.push(`<circle cx="48" cy="72" r="6" fill="${K}"/><circle cx="72" cy="72" r="6" fill="${K}"/><circle cx="50" cy="70" r="2" fill="#fff"/><circle cx="74" cy="70" r="2" fill="#fff"/>`);
+    p.push(`<path d="M50 86Q60 96 70 86Z" fill="${C.red}" ${L}/>`);
+  }
+  p.push(`<ellipse cx="37" cy="84" rx="6" ry="3.5" fill="${C.pnk}"/><ellipse cx="83" cy="84" rx="6" ry="3.5" fill="${C.pnk}"/>`);
+  if (stage >= 3) p.push(`<path d="M52 104l8 4 8-4-8-4Z" fill="${C.red}" ${L}/>`); // 蝶ネクタイ
+  if (stage >= 1){ // 虫めがね
+    p.push(`<path d="M100 98l10 12" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`);
+    p.push(`<circle cx="94" cy="90" r="11" fill="${C.sky}" ${L}/>`);
+  }
+  if (stage >= 3){
+    p.push(`<path d="M14 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="${C.yel}" ${L}/><path d="M106 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${C.yel}" ${L}/>`);
+  }
+  p.push('</g>');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="相棒の${SETTINGS.buddyName}（${SETTINGS.ranks[stage].name}の姿）">${p.join('')}</svg>`;
+}
+
+/* =========================================================
+   計算（画面なし。実装では quiz_logic.js・rank.js・share_text.js）
+   ========================================================= */
+function rankOf(found){ let r = 0; SETTINGS.ranks.forEach((x, i) => { if (found >= x.need) r = i; }); return r; }
+function shareText(dShort, picks, rankName){
+  const ok = picks.filter(Boolean).length;
+  return SETTINGS.shortTitle + ' ' + dShort + ' ' + picks.map(p => p ? '🔍' : '❌').join('') + ' ' + ok + '/' + picks.length + ' 段位：' + rankName + '\n' + SETTINGS.pageUrl;
+}
+const emptySkill = () => Object.fromEntries(CAT_KEYS.map(k => [k, {seen:0, found:0}]));
+/* 伸びの言葉：今日見抜いた種類のうち、これまで見抜いた回数がいちばん少なかったもの */
+function growthText(todayFound, before){
+  if (!todayFound.length) return '今日は3つのウソの形を覚えました。コツ帳で見返せます。';
+  const k = todayFound.slice().sort((a, b) => before[a].found - before[b].found)[0];
+  return `「${CATS[k].name}」のウソに強くなってきた。`;
+}
+
+/* =========================================================
+   状態（試作では画面の中だけ。実装では storage.js が localStorage）
+   ========================================================= */
+const S = {screen:'start', q:0, sel:null, picks:[], answered:false, storage:true,
+  found:0, skill:emptySkill(), before:null, foundBefore:0, tips:[], todayDone:false, revisit:false,
+  share:'idle', filter:'all', confirmClear:false};
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pickBools = () => S.picks.map((p, i) => p === DAY.questions[i].lie);
+
+/* ---------- 共通の部品 ---------- */
+function topBar(){
+  return `<header class="bar">
+    <button class="home" type="button" data-act="home" aria-label="はじめの画面へ">${ICON.lens}${esc(SETTINGS.shortTitle)}</button>
+    <button class="kotsu-btn" type="button" data-act="kotsu">${ICON.book}コツ帳 <span class="count" aria-label="${S.tips.length}個">${S.tips.length}</span></button>
+  </header>`;
+}
+const foot = () => `<footer class="foot">問題の「AIの答え」は、練習用にわざと1つだけまちがいを混ぜた見本です。正しい内容は、公的な資料などの出典で確かめています。</footer>`;
+const storageNote = () => S.storage ? '' : `<p class="notice" role="status"><b>ⓘ</b><span>この端末では記録が残りません（プライベートモードなど）。遊ぶことはできます。</span></p>`;
+function notesBlock(){
+  return `<details class="notes"><summary>このページについて（注意書き）</summary><ul>
+    <li>「AIの答え」は、練習のために作った見本です。実在のAIサービスの答えではありません。わざと1つだけまちがいを混ぜています。</li>
+    <li>正しい内容と出典は、作った日に確かめたものです。法律や制度は変わることがあるので、大事なことは出典で最新の情報を確かめてください。</li>
+    <li>記録（段位・得意・コツ帳）はこの端末の中だけに保存します。人数を数えるために、答えを含まない計測を使っています。</li>
+    <li>投資・お金のもうけ話は扱いません。</li>
+  </ul></details>`;
+}
+const dateChip = () => `<span class="date-chip">${esc(DAY.label)} の3問</span>`;
+function rankCard(found, opt = {}){
+  const r = rankOf(found), R = SETTINGS.ranks;
+  const next = R[r + 1];
+  const pct = next ? Math.round((found - R[r].need) / (next.need - R[r].need) * 100) : 100;
+  return `<section class="rank" aria-label="段位">
+    ${buddySvg(r, opt.size || 72).replace('<svg', opt.hop ? '<svg class="buddy-hop"' : '<svg')}
+    <div><span class="lbl">いまの段位</span><p class="name">${R[r].name}</p>
+      <span class="track" role="img" aria-label="次の段位までの進み具合 ${pct}%"><i data-w="${pct}"></i></span>
+      <p class="next">${next ? `見抜いた合計 <b class="num">${found}</b>（${next.name}は ${next.need}）` : `見抜いた合計 <b class="num">${found}</b>・いちばん上の段位`}</p></div>
+  </section>`;
+}
+function skillList(skill, newKeys = []){
+  return `<ul class="skills" aria-label="ウソの種類ごとの得意">${CAT_KEYS.map(k => {
+    const s = skill[k];
+    const lv = Math.min(5, s.found);
+    const dots = Array.from({length:5}, (_, i) => `<i class="${i < lv ? (newKeys.includes(k) && i === lv - 1 ? 'new' : 'on') : ''}"></i>`).join('');
+    const note = s.seen === 0 ? 'まだ出会っていない' : `見抜いた ${s.found}／出会った ${s.seen}`;
+    return `<li class="skill">${ICON[k]}<span class="k">${CATS[k].name}<small>${note}</small></span><span class="meter" role="img" aria-label="${CATS[k].name} 5段階の${lv}">${dots}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+/* ---------- はじめ ---------- */
+function viewStart(){
+  const first = S.found === 0 && !S.tips.length;
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    ${dateChip()}
+    <h1 id="h" tabindex="-1">${esc(SETTINGS.title)}</h1>
+    <p class="lead">それ、本当？<br>3つの文にまぎれた<span class="marker">1つのウソ</span>を見抜く。</p>
+    ${first ? `<div class="hero-top"><p class="bubble">${esc(LINES.first)}</p>${buddySvg(0, 130).replace('<svg', '<svg class="buddy-hop"')}</div>
+      <div class="demo" aria-label="遊び方の例"><p class="small">たとえば…</p><p>① 1週間は7日。</p><p>② <span class="x">1年は300日。</span> ← これがウソ</p><p>③ 1日は24時間。</p></div>`
+      : `<p class="bubble">${esc(LINES.back)}</p>${rankCard(S.found, {size:80, hop:true})}<section class="card" aria-label="得意・不得意"><h3 style="margin-bottom:8px">得意・不得意</h3>${skillList(S.skill)}</section>`}
+    <ul class="facts" aria-label="遊び方の目安"><li><b class="num">3</b>問</li><li>約<b class="num">2</b>分</li><li>登録なし</li></ul>
+    ${storageNote()}
+    <button class="btn btn-main" type="button" data-act="begin">${ICON.lensW}捜査をはじめる</button>
+    <p class="small center">見抜いた数で段位が上がります（下がりません）。見抜くコツはコツ帳にたまります。</p>
+    ${notesBlock()}
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 問題・答え合わせ ---------- */
+function progress(){
+  const total = DAY.questions.length;
+  const dots = Array.from({length:total}, (_, i) => {
+    let c = '';
+    if (i < S.q || (i === S.q && S.answered)) c = S.picks[i] === DAY.questions[i].lie ? 'ok' : 'ng';
+    else if (i === S.q) c = 'now';
+    return `<span class="dot ${c}"></span>`;
+  }).join('');
+  return `<span class="progress" aria-label="${S.q + 1}問目（全${total}問）"><span class="dots" aria-hidden="true">${dots}</span>${S.q + 1}／${total}</span>`;
+}
+function viewQuiz(){
+  const q = DAY.questions[S.q];
+  const total = DAY.questions.length;
+  const mine = S.picks[S.q];
+  const found = mine === q.lie;
+  const sents = q.sents.map((t, i) => {
+    const isLie = i === q.lie, isMine = i === mine;
+    let cls = 'sent', tags = '', extra = '';
+    if (S.answered){
+      if (isLie){ cls += ' is-lie' + (found ? ' found' : ''); extra = `<span class="stamp" aria-hidden="true">ウソ</span><span class="fix"><b>正しくは</b>${esc(q.fix)}</span>`; }
+      tags = `<span class="tags">${isLie ? '<span class="tag lie">ウソ</span>' : '<span class="tag ok">正しい</span>'}${isMine ? '<span class="tag me">あなたが選んだ</span>' : ''}</span>`;
+    }
+    const pressed = !S.answered && S.sel === i;
+    return `<li><button class="${cls}" type="button" data-sel="${i}" ${S.answered ? 'disabled' : `aria-pressed="${pressed}"`}>
+      <span class="no" aria-hidden="true">${i + 1}</span><span class="txt">${esc(t)}</span>${tags}${extra}</button></li>`;
+  }).join('');
+
+  let after;
+  if (!S.answered){
+    after = `<p class="hint">${ICON.lens.replace('<svg', '<svg width="22" height="22"')}ウソだと思う文を1つ選んでください</p>
+      <div class="sticky"><button class="btn btn-main" type="button" data-act="accuse" ${S.sel === null ? 'disabled' : ''}>${S.sel === null ? '文を1つ選んでください' : `${S.sel + 1}番がウソ！`}</button></div>`;
+  } else {
+    const last = S.q >= total - 1;
+    const sk = S.skill[q.cat];
+    after = `
+    <section class="tip" aria-labelledby="tiph">
+      <div class="head"><span class="ttl" id="tiph">${ICON.bulb}見抜くコツ</span><span class="cat">${ICON[q.cat]}${CATS[q.cat].name}</span></div>
+      <p class="body">${esc(q.tip)}</p>
+      <p class="saved">${ICON.check}コツ帳に入りました</p>
+      <div class="icons">${q.sources.map(s => `<a class="icon-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="出典：${esc(s.label)}（外部サイト・新しいタブ）">${ICON.doc}<span>出典：${esc(s.label)}</span></a>`).join('')}</div>
+    </section>
+    ${found ? `<p class="skill-delta"><span>${ICON[q.cat].replace('<svg', '<svg width="24" height="24" style="display:inline-block;vertical-align:-6px"')} ${CATS[q.cat].name}</span><span class="num" style="color:var(--ok)">見抜いた ${sk.found}回目</span></p>` : ''}
+    <div class="sticky"><button class="btn btn-main" type="button" data-act="next">${last ? '今日の結果を見る' : `次へ（${S.q + 2}／${total}）`}</button></div>`;
+  }
+  const verdict = !S.answered ? '' : found
+    ? `<div class="verdict ok" role="status"><span class="mark">${ICON.lens}</span><span><span class="word">見抜いた！</span><br><span class="what">「${esc(CATS[q.cat].name)}」のウソでした。</span></span></div>`
+    : `<div class="verdict ng" role="status"><span class="mark" style="border-color:var(--ng)">${ICON.lens}</span><span><span class="word">だまされた…</span><br><span class="what">大丈夫。このウソの形を1つ覚えました。</span></span></div>`;
+
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <div class="date-row">${dateChip()}${progress()}</div>
+    <h2 id="h" tabindex="-1" class="sr">${S.q + 1}問目：${esc(q.ask)}</h2>
+    ${verdict}
+    <div class="chat">
+      <div class="msg-user"><p class="bub"><span class="who">${ME_FACE.replace('<svg', '<svg style="display:inline-block;vertical-align:-3px"')} だれかの質問</span>${esc(q.ask)}</p></div>
+      <div class="msg-ai"><span class="face">${AI_FACE}</span>
+        <div class="ai-bub"><p class="who"><span>AIの答え（見本）</span><span class="sample">1つだけウソ</span></p>
+          <ul class="sents ${S.answered ? 'answered' : ''}">${sents}</ul>
+          <p class="small" style="margin-top:8px">練習用に、わざと1つだけまちがいを混ぜています。</p>
+        </div>
+      </div>
+    </div>
+    ${after}
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 今日はここまで ---------- */
+function viewDone(){
+  const picks = pickBools();
+  const ok = picks.filter(Boolean).length;
+  const r = rankOf(S.found), rb = rankOf(S.foundBefore);
+  const rankName = SETTINGS.ranks[r].name;
+  const text = shareText(DAY.short, picks, rankName);
+  const todayFound = DAY.questions.filter((q, i) => picks[i]).map(q => q.cat);
+  const stamps = DAY.questions.map((q, i) => `<li class="${picks[i] ? 'ok' : 'ng'}"><span class="ic" aria-hidden="true">${picks[i] ? ICON.lensW : '×'}</span>${picks[i] ? '見抜いた' : 'だまされた'}<span class="c">${CATS[q.cat].name}</span></li>`).join('');
+  const tiles = picks.map(p => `<span class="tile ${p ? 'ok' : 'ng'}">${p ? ICON.lensW : '×'}</span>`).join('');
+  let share = `<div class="share-card" role="img" aria-label="共有の見本：${esc(text.replace('\n', ' '))}">
+      <span class="t">${esc(SETTINGS.shortTitle)} ${esc(DAY.short)}</span>
+      <span class="tiles" aria-hidden="true">${tiles}</span>
+      <span class="s">${ok}/${picks.length}</span><span class="rk">段位：${rankName}</span>
+      <span class="u">${esc(SETTINGS.pageUrl)}</span></div>
+    <p class="small center">貼るとこの形の1行＋遊べる場所のURL（仮）。問題と答えは入りません。</p>
+    <button class="btn btn-main" type="button" data-act="share">結果をコピー／共有</button>`;
+  if (S.share === 'fallback') share = `<div class="share-fallback"><p>この端末ではコピーできませんでした。下の文を長押しで選んで、コピーしてください。</p><textarea readonly aria-label="結果の1行">${esc(text)}</textarea></div>`;
+  const tips = DAY.questions.map(q => `<li class="mini-tip">${ICON[q.cat]}<span>${esc(q.tip)}</span></li>`).join('');
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    ${S.revisit ? `<p class="notice" role="status"><b>ⓘ</b><span>${esc(DAY.label)} の3問は遊び終えています。結果はこのまま見られます。</span></p>` : ''}
+    ${dateChip()}
+    <h1 id="h" tabindex="-1">今日はここまで</h1>
+    <ul class="stamps" aria-label="3問の結果">${stamps}</ul>
+    <p class="score" aria-label="3問中${ok}問見抜いた"><span class="num">${ok}</span><small>／${picks.length} 見抜いた</small></p>
+    ${r > rb ? `<section class="rankup" role="status"><p class="from">${SETTINGS.ranks[rb].name} → </p><p class="big">段位が「${rankName}」に上がった！</p><p class="small" style="color:var(--ink)">助手のナゾまるに、新しい道具が増えたよ。</p></section>` : ''}
+    ${rankCard(S.found, {size:80, hop:r > rb})}
+    <p class="bubble">${esc(LINES.score[ok])}</p>
+    <section class="card" aria-labelledby="skh"><h3 id="skh" style="margin-bottom:8px">得意・不得意</h3>
+      <p class="grow" style="margin-bottom:12px">${ICON.up}<span>${esc(growthText(todayFound, S.before || emptySkill()))}</span></p>
+      ${skillList(S.skill, todayFound)}</section>
+    <h2>コツ帳に入った3つ</h2>
+    <ul class="mini-tips">${tips}</ul>
+    ${share}
+    ${storageNote()}
+    <button class="btn btn-sub" type="button" data-act="kotsu">${ICON.book}コツ帳を見る</button>
+    <p class="sub center">また明日。次の3問は、明日の朝に出ます（仮）。</p>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- コツ帳 ---------- */
+function viewKotsu(){
+  const r = rankOf(S.found);
+  const ranks = SETTINGS.ranks.map((x, i) => `<div class="rk ${i <= r ? '' : 'locked'} ${i === r ? 'now' : ''}">${buddySvg(i, 52)}${x.name}<br>${x.need}〜</div>`).join('');
+  const list = S.filter === 'all' ? S.tips : S.tips.filter(t => t.cat === S.filter);
+  const filters = [['all', 'すべて', '']].concat(CAT_KEYS.map(k => [k, CATS[k].name, ICON[k]]))
+    .map(([k, n, ic]) => `<button type="button" data-filter="${k}" aria-pressed="${S.filter === k}">${ic}${n}${k === 'all' ? ` ${S.tips.length}` : ` ${S.tips.filter(t => t.cat === k).length}`}</button>`).join('');
+  let body;
+  if (!S.tips.length){
+    body = `<div class="empty">${buddySvg(0, 110)}<p>${esc(LINES.empty)}</p><button class="btn btn-main" type="button" data-act="begin">今日の3問へ</button></div>`;
+  } else if (!list.length){
+    body = `<div class="empty"><p>この種類のコツはまだありません。出会ったら、ここに入ります。</p></div>`;
+  } else {
+    body = `<ul class="tips">${list.map(t => `<li class="tip-item">
+      <span class="meta"><span class="cat">${ICON[t.cat]}${CATS[t.cat].name}</span><span>${esc(t.date)} <span class="got ${t.found ? 'ok' : 'ng'}">${t.found ? '見抜いた' : 'だまされた'}</span></span></span>
+      <p class="b">${esc(t.tip)}</p><p class="q">問題：「${esc(t.ask)}」</p>
+      ${t.sources && t.sources.length ? `<div class="icons">${t.sources.slice(0, 1).map(s => `<a class="icon-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="出典（外部サイト・新しいタブ）">${ICON.doc}<span>出典：${esc(s.label)}</span></a>`).join('')}</div>` : ''}
+    </li>`).join('')}</ul>`;
+  }
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <h1 id="h" tabindex="-1">コツ帳</h1>
+    ${storageNote()}
+    ${rankCard(S.found)}
+    <section aria-label="段位の一覧"><div class="ranks">${ranks}</div><p class="small" style="margin-top:8px">段位は見抜いた合計で上がり、下がりません。</p></section>
+    <section class="card" aria-labelledby="sk2"><h3 id="sk2" style="margin-bottom:8px">得意・不得意</h3>${skillList(S.skill)}</section>
+    <h2>見抜くコツ</h2>
+    ${S.tips.length ? `<div class="filters" role="group" aria-label="ウソの種類でしぼる">${filters}</div>` : ''}
+    ${body}
+    ${notesBlock()}
+    ${S.tips.length ? '<button class="btn btn-quiet" type="button" data-act="clear">記録を消す</button>' : ''}
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 読み込み失敗 ---------- */
+function viewError(){
+  return `${topBar()}<main class="screen" aria-labelledby="h"><div class="error">
+    ${buddySvg(rankOf(S.found), 130, 'sorry')}
+    <h1 id="h" tabindex="-1" style="font-size:20px">今日の問題を読み込めませんでした。時間をおいて開き直してください。</h1>
+    <p class="sub">${esc(LINES.error)}</p>
+    <button class="btn btn-main" type="button" data-act="reload">開き直す</button>
+    ${S.tips.length ? `<button class="btn btn-sub" type="button" data-act="kotsu">${ICON.book}コツ帳を見る</button>` : ''}
+  </div>${foot()}</main>`;
+}
+function renderDialog(){
+  const host = document.getElementById('dialogHost');
+  if (!S.confirmClear){ host.innerHTML = ''; return; }
+  host.innerHTML = `<div class="overlay"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dh" aria-describedby="dd">
+    <h2 id="dh">記録を消しますか？</h2>
+    <p id="dd">段位・得意・コツ帳（${S.tips.length}個）が消え、相棒は見習いの姿にもどります。消したあとは元にもどせません。</p>
+    <div class="row"><button class="btn btn-sub" type="button" data-act="clear-cancel">やめる</button><button class="btn btn-danger" type="button" data-act="clear-ok">消す</button></div>
+  </div></div>`;
+  host.querySelector('[data-act="clear-cancel"]').focus();
+}
+
+function render(){
+  const v = {start:viewStart, quiz:viewQuiz, done:viewDone, kotsu:viewKotsu, error:viewError}[S.screen];
+  $app.innerHTML = v();
+  renderDialog();
+  requestAnimationFrame(() => $app.querySelectorAll('.track i').forEach(f => f.style.width = f.dataset.w + '%'));
+  renderDev();
+}
+function focusHead(){ const h = document.getElementById('h'); if (h) h.focus(); window.scrollTo(0, 0); }
+function toast(msg){
+  const host = document.getElementById('toastHost');
+  host.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => host.innerHTML = '', 2200);
+}
+
+/* ---------- 押したとき ---------- */
+function answerNow(){
+  const q = DAY.questions[S.q];
+  S.picks[S.q] = S.sel; S.answered = true;
+  const found = S.sel === q.lie;
+  S.skill[q.cat].seen++; if (found){ S.skill[q.cat].found++; S.found++; }
+  S.tips = [{date:DAY.short, cat:q.cat, tip:q.tip, ask:q.ask, found, sources:q.sources}, ...S.tips];
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-sel],[data-filter]');
+  if (!t || t.closest('#devPanel')) return;
+  if (t.dataset.sel !== undefined){ if (S.answered) return; S.sel = Number(t.dataset.sel); render(); return; }
+  if (t.dataset.filter !== undefined){ S.filter = t.dataset.filter; render(); return; }
+  const act = t.dataset.act;
+  if (act === 'accuse'){ if (S.sel === null) return; answerNow(); render(); return; }
+  if (act === 'home'){ S.screen = S.todayDone ? 'done' : 'start'; S.revisit = S.todayDone; }
+  else if (act === 'kotsu'){ S.screen = 'kotsu'; }
+  else if (act === 'begin'){
+    if (S.todayDone){ S.screen = 'done'; S.revisit = true; }
+    else { S.before = JSON.parse(JSON.stringify(S.skill)); S.foundBefore = S.found; S.screen = 'quiz'; S.q = 0; S.sel = null; S.picks = []; S.answered = false; }
+  }
+  else if (act === 'next'){
+    if (S.q < DAY.questions.length - 1){ S.q++; S.answered = false; S.sel = null; }
+    else { S.todayDone = true; S.revisit = false; S.share = 'idle'; S.screen = 'done'; }
+  }
+  else if (act === 'share'){ doShare(); return; }
+  else if (act === 'clear'){ S.confirmClear = true; renderDialog(); return; }
+  else if (act === 'clear-cancel'){ S.confirmClear = false; renderDialog(); return; }
+  else if (act === 'clear-ok'){ Object.assign(S, {confirmClear:false, tips:[], found:0, skill:emptySkill(), todayDone:false, screen:'kotsu', filter:'all'}); render(); toast('記録を消しました'); return; }
+  else if (act === 'reload'){ S.screen = 'start'; }
+  render(); focusHead();
+});
+async function doShare(){
+  const text = shareText(DAY.short, pickBools(), SETTINGS.ranks[rankOf(S.found)].name);
+  try {
+    if (navigator.share){ await navigator.share({text}); return; }
+    await navigator.clipboard.writeText(text);
+    toast('コピーしました');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    S.share = 'fallback'; render();
+  }
+}
+
+/* =========================================================
+   確認用スイッチ（試作のみ。実装には入れない）
+   ========================================================= */
+const OLD_TIPS = [
+  {date:'12/25', cat:'src', tip:'（仮）AIは、ない本や記事を出典に挙げることがある。題名で検索して本当にあるか確かめる。', ask:'（仮）おすすめの本を出典つきで教えて', found:false, sources:[]},
+  {date:'12/25', cat:'num', tip:'（仮）「◯割」「◯倍」などの割合は、元の数字を確かめる。', ask:'（仮）ある統計の数字を教えて', found:true, sources:[]},
+  {date:'12/25', cat:'sure', tip:'（仮）「必ず」「絶対」と言い切る文ほど、1度疑う。', ask:'（仮）よく眠るコツは？', found:true, sources:[]},
+];
+const BASE_SKILL = () => ({num:{seen:2, found:1}, old:{seen:1, found:0}, sure:{seen:2, found:2}, src:{seen:1, found:0}});
+function played(prevFound, prevSkill, prevTips, picks){
+  // 今日の3問を picks（各問で選んだ番号）で遊んだあとの状態をつくる
+  S.found = prevFound; S.skill = prevSkill; S.tips = prevTips.slice();
+  S.before = JSON.parse(JSON.stringify(prevSkill)); S.foundBefore = prevFound;
+  picks.forEach((p, i) => { S.q = i; S.sel = p; answerNow(); });
+  S.todayDone = true; S.screen = 'done';
+}
+const PRESETS = {
+  'start-first': ['はじめ（はじめて）', () => reset()],
+  'start-back':  ['はじめ（おかえり・段位と得意つき）', () => { reset(); S.found = 5; S.skill = BASE_SKILL(); S.tips = OLD_TIPS.slice(); }],
+  'q1':          ['1問目（選ぶ前）', () => { reset(); S.screen = 'quiz'; }],
+  'q1-sel':      ['1問目（1つ選んだところ）', () => { reset(); S.screen = 'quiz'; S.sel = 1; }],
+  'q1-ok':       ['答え合わせ：見抜いた', () => { reset(); S.screen = 'quiz'; S.sel = 1; answerNow(); }],
+  'q1-ng':       ['答え合わせ：だまされた', () => { reset(); S.screen = 'quiz'; S.sel = 2; answerNow(); }],
+  'q3-last':     ['3問目の答え合わせ（最後）', () => { reset(); S.screen = 'quiz'; [1, 0].forEach((p, i) => { S.q = i; S.sel = p; answerNow(); }); S.q = 2; S.sel = 0; answerNow(); }],
+  'done':        ['今日はここまで（2／3）', () => { reset(); played(5, BASE_SKILL(), OLD_TIPS, [1, 0, 0]); }],
+  'done-rankup': ['今日はここまで：段位が上がった', () => { reset(); played(2, {num:{seen:1, found:1}, old:{seen:0, found:0}, sure:{seen:1, found:1}, src:{seen:1, found:0}}, OLD_TIPS, [1, 0, 0]); }],
+  'done-zero':   ['今日はここまで（0／3・責めない）', () => { reset(); played(5, BASE_SKILL(), OLD_TIPS, [0, 1, 0]); }],
+  'done-revisit':['もう一度開いた（答え直しなし）', () => { reset(); played(5, BASE_SKILL(), OLD_TIPS, [1, 0, 0]); S.revisit = true; }],
+  'done-fallback':['共有もコピーもできない端末', () => { reset(); played(5, BASE_SKILL(), OLD_TIPS, [1, 0, 0]); S.share = 'fallback'; }],
+  'kotsu-empty': ['コツ帳：からっぽ', () => { reset(); S.screen = 'kotsu'; }],
+  'kotsu-few':   ['コツ帳：6個', () => { reset(); played(5, BASE_SKILL(), OLD_TIPS, [1, 0, 0]); S.screen = 'kotsu'; }],
+  'kotsu-many':  ['コツ帳：多い（60個・名探偵）', () => { reset(); S.tips = manyTips(60); S.found = 34; S.skill = {num:{seen:18, found:14}, old:{seen:15, found:9}, sure:{seen:16, found:8}, src:{seen:11, found:3}}; S.screen = 'kotsu'; }],
+  'kotsu-filter':['コツ帳：「古い情報」でしぼる', () => { reset(); S.tips = manyTips(60); S.found = 34; S.skill = {num:{seen:18, found:14}, old:{seen:15, found:9}, sure:{seen:16, found:8}, src:{seen:11, found:3}}; S.screen = 'kotsu'; S.filter = 'old'; }],
+  'clear':       ['記録を消す（確認）', () => { reset(); played(5, BASE_SKILL(), OLD_TIPS, [1, 0, 0]); S.screen = 'kotsu'; S.confirmClear = true; }],
+  'error':       ['データ読み込み失敗', () => { reset(); S.screen = 'error'; }],
+  'nostore':     ['保存できない端末（はじめ）', () => { reset(); S.storage = false; }],
+  'nostore-done':['保存できない端末（今日はここまで）', () => { reset(); S.storage = false; played(0, emptySkill(), [], [1, 0, 0]); }],
+};
+function reset(){ Object.assign(S, {screen:'start', q:0, sel:null, picks:[], answered:false, storage:true, found:0, skill:emptySkill(), before:null, foundBefore:0, tips:[], todayDone:false, revisit:false, share:'idle', filter:'all', confirmClear:false}); }
+function manyTips(n){
+  const out = [];
+  for (let i = 0; i < n; i++){
+    const k = CAT_KEYS[i % 4];
+    out.push({date:`12/${Math.max(1, 26 - Math.floor(i / 3))}`, cat:k, tip:`（仮）とても長いコツの文が入ったときの見え方の確認用です。${i + 1}`, ask:`（仮）問題 ${i + 1}`, found:i % 3 !== 0, sources:[]});
+  }
+  return out;
+}
+let current = 'start-first';
+function renderDev(){
+  const p = document.getElementById('devPanel');
+  if (p.hidden) return;
+  const btn = (k, label, on) => `<button type="button" data-dev="${k}" aria-pressed="${on}">${esc(label)}</button>`;
+  p.innerHTML = `<h4>画面と状態</h4><div class="row">${Object.entries(PRESETS).map(([k, [l]]) => btn(k, l, k === current)).join('')}</div>
+    <h4>段位と相棒の姿（見抜いた合計）</h4><div class="row">${SETTINGS.ranks.map(r => btn('found-' + r.need, r.name + '（' + r.need + '）', S.found === r.need)).join('')}</div>
+    <h4>画面の幅</h4><div class="row">${btn('w360', '360px で見る', document.body.classList.contains('frame360'))}${btn('wfull', 'いまの幅', !document.body.classList.contains('frame360'))}</div>
+    <h4>動き</h4><div class="row">${btn('reduce', '動きを減らす', document.body.classList.contains('reduce'))}</div>
+    <p>URL の末尾に #q1-ng などでも開けます。（仮）は見た目の確認用です。幅は width_check.html で 360・390・430px を並べて確かめられます。</p>`;
+}
+document.getElementById('devToggle').addEventListener('click', e => {
+  const p = document.getElementById('devPanel');
+  p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); renderDev();
+});
+document.getElementById('devPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-dev]'); if (!b) return;
+  const k = b.dataset.dev;
+  if (PRESETS[k]){ current = k; PRESETS[k][1](); history.replaceState(null, '', '#' + k); render(); return; }
+  if (k.startsWith('found-')){ S.found = Number(k.slice(6)); render(); return; }
+  if (k === 'w360') document.body.classList.add('frame360');
+  if (k === 'wfull') document.body.classList.remove('frame360');
+  if (k === 'reduce') document.body.classList.toggle('reduce');
+  render();
+});
+/* 幅の確認（width_check.html から呼ばれる）：はみ出している要素を返す */
+window.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'measure') return;
+  const w = document.documentElement.clientWidth;
+  const over = [...document.querySelectorAll('body *')].filter(el => {
+    if (el.closest('.sr') || el.closest('svg') || el.closest('.filters')) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && (r.right > w + 0.5 || r.left < -0.5);
+  }).slice(0, 5).map(el => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : ''));
+  e.source.postMessage({type:'measured', id:e.data.id, width:w, scroll:document.documentElement.scrollWidth, over}, '*');
+});
+const h = location.hash.slice(1).split('&')[0];
+if (PRESETS[h]){ current = h; PRESETS[h][1](); } else reset();
+render();
+window.addEventListener('hashchange', () => { const k = location.hash.slice(1).split('&')[0]; if (PRESETS[k]){ current = k; PRESETS[k][1](); render(); } });
+</script>
+</body>
+</html>

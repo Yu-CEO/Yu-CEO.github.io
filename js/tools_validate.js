@@ -8,7 +8,8 @@
 // 1件ごとに必ず必要な項目の名前
 const REQUIRED_TOOL_FIELDS = ["name", "description", "url", "status"];
 // status に使ってよい値。これ以外は書き間違いとして扱う
-const ALLOWED_TOOL_STATUSES = ["公開中", "準備中"];
+// "試作" は開発を止めた試作（開けるが、試作の印を出す。2026-12-26 追加）
+const ALLOWED_TOOL_STATUSES = ["公開中", "準備中", "試作"];
 // URL の先頭として認める文字。javascript: など、押すとプログラムが動く危ないリンクを防ぐため https:// だけにする
 // ルールを変えるときは、link_button.js の SAFE_BUTTON_URL_PREFIX も同じように変える
 const SAFE_TOOL_URL_PREFIX = "https://";

@@ -64,8 +64,9 @@ test("AC-16：英語版の画面に、日本語の文が残っていない（固
   });
 });
 
-test("AC-16：英語版に置くのは 2-4 の区画だけ（運営者・今日の1枚・写真のボタン・注意書き）。役員・日記・道具・LINE・道具箱・広告は無い", function () {
-  ["officers", "diary-latest", "tool-list", "line-panel", "toolbox", "adsbygoogle", "google-adsense-account", "tb-pr"].forEach(function (word) {
+// 2026-12-26 CEO決定：英語版にも無料の道具の一覧を置く（JS を使わず en/index.html に直接書く）。そのため「tool-list」は禁止の言葉から外した
+test("AC-16：英語版に置くのは 2-4 の区画と道具の一覧だけ。役員・日記・LINE・道具箱・広告は無い", function () {
+  ["officers", "diary-latest", "line-panel", "toolbox", "adsbygoogle", "google-adsense-account", "tb-pr"].forEach(function (word) {
     assert.ok(!EN_HTML.includes(word), word);
   });
   assert.ok(!EN_HTML.includes("adsense_loader.js") && !EN_HTML.includes("toolbox_"));
@@ -144,4 +145,14 @@ test("AC-29・AC-30：英語版の文に、すすめる言葉・あおる言葉�
 test("AC-9：英語版に、画面の下の確認用の部品・style 属性が無い", function () {
   assert.ok(!/<[a-z][^>]* style=/.test(EN_HTML));
   assert.ok(!/proto|確認用/.test(EN_HTML));
+});
+
+test("英語版の道具の一覧：js/tools_data.js の「公開中」の道具がすべて載り、名前に (Japanese) がつく（2026-12-26）", function () {
+  const { TOOLS_DATA } = require("../js/tools_data.js");
+  const names = Array.from(EN_HTML.matchAll(/<span class="tl-name">([^<]*)<\/span>/g)).map(function (match) { return match[1]; });
+  TOOLS_DATA.filter(function (tool) { return tool.status === "公開中"; }).forEach(function (tool) {
+    assert.ok(EN_HTML.includes('href="' + tool.url + '"'), "英語版に載っていません：" + tool.url);
+  });
+  assert.ok(names.length >= 1);
+  names.forEach(function (name) { assert.ok(name.endsWith("(Japanese)"), name); });
 });

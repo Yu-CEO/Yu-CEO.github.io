@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 試作：外への通信はしない。書いた文はこの端末の中だけで使う -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>推理ロボをだませ！（仮）（試作 v5）</title>
+<meta name="robots" content="noindex">
+<style>
+/* =========================================================
+   見た目の決まり v5（v3〜v4 の画風＝墨の縁どり・平らな色を引き継ぐ）
+   ========================================================= */
+:root{
+  --bg:#F6F3EC;          /* 地（生成りの紙） */
+  --surface:#FFFFFF;     /* カード */
+  --ink:#1F1D1A;         /* 本文・縁どり（白の上で 16:1） */
+  --ink-sub:#57524A;     /* 補足（白の上で 7.6:1） */
+  --line:#DDD6C8;
+  --brand:#3D35B5;       /* 主役のボタン（白文字で 8.3:1） */
+  --brand-soft:#ECEBFB;
+  --marker:#FFD84D;      /* 蛍光ペンの黄色（だませた・段位） */
+  --robo:#DFF1FF;        /* 推理ロボの色（水色） */
+  --robo-ink:#1D3F66;    /* ロボの吹き出しの文字（水色の上で 9.3:1） */
+  --lie:#E8604C;         /* ウソの印（縁・札の地。札の文字は墨） */
+  --lie-soft:#FDE6E1;
+  --ok:#17733F;          /* だませた（白文字で 5.9:1） */
+  --ok-soft:#E3F3E9;
+  --ng:#9E4A3F;          /* 見抜かれた・入力の不足（くすんだ赤土色） */
+  --ng-ink:#7A3329;      /* 見抜かれたの文字（--ng-soft の上で 7.5:1） */
+  --ng-soft:#F8E9E4;
+  --danger:#9E4A3F;
+  --sus-off:#E6E0D3;     /* あやしさメーターの空き */
+  --focus:#3D35B5;
+
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --fs-body:16px;        /* 本文・入力（16px 未満にすると iPhone で拡大されるので下げない） */
+  --fs-small:14px;       /* 補足だけ */
+  --fs-h1:24px;
+  --fs-h2:20px;
+  --fs-big:40px;         /* だませた！／見抜かれた！ */
+  --fs-rank:24px;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --radius:18px; --radius-btn:14px;
+  --edge:3px; --lift:4px;
+  --tap:44px; --btn-h:56px;
+  --col:480px;
+  --shadow:0 1px 2px rgba(31,29,26,.06),0 4px 14px rgba(31,29,26,.06);
+  --move:240ms; --pop:420ms; --step:1100ms; /* 推理の1文あたりの時間 */
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; overflow-x:hidden}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:var(--fs-body); line-height:1.7; overflow-x:hidden}
+button,input{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+svg{display:block}
+p{margin:0}
+h1{font-size:var(--fs-h1); line-height:1.35; margin:0}
+h2{font-size:var(--fs-h2); line-height:1.4; margin:0}
+h3{font-size:18px; line-height:1.4; margin:0}
+.sub{color:var(--ink-sub)}
+.small{font-size:var(--fs-small); color:var(--ink-sub); line-height:1.6}
+.center{text-align:center}
+.num{font-variant-numeric:tabular-nums; font-weight:900}
+.marker{background:linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); padding:0 .06em}
+
+.app{width:100%; max-width:var(--col); margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:0 var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom))}
+body.frame360 .app{max-width:360px; border-left:1px dashed #b7aef0; border-right:1px dashed #b7aef0}
+.bar{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); min-height:56px}
+.home{display:inline-flex; align-items:center; gap:var(--sp-2); min-width:0; min-height:var(--tap); padding:0 var(--sp-1); border:0; background:none; font-weight:800; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.home svg{flex:0 0 auto}
+.home svg{width:28px; height:28px}
+.log-btn{flex:0 0 auto; white-space:nowrap; display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-3) 0 var(--sp-2); border:2px solid var(--ink); border-radius:999px; background:var(--surface); font-weight:800; cursor:pointer}
+.log-btn svg{width:26px; height:26px}
+.log-btn .count{min-width:24px; padding:0 6px; border-radius:999px; background:var(--marker); font-size:var(--fs-small); text-align:center}
+.screen{min-width:0; flex:1; display:flex; flex-direction:column; gap:var(--sp-4); animation:enter var(--move) ease-out}
+@keyframes enter{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+@keyframes pop{from{transform:scale(.7); opacity:.2} to{transform:none; opacity:1}}
+
+.btn{display:flex; align-items:center; justify-content:center; gap:var(--sp-2); width:100%; min-height:var(--btn-h); padding:0 var(--sp-5); border-radius:var(--radius-btn); border:0; font-weight:800; font-size:18px; cursor:pointer; text-align:center}
+.btn-main{background:var(--brand); color:#fff; box-shadow:0 var(--lift) 0 #241E7A}
+.btn-main:active{transform:translateY(var(--lift)); box-shadow:none}
+.btn-sub{background:var(--surface); border:2px solid var(--ink)}
+.btn-quiet{background:none; color:var(--ng-ink); border:1.5px solid currentColor; min-height:var(--tap); font-size:var(--fs-body); font-weight:700}
+.btn-danger{background:var(--danger); color:#fff}
+.btn-link{align-self:center; min-height:var(--tap); padding:0 var(--sp-3); border:0; background:none; color:var(--brand); font-weight:800; text-decoration:underline; cursor:pointer}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2)}
+
+/* ---------- 推理ロボと吹き出し ---------- */
+.stage{display:grid; grid-template-columns:auto 1fr; gap:var(--sp-2); align-items:center}
+.robo-say{position:relative; padding:var(--sp-3) var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--robo); color:var(--robo-ink); font-weight:800; line-height:1.5; min-height:64px}
+.robo-say::before{content:""; position:absolute; left:-11px; top:50%; width:16px; height:16px; background:var(--robo); border-left:var(--edge) solid var(--ink); border-bottom:var(--edge) solid var(--ink); transform:translateY(-50%) rotate(45deg)}
+.robo-say .who{display:block; font-size:var(--fs-small); font-weight:700; opacity:.85}
+.robo-say.big{font-size:22px}
+.vs{display:flex; align-items:flex-end; justify-content:center; gap:var(--sp-3)}
+.vs .x{font-weight:900; font-size:28px; padding-bottom:30px}
+.vs figure{margin:0; text-align:center; font-weight:800; font-size:var(--fs-small)}
+.vs figure svg{margin:0 auto}
+
+/* ---------- はじめ ---------- */
+.title-big{font-size:30px; line-height:1.25; text-align:center; font-weight:900}
+.lead{text-align:center; font-size:18px; font-weight:800; line-height:1.5}
+.how{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-2); margin:0; padding:0; list-style:none}
+.how li{min-width:0; display:flex; flex-direction:column; align-items:center; gap:var(--sp-1); padding:var(--sp-3) var(--sp-1); border:2px solid var(--ink); border-radius:14px; background:var(--surface); font-size:var(--fs-small); font-weight:800; text-align:center; line-height:1.35}
+.how .n{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-size:var(--fs-small)}
+.how svg{width:40px; height:40px}
+.honest{display:flex; gap:var(--sp-2); align-items:flex-start; padding:var(--sp-2) var(--sp-3); border-radius:10px; background:var(--robo); color:var(--robo-ink); font-size:var(--fs-small); font-weight:700; line-height:1.5}
+.honest svg{flex:0 0 auto; width:20px; height:20px}
+details.notes{background:var(--surface); border-radius:var(--radius); padding:0 var(--sp-4)}
+details.notes summary{min-height:var(--tap); display:flex; align-items:center; cursor:pointer; font-weight:700}
+details.notes ul{margin:0 0 var(--sp-4); padding-left:1.2em; color:var(--ink-sub)}
+details.notes li+li{margin-top:var(--sp-2)}
+.notice{display:flex; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-radius:12px; background:var(--brand-soft); color:#262079; line-height:1.6}
+.notice b{flex:0 0 auto}
+
+/* ---------- 段位 ---------- */
+.rank{display:grid; grid-template-columns:auto 1fr; gap:var(--sp-3); align-items:center; padding:var(--sp-3) var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--surface); box-shadow:0 var(--lift) 0 var(--ink)}
+.rank .lbl{font-size:var(--fs-small); color:var(--ink-sub); font-weight:700}
+.rank .name{font-size:var(--fs-rank); font-weight:900; line-height:1.2}
+.rank .stats{display:flex; flex-wrap:wrap; gap:var(--sp-1) var(--sp-3); font-size:var(--fs-small); color:var(--ink-sub); font-weight:700; margin-top:var(--sp-1)}
+.rank .stats b{color:var(--ink); font-size:var(--fs-body)}
+.rankup{text-align:center; padding:var(--sp-3) var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--marker); box-shadow:0 var(--lift) 0 var(--ink); font-weight:900; font-size:20px; animation:pop var(--pop) cubic-bezier(.2,1.4,.4,1)}
+
+/* ---------- お題選び ---------- */
+.topics{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); margin:0; padding:0; list-style:none}
+.topics li{min-width:0}
+.topic{display:flex; flex-direction:column; align-items:stretch; width:100%; padding:0; border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--surface); box-shadow:0 var(--lift) 0 var(--ink); overflow:hidden; cursor:pointer; text-align:center}
+.topic:active{transform:translateY(var(--lift)); box-shadow:none}
+.topic .art{display:block; aspect-ratio:4/3}
+.topic .art svg{width:100%; height:100%}
+.topic .nm{display:block; min-height:var(--tap); padding:var(--sp-1) var(--sp-2); border-top:var(--edge) solid var(--ink); font-weight:900; font-size:17px; line-height:1.35; display:flex; align-items:center; justify-content:center}
+
+/* ---------- 書く ---------- */
+.topic-chip{align-self:flex-start; display:inline-flex; align-items:center; gap:var(--sp-2); padding:var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1); border-radius:999px; border:2px solid var(--ink); background:var(--surface); font-weight:800}
+.topic-chip svg{width:32px; height:32px; border-radius:50%}
+.write{display:flex; flex-direction:column; gap:var(--sp-3); margin:0; padding:0; list-style:none}
+.wrow{display:grid; grid-template-columns:28px 1fr; gap:var(--sp-2) var(--sp-2); align-items:center; padding:var(--sp-3); border:2px solid var(--line); border-radius:14px; background:var(--surface)}
+.wrow.is-lie{border-color:var(--lie); background:var(--lie-soft)}
+.wrow.err{border-color:var(--ng); box-shadow:0 0 0 2px var(--ng-soft)}
+.wrow .no{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-weight:900; font-size:var(--fs-small)}
+.wrow input{width:100%; min-width:0; min-height:var(--tap); padding:0 var(--sp-3); border:2px solid var(--ink); border-radius:10px; background:#fff; font-size:var(--fs-body)}
+.wrow input::placeholder{color:#8A8378}
+.wrow .lie-toggle{grid-column:2; justify-self:start; display:inline-flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:0 var(--sp-3); border:2px solid var(--ink); border-radius:999px; background:#fff; font-weight:800; cursor:pointer}
+.wrow .lie-toggle .box{display:grid; place-items:center; width:22px; height:22px; border:2px solid var(--ink); border-radius:6px; background:#fff; font-size:14px; line-height:1}
+.wrow .lie-toggle[aria-pressed="true"]{background:var(--lie); }
+.wrow .lie-toggle[aria-pressed="true"] .box{background:var(--ink); color:#fff}
+.wrow .msg{grid-column:2; color:var(--ng-ink); font-weight:800; font-size:var(--fs-small)}
+.privacy{display:flex; gap:var(--sp-2); align-items:flex-start; font-size:var(--fs-small); color:var(--ink-sub); font-weight:700; line-height:1.5}
+.privacy svg{flex:0 0 auto; width:20px; height:20px}
+.err-box{display:flex; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-radius:12px; background:var(--ng-soft); color:var(--ng-ink); font-weight:800; line-height:1.5}
+.err-box svg{flex:0 0 auto; width:22px; height:22px; margin-top:2px}
+.sticky{position:sticky; bottom:0; padding:var(--sp-3) 0 calc(var(--sp-3) + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); margin-top:auto; z-index:2}
+
+/* ---------- 推理中・結果の3つの文 ---------- */
+.cards{display:flex; flex-direction:column; gap:var(--sp-3); margin:0; padding:0; list-style:none}
+.scard{position:relative; display:grid; grid-template-columns:28px 1fr; gap:var(--sp-1) var(--sp-2); padding:var(--sp-3); border:2px solid var(--line); border-radius:14px; background:var(--surface); transition:border-color var(--move), box-shadow var(--move)}
+.scard .no{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-weight:900; font-size:var(--fs-small)}
+.scard .t{min-width:0; overflow-wrap:anywhere; font-weight:700}
+.scard.now{border-color:var(--ink); box-shadow:0 0 0 3px var(--robo), 0 var(--lift) 0 var(--ink)}
+.scard.pick{border-color:var(--ink); border-width:var(--edge); box-shadow:0 0 0 4px var(--marker)}
+.scan{position:absolute; top:-14px; left:30px; width:36px; height:36px; animation:scan var(--step) ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateX(0)} to{transform:translateX(min(220px, 50vw))}}
+.reasons{grid-column:2; display:flex; flex-direction:column; gap:2px; margin:0; padding:0; list-style:none}
+.reasons li{display:flex; gap:var(--sp-2); align-items:baseline; font-size:var(--fs-small); color:var(--robo-ink); font-weight:800; line-height:1.45}
+.reasons .p{flex:0 0 auto; min-width:28px; padding:0 4px; border-radius:6px; background:var(--robo); text-align:center; font-variant-numeric:tabular-nums}
+.sus{grid-column:2; display:flex; align-items:center; gap:var(--sp-2); font-size:var(--fs-small); font-weight:800; color:var(--ink-sub)}
+.sus .m{display:flex; gap:3px}
+.sus .m i{width:14px; height:14px; border-radius:4px; border:2px solid var(--ink); background:var(--sus-off)}
+.sus .m i.on{background:var(--lie)}
+.tags{grid-column:2; display:flex; flex-wrap:wrap; gap:var(--sp-1)}
+.tag{display:inline-flex; align-items:center; padding:0 var(--sp-2); border-radius:6px; font-size:var(--fs-small); font-weight:800; line-height:24px}
+.tag.lie{background:var(--lie); color:var(--ink)}
+.tag.robo{background:var(--robo); color:var(--robo-ink); border:1.5px solid var(--robo-ink)}
+.tag.true{background:var(--ok-soft); color:#0F4D2A}
+.point{position:absolute; right:10px; top:-16px; padding:0 var(--sp-3); border:var(--edge) solid var(--ink); border-radius:10px; background:var(--marker); font-weight:900; transform:rotate(-4deg); animation:pop var(--pop) cubic-bezier(.2,1.4,.4,1)}
+
+/* ---------- 結果 ---------- */
+.result-hero{position:relative; overflow:hidden; text-align:center; padding:var(--sp-4) var(--sp-3) var(--sp-3); border:var(--edge) solid var(--ink); border-radius:var(--radius); box-shadow:0 var(--lift) 0 var(--ink); display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); animation:pop var(--pop) cubic-bezier(.2,1.4,.4,1)}
+.result-hero.win{background:var(--marker)}
+.result-hero.lose{background:var(--robo)}
+.result-hero .big{font-size:var(--fs-big); font-weight:900; line-height:1.1}
+.result-hero .say{font-weight:800}
+.confetti i{position:absolute; top:-16px; width:10px; height:16px; border:2px solid var(--ink); border-radius:3px; animation:fall 1600ms ease-in forwards}
+@keyframes fall{to{transform:translateY(260px) rotate(320deg); opacity:0}}
+.why-card{display:flex; flex-direction:column; gap:var(--sp-2); padding:var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:var(--surface)}
+.why-card .ttl{display:flex; align-items:center; gap:var(--sp-2); font-weight:900}
+.why-card .ttl svg{width:28px; height:28px}
+.why-card .b{font-size:18px; font-weight:800; line-height:1.55}
+.weak{display:flex; gap:var(--sp-2); align-items:flex-start; padding:var(--sp-3) var(--sp-4); border-radius:12px; background:var(--ok-soft); color:#0F4D2A; font-weight:800}
+.weak svg{flex:0 0 auto; width:24px; height:24px}
+
+/* ---------- 友だちに挑戦（見本） ---------- */
+.share-line{padding:var(--sp-3) var(--sp-4); border:2px dashed var(--ink-sub); border-radius:12px; background:var(--surface); font-weight:700; white-space:pre-wrap; overflow-wrap:anywhere}
+.challenge{display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-4); border:var(--edge) solid var(--ink); border-radius:var(--radius); background:#2B3A67; color:#fff; box-shadow:0 var(--lift) 0 var(--ink)}
+.challenge .h{display:flex; align-items:center; gap:var(--sp-2); font-weight:900; font-size:18px}
+.challenge .h svg{width:40px; height:40px; flex:0 0 auto}
+.cbtn{display:grid; grid-template-columns:28px 1fr; gap:var(--sp-2); align-items:start; width:100%; min-height:56px; padding:var(--sp-3); border:2px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); text-align:left; font-weight:700; cursor:pointer}
+.cbtn .no{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-size:var(--fs-small); font-weight:900}
+.cbtn span:last-child{min-width:0; overflow-wrap:anywhere}
+.cbtn.right{background:var(--marker)}
+.cbtn.wrong{background:var(--ng-soft)}
+.later{padding:var(--sp-2) var(--sp-3); border-radius:10px; background:rgba(255,255,255,.14); font-size:var(--fs-small); font-weight:700}
+
+/* ---------- だまし帳 ---------- */
+.logs{display:flex; flex-direction:column; gap:var(--sp-3); margin:0; padding:0; list-style:none}
+.log{padding:var(--sp-3) var(--sp-4); border:2px solid var(--ink); border-radius:var(--radius-btn); background:var(--surface); display:flex; flex-direction:column; gap:var(--sp-2)}
+.log .meta{display:flex; justify-content:space-between; align-items:center; gap:var(--sp-2); flex-wrap:wrap; font-size:var(--fs-small); color:var(--ink-sub); font-weight:700}
+.res{padding:0 var(--sp-2); border-radius:6px; font-size:var(--fs-small); font-weight:900; line-height:26px}
+.res.win{background:var(--marker); color:var(--ink); border:1.5px solid var(--ink)}
+.res.lose{background:var(--robo); color:var(--robo-ink); border:1.5px solid var(--robo-ink)}
+.log ol{margin:0; padding-left:1.4em; font-size:var(--fs-body); line-height:1.55}
+.log ol li{overflow-wrap:anywhere}
+.log ol li.l{font-weight:800}
+.log ol li.l::after{content:" ← ウソ"; color:#B23A26; font-size:var(--fs-small)}
+.log .robo-pick{font-size:var(--fs-small); color:var(--robo-ink); font-weight:700}
+.ranks{display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-2); text-align:center}
+.rk{min-width:0; padding:var(--sp-2) var(--sp-1); border-radius:12px; background:var(--surface); font-size:var(--fs-small); color:var(--ink-sub); line-height:1.35}
+.rk svg{margin:0 auto}
+.rk.locked svg{opacity:.18; filter:grayscale(1)}
+.rk.now{outline:2.5px solid var(--brand); color:var(--ink); font-weight:800}
+.empty{text-align:center; padding:var(--sp-5) var(--sp-4); display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); background:var(--surface); border-radius:var(--radius)}
+
+.overlay{position:fixed; inset:0; z-index:40; background:rgba(31,29,26,.5); display:grid; place-items:center; padding:var(--sp-4)}
+.dialog{width:min(400px,100%); background:var(--surface); border-radius:var(--radius); padding:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-3)}
+.dialog .row{display:flex; gap:var(--sp-2)}
+.dialog .row .btn{flex:1}
+.foot{margin-top:var(--sp-5); padding-top:var(--sp-3); border-top:1px solid var(--line); font-size:var(--fs-small); color:var(--ink-sub); line-height:1.6}
+.toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:45; padding:var(--sp-3) var(--sp-5); border-radius:999px; background:var(--ink); color:#fff; font-weight:700}
+.hop{animation:hop 900ms ease-out 1}
+@keyframes hop{0%,100%{transform:none} 30%{transform:translateY(-10px)} 60%{transform:none} 75%{transform:translateY(-3px)}}
+.wobble{animation:wobble 1200ms ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)}}
+
+body.reduce{--move:0ms; --pop:0ms}
+body.reduce .screen, body.reduce .hop, body.reduce .wobble, body.reduce .scan, body.reduce .point, body.reduce .result-hero, body.reduce .rankup{animation:none}
+body.reduce .confetti{display:none}
+@media (prefers-reduced-motion:reduce){
+  :root{--move:0ms; --pop:0ms}
+  .screen, .hop, .wobble, .scan, .point, .result-hero, .rankup{animation:none}
+  .confetti{display:none}
+}
+@media (min-width:768px){ .app{padding-top:var(--sp-4)} }
+
+/* ---------- 確認用スイッチ（試作のみ。実装には入れない） ---------- */
+.dev-toggle{position:fixed; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:60; min-height:44px; padding:0 14px; border-radius:999px; border:2px dashed #5236c9; background:#ebe6ff; color:#2a1d73; font-size:14px; font-weight:700; cursor:pointer}
+.dev-panel{position:fixed; right:8px; bottom:calc(60px + env(safe-area-inset-bottom)); z-index:60; width:min(330px, calc(100vw - 16px)); max-height:72vh; overflow:auto; background:#fff; border:2px dashed #5236c9; border-radius:14px; padding:12px; box-shadow:var(--shadow); font-size:14px; line-height:1.5}
+.dev-panel h4{margin:10px 0 6px; font-size:13px; color:#5236c9}
+.dev-panel h4:first-child{margin-top:0}
+.dev-panel .row{display:flex; flex-wrap:wrap; gap:6px}
+.dev-panel button{min-height:44px; padding:0 10px; border:1px solid #8a849f; border-radius:8px; background:#fff; font-size:14px; cursor:pointer}
+.dev-panel button[aria-pressed="true"]{background:#ebe6ff; border-color:#5236c9; font-weight:700}
+.dev-panel p{margin:6px 0 0; color:#4d4963; font-size:13px}
+.proto-flag{position:fixed; left:8px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:60; padding:2px 8px; border-radius:6px; background:#ebe6ff; color:#2a1d73; font-size:12px; font-weight:700; pointer-events:none}
+</style>
+<style>.dev-toggle,.dev-panel{display:none !important}.lab-note{margin:0;padding:8px 12px;background:#fff7d6;color:#3a2f00;font-size:14px;line-height:1.6;text-align:center}.lab-note a{color:#3a2f00;font-weight:700}</style>
+</head>
+<body>
+<p class="lab-note">これは試作です。遊べますが、開発は止めました。<a href="/#tools">Yuのホームへ戻る</a></p>
+
+<noscript><p style="padding:16px">このページは JavaScript を使って動きます。ブラウザの設定でオンにしてから開き直してください。</p></noscript>
+
+<div class="app" id="app"></div>
+<div id="toastHost" aria-live="polite"></div>
+<div id="dialogHost"></div>
+
+<span class="proto-flag" aria-hidden="true">試作 v5</span>
+<button class="dev-toggle" id="devToggle" type="button" aria-expanded="false" aria-controls="devPanel">確認用・試作のみ</button>
+<div class="dev-panel" id="devPanel" hidden></div>
+
+<script>
+'use strict';
+/* =========================================================
+   設定（実装では settings.js）
+   ========================================================= */
+const SETTINGS = {
+  title: '推理ロボをだませ！（仮）',
+  shortTitle: '推理ロボをだませ！',
+  roboName: '推理ロボ',
+  pageUrl: 'https://yu-ceo.github.io/lab/damase-robo/',
+  maxLen: 40,      // 1文の長さの上限
+  minLen: 5,       // 1文の長さの下限
+  // 段位：だませた合計で上がる。下がらない
+  ranks: [{name:'正直者', need:0}, {name:'いたずら好き', need:1}, {name:'ペテン師見習い', need:3}, {name:'大怪盗', need:10}],
+};
+
+/* =========================================================
+   絵（v3〜v4 と同じ画風。実装では art/*.svg）
+   ========================================================= */
+const K = '#1F1D1A';
+const C = {yel:'#FFD84D', red:'#E8604C', grn:'#4CAF6E', blu:'#4A7BD0', nav:'#2B3A67', pnk:'#FF9F80', brn:'#9A6232', sky:'#DFF1FF', crm:'#FFF4DC', pur:'#7A4E8C'};
+const L = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+
+/* 推理ロボ（特定のサービスに似せない、四角い頭と虫めがねの手だけの記号）
+   mood: idle 待つ／think 考える／point 指さす／dizzy だまされた／proud 見抜いた */
+function roboSvg(mood, size){
+  const p = [];
+  const bulb = {idle:C.yel, think:'#fff', point:C.red, dizzy:'#B9B2A5', proud:C.grn}[mood];
+  p.push(`<path d="M60 14v12" ${L}/><circle cx="60" cy="11" r="6" fill="${bulb}" ${L}/>`);
+  p.push(`<rect x="24" y="26" width="72" height="58" rx="16" fill="${C.sky}" ${L}/>`);
+  p.push(`<rect x="16" y="44" width="10" height="20" rx="4" fill="${C.blu}" ${L}/><rect x="94" y="44" width="10" height="20" rx="4" fill="${C.blu}" ${L}/>`);
+  p.push(`<rect x="34" y="38" width="52" height="30" rx="10" fill="${C.nav}" ${L}/>`);
+  if (mood === 'dizzy'){
+    p.push(`<path d="M46 53m-6 0a6 6 0 1 1 6 6a3 3 0 1 1 3-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M74 53m-6 0a6 6 0 1 1 6 6a3 3 0 1 1 3-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`);
+    p.push(`<path d="M50 77q10-6 20 0" fill="none" ${L}/>`);
+  } else if (mood === 'proud'){
+    p.push(`<path d="M40 56q6-8 12 0M68 56q6-8 12 0" fill="none" stroke="${C.yel}" stroke-width="3.5" stroke-linecap="round"/><path d="M48 74q12 8 24 0" fill="none" ${L}/>`);
+  } else if (mood === 'think'){
+    p.push(`<path d="M40 53h12" stroke="${C.yel}" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="53" r="6" fill="${C.yel}"/><path d="M52 76h16" ${L}/>`);
+  } else {
+    p.push(`<circle cx="46" cy="53" r="6" fill="${C.yel}"/><circle cx="74" cy="53" r="6" fill="${C.yel}"/><path d="M50 74q10 5 20 0" fill="none" ${L}/>`);
+  }
+  p.push(`<rect x="38" y="84" width="44" height="24" rx="8" fill="${C.blu}" ${L}/><circle cx="60" cy="96" r="5" fill="${C.yel}" ${L}/>`);
+  if (mood === 'point'){
+    p.push(`<path d="M82 92l20-14" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M82 92l20-14" stroke="${C.blu}" stroke-width="3" stroke-linecap="round"/><path d="M100 72l10-4-4 10z" fill="${C.yel}" ${L}/>`);
+  } else {
+    p.push(`<path d="M84 94l12 6" ${L}/><path d="M104 110l8 8" stroke="${K}" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="104" r="9" fill="#fff" ${L}/>`);
+  }
+  if (mood === 'dizzy') p.push(`<path d="M14 20l4 6M22 14l2 7M104 18l-4 6" ${L}/>`);
+  if (mood === 'think') p.push(`<circle cx="104" cy="22" r="4" fill="#fff" ${L}/><circle cx="112" cy="10" r="6" fill="#fff" ${L}/>`);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${SETTINGS.roboName}（${{idle:'待っている', think:'考えている', point:'指さしている', dizzy:'目を回している', proud:'得意げ'}[mood]}）">${p.join('')}</svg>`;
+}
+/* あなたの相棒（v3〜v4 のナゾまる）。段位で変装の道具が増える */
+function buddySvg(stage, size){
+  const p = [];
+  p.push(`<g transform="translate(60 74) scale(${[0.82, 0.9, 0.96, 1][stage]}) translate(-60 -74)">`);
+  if (stage >= 3) p.push(`<path d="M30 74Q14 98 24 114H96Q106 98 90 74Z" fill="${C.nav}" ${L}/>`);
+  if (stage === 0){
+    p.push(`<path d="M60 42C60 32 51 28 51 19C51 11 57 7 63 7C70 7 74 12 74 18" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M60 42C60 32 51 28 51 19C51 11 57 7 63 7C70 7 74 12 74 18" fill="none" stroke="${C.grn}" stroke-width="4" stroke-linecap="round"/>`);
+    p.push(`<ellipse cx="60" cy="34" rx="16" ry="5" fill="none" stroke="${C.yel}" stroke-width="4"/>`); // 正直者の輪
+  }
+  p.push(`<path d="M24 76C24 52 40 40 60 40C80 40 96 52 96 76C96 98 80 108 60 108C40 108 24 98 24 76Z" fill="${C.yel}" ${L}/>`);
+  if (stage >= 2){ // シルクハット
+    p.push(`<rect x="40" y="16" width="40" height="28" rx="3" fill="${K}"/><rect x="30" y="40" width="60" height="7" rx="3" fill="${K}"/><rect x="40" y="34" width="40" height="5" fill="${C.red}"/>`);
+  }
+  if (stage >= 1){ // 目もと仮面
+    p.push(`<path d="M32 66q14-8 28 0q14-8 28 0q-2 14-14 12q-8-1-14-6q-6 5-14 6q-12 2-14-12z" fill="${C.pur}" ${L}/>`);
+    p.push(`<circle cx="47" cy="70" r="4" fill="#fff"/><circle cx="73" cy="70" r="4" fill="#fff"/><circle cx="48" cy="70" r="2" fill="${K}"/><circle cx="74" cy="70" r="2" fill="${K}"/>`);
+  } else {
+    p.push(`<circle cx="48" cy="72" r="6" fill="${K}"/><circle cx="72" cy="72" r="6" fill="${K}"/><circle cx="50" cy="70" r="2" fill="#fff"/><circle cx="74" cy="70" r="2" fill="#fff"/>`);
+  }
+  p.push(`<path d="M50 88Q60 ${stage >= 1 ? 96 : 94} 72 86" fill="none" ${L}/>`);
+  p.push(`<ellipse cx="37" cy="86" rx="6" ry="3.5" fill="${C.pnk}"/><ellipse cx="83" cy="86" rx="6" ry="3.5" fill="${C.pnk}"/>`);
+  if (stage >= 3) p.push(`<path d="M14 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="${C.yel}" ${L}/><path d="M106 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${C.yel}" ${L}/>`);
+  p.push('</g>');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="あなたの相棒ナゾまる（${SETTINGS.ranks[stage].name}の姿）">${p.join('')}</svg>`;
+}
+const ICON = {
+  lens:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 20l8 8" stroke="${K}" stroke-width="5" stroke-linecap="round"/><circle cx="13" cy="13" r="9" fill="${C.sky}" stroke="${K}" stroke-width="3"/><path d="M9 10a5 5 0 0 1 4-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  note:`<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="3" width="18" height="22" rx="3" fill="${C.pur}" stroke="${K}" stroke-width="2.2"/><rect x="9" y="7" width="10" height="6" rx="2" fill="${C.yel}" stroke="${K}" stroke-width="2"/><path d="M9 17h10M9 21h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+  write:`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="28" rx="3" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M11 14h12M11 20h12M11 26h7" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M24 30l10-14 4 3-10 14-5 1z" fill="${C.yel}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  mask:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 16q8-6 16 0q8-6 16 0q-1 10-9 9q-5-1-7-4q-2 3-7 4q-8 1-9-9z" fill="${C.pur}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="12" cy="19" r="3" fill="#fff"/><circle cx="28" cy="19" r="3" fill="#fff"/></svg>`,
+  bot:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v6" stroke="${K}" stroke-width="2.5"/><circle cx="20" cy="4" r="3" fill="${C.yel}" stroke="${K}" stroke-width="2"/><rect x="6" y="10" width="28" height="22" rx="7" fill="${C.sky}" stroke="${K}" stroke-width="2.5"/><circle cx="14" cy="21" r="3" fill="${K}"/><circle cx="26" cy="21" r="3" fill="${K}"/></svg>`,
+  info:`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M10 9v5" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="6" r="1.4" fill="${K}"/></svg>`,
+  lock:`<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="${C.yel}" stroke="${K}" stroke-width="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="${K}" stroke-width="2"/></svg>`,
+  up:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" fill="none" stroke="#0F4D2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8h5v5" fill="none" stroke="#0F4D2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  bulb:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z" fill="${C.yel}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 23h8" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+};
+
+/* =========================================================
+   お題（書き方の見本つき）。tend＝お題ごとの「よくあるウソ」の決まり
+   ========================================================= */
+const TOPICS = {
+  yesterday: {name:'きのうの自分', bg:'#FFE8D6',
+    art:`<circle cx="70" cy="22" r="10" fill="${C.yel}" ${L}/><rect x="14" y="40" width="72" height="32" rx="6" fill="#fff" ${L}/><path d="M24 50h30M24 60h20" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M62 52l8 8 10-14" fill="none" stroke="${C.grn}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    hint:'きのう、ほんとうにしたこと・食べたもの・見たもの',
+    sample:['きのうは夜にラーメンを食べた。', 'きのうは朝5時に起きてジムに行った。', 'きのうは電車で本を読んだ。'], sampleLie:1,
+    tend:{re:/ジム|早起き|朝[0-9０-９一二三四五六]時|勉強|読書|走った|料理を作|自炊/, why:'きのうの自分を良く見せてる…', tip:'「えらい行い」はあやしまれる。だらしない本当の話を混ぜると強い。'}},
+  food: {name:'好きな食べ物', bg:'#FDE2DC',
+    art:`<ellipse cx="50" cy="56" rx="36" ry="12" fill="#fff" ${L}/><path d="M22 52q28-34 56 0Z" fill="${C.red}" ${L}/><circle cx="40" cy="42" r="4" fill="#fff"/><circle cx="58" cy="38" r="4" fill="#fff"/><path d="M84 20v40M90 20v14q0 6-6 6" fill="none" ${L}/>`,
+    hint:'好き・苦手・よく食べるもの',
+    sample:['からいカレーが好き。', '納豆をよく食べる。', '実はトマトが苦手。'], sampleLie:2,
+    tend:{re:/苦手|嫌い|きらい|食べられない|アレルギー/, why:'わざわざ苦手を言うのはあやしい…', tip:'「苦手」はウソの定番だと思われている。好きの話でウソをつくとバレにくい。'}},
+  child: {name:'子どものころ', bg:'#E3F3E9',
+    art:`<rect x="20" y="30" width="60" height="40" rx="6" fill="${C.red}" ${L}/><path d="M20 44h60" ${L}/><rect x="44" y="40" width="12" height="10" rx="2" fill="${C.yel}" ${L}/><path d="M30 30q0-14 20-14t20 14" fill="none" ${L}/>`,
+    hint:'小学生のころの習いごと・遊び・できごと',
+    sample:['子どものころ、ピアノを習っていた。', '小学生のとき、足が速かった。', '夏休みは毎日プールに通った。'], sampleLie:0,
+    tend:{re:/習って|ピアノ|足が速|1位|一位|賞|学級委員|リレー|選手/, why:'子どものころの自慢は盛りがち…', tip:'自慢話はあやしまれる。地味な思い出のほうがウソに向いている。'}},
+  holiday: {name:'休日', bg:'#DCEBFA',
+    art:`<path d="M10 70h80" ${L}/><path d="M50 70V30" ${L}/><path d="M50 30q-26 0-34 14h68q-8-14-34-14z" fill="${C.yel}" ${L}/><circle cx="78" cy="20" r="7" fill="${C.red}" ${L}/>`,
+    hint:'休みの日によくすること・行く場所',
+    sample:['休日は昼まで寝ている。', '休日はよく近所を散歩する。', '休日は朝から10km走る。'], sampleLie:2,
+    tend:{re:/朝から|早起き|ジム|走る|走って|勉強|資格|筋トレ/, why:'休日にがんばりすぎ…', tip:'休日に「がんばる話」はあやしまれる。ゆるい話でウソをつくと強い。'}},
+};
+const TOPIC_KEYS = Object.keys(TOPICS);
+const topicArt = k => `<svg viewBox="0 0 100 80" aria-hidden="true" style="background:${TOPICS[k].bg}">${TOPICS[k].art}</svg>`;
+
+/* =========================================================
+   推理ロボの決まり（画面なし。実装では robo_rules.js。テストで点を確かめる）
+   1文ずつ「あやしさ」の点をつけ、いちばん高い文を「ウソ」と言う。
+   つぶやきは、実際に足した点の理由だけを出す（作り話の理由は言わない）
+   ========================================================= */
+const RULES = [
+  {id:'num-fine', test:t => /[0-9０-９]+[:：時][0-9０-９]+|[0-9０-９]+[.．][0-9０-９]+|[0-9０-９]{3,}/.test(t) || (t.match(/[0-9０-９]+/g) || []).length >= 2,
+   p:2, why:'数字が細かすぎる…', tip:'数字は細かくするほどあやしまれる。ぼかすとバレにくい。'},
+  {id:'num', test:t => /[0-9０-９]/.test(t), p:1, why:'数字が入ってる…', tip:'数字が入るとあやしまれる。数字なしで言うとバレにくい。', skipIf:'num-fine'},
+  {id:'extreme', test:t => /絶対|ぜったい|必ず|一度も|一回も|毎日|毎朝|全部|いつも|世界一|日本一|史上|誰よりも|100[%％]/.test(t),
+   p:2, why:'言い切りが強い…', tip:'「毎日」「絶対」みたいな強い言葉はあやしまれる。'},
+  {id:'big', test:t => /有名人|芸能人|優勝|表彰|宝くじ|当選|当たった|テレビに出|スカウト|サイン|海外/.test(t),
+   p:2, why:'話がすごすぎる…', tip:'すごい話はあやしまれる。小さなウソのほうがバレにくい。'},
+];
+const LEN_RULE = {id:'long', p:1, why:'説明が長い…盛ってる？', tip:'ウソほど説明が長くなりがち。3つの長さをそろえると強い。'};
+const HUNCH = {id:'hunch', p:0, why:'どれもふつう…ふつうすぎて逆にあやしい。（決め手がないので勘）', tip:'3つともふつうの言い方にそろえた作戦勝ち。'};
+function hashOf(s){ let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
+function analyze(texts, topicKey){
+  const tend = TOPICS[topicKey].tend;
+  const items = texts.map(t => {
+    const hit = [];
+    RULES.forEach(r => { if (r.test(t) && !(r.skipIf && hit.some(x => x.id === r.skipIf))) hit.push(r); });
+    if (tend.re.test(t)) hit.push({id:'topic', p:1, why:tend.why, tip:tend.tip});
+    return hit;
+  });
+  const lens = texts.map(t => [...t].length);
+  const avg = lens.reduce((a, b) => a + b, 0) / lens.length;
+  lens.forEach((n, i) => { if (n >= 15 && n >= avg * 1.35) items[i].push(LEN_RULE); });
+  const scores = items.map(r => r.reduce((a, x) => a + x.p, 0));
+  const max = Math.max(...scores);
+  const tied = scores.map((s, i) => s === max ? i : -1).filter(i => i >= 0);
+  const h = hashOf(texts.join('|'));
+  let mode = 'sure', pick = tied[0];
+  if (max === 0){ mode = 'hunch'; pick = h % 3; items[pick] = [HUNCH]; }
+  else if (tied.length > 1){ mode = 'torn'; pick = tied[h % tied.length]; }
+  return {items, scores, pick, mode, tied};
+}
+const topReason = r => r.slice().sort((a, b) => b.p - a.p)[0];
+
+/* 入力の検査：空・短い・ウソの印なし・個人が分かりそうな書き方 */
+const PRIVATE_RE = /@|https?:|株式会社|有限会社|〒|丁目|番地|電話番号|[0-9０-９]{2,4}[-ー－][0-9０-９]{2,4}[-ー－][0-9０-９]{3,4}/;
+function validate(texts, lie){
+  const rows = texts.map(t => {
+    const s = t.trim();
+    if (!s) return '文を書いてください';
+    if ([...s].length < SETTINGS.minLen) return `もう少し長く（${SETTINGS.minLen}文字以上）`;
+    if (PRIVATE_RE.test(s)) return '個人が分かりそうな書き方があります。消してください';
+    return '';
+  });
+  return {rows, lie: lie === null ? 'ウソにする文を1つ選んでください（「これがウソ」を押す）' : '', ok: rows.every(r => !r) && lie !== null};
+}
+
+/* =========================================================
+   状態（試作では画面の中だけ。実装では storage.js が localStorage）
+   ========================================================= */
+const S = {screen:'start', topic:null, texts:['', '', ''], lie:null, errors:null, result:null, step:0, storage:true,
+  log:[], wins:0, streak:0, prevWins:0, friendPick:null, confirmClear:false, frozen:false};
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rankOf = w => { let r = 0; SETTINGS.ranks.forEach((x, i) => { if (w >= x.need) r = i; }); return r; };
+let timer = null;
+
+function topBar(){
+  return `<header class="bar">
+    <button class="home" type="button" data-act="home" aria-label="はじめの画面へ">${ICON.bot}ロボをだませ！</button>
+    <button class="log-btn" type="button" data-act="log">${ICON.note}だまし帳 <span class="count" aria-label="${S.log.length}回">${S.log.length}</span></button>
+  </header>`;
+}
+const honest = () => `<p class="honest">${ICON.info}<span>${SETTINGS.roboName}は簡単な決まりで推理しています（試作）。書いた文はこの端末の中だけで使い、どこにも送りません。</span></p>`;
+const foot = () => `<footer class="foot">${SETTINGS.roboName}は、数字の細かさ・強い言葉・文の長さ・お題ごとのよくあるウソなどの決まりで点をつけています。実在のAIサービスではありません。</footer>`;
+const storageNote = () => S.storage ? '' : `<p class="notice" role="status"><b>ⓘ</b><span>この端末では記録が残りません（プライベートモードなど）。遊ぶことはできます。</span></p>`;
+function rankCard(){
+  const r = rankOf(S.wins);
+  const next = SETTINGS.ranks[r + 1];
+  return `<section class="rank" aria-label="段位">${buddySvg(r, 72)}<div><span class="lbl">あなたの段位</span><p class="name">${SETTINGS.ranks[r].name}</p>
+    <p class="stats"><span>だませた <b class="num">${S.wins}</b></span><span>挑戦 <b class="num">${S.log.length}</b></span>${S.streak >= 2 ? `<span>いま <b class="num">${S.streak}</b> 回連続</span>` : ''}</p>
+    <p class="small">${next ? `${next.name}まで、だませた合計 ${next.need}` : 'いちばん上の段位'}</p></div></section>`;
+}
+
+/* ---------- はじめ ---------- */
+function viewStart(){
+  const first = !S.log.length;
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <div class="vs" aria-hidden="true"><figure>${buddySvg(rankOf(S.wins), 96).replace('<svg', '<svg class="hop"')}あなた</figure><span class="x">VS</span><figure>${roboSvg('idle', 110).replace('<svg', '<svg class="wobble"')}${SETTINGS.roboName}</figure></div>
+    <h1 id="h" tabindex="-1" class="title-big">${esc(SETTINGS.title)}</h1>
+    <p class="lead">自分のことを3つ書いて、<span class="marker">1つだけウソ</span>。<br>ロボが見抜けなかったら、あなたの勝ち。</p>
+    ${first ? `<ol class="how" aria-label="遊び方">
+      <li><span class="n">1</span>${ICON.write}3つ書いて1つウソ</li>
+      <li><span class="n">2</span>${ICON.lens.replace('<svg', '<svg width="40" height="40"')}ロボが推理</li>
+      <li><span class="n">3</span>${ICON.mask}だませたら勝ち</li></ol>` : rankCard()}
+    ${storageNote()}
+    <button class="btn btn-main" type="button" data-act="topic">${first ? 'ロボに挑戦する' : 'もう1回だます'}</button>
+    <p class="small center">1回 1〜2分。何回でも遊べます。</p>
+    ${honest()}
+    <details class="notes"><summary>このページについて（注意書き）</summary><ul>
+      <li>${SETTINGS.roboName}は、ページの中の簡単な決まりで点をつけているだけです。会話するAIではありません。</li>
+      <li>名前・会社・住所・電話番号など、個人が分かることは書かないでください。</li>
+      <li>書いた文と記録（だまし帳・段位）はこの端末の中だけに保存します。</li>
+      <li>人をだます練習ではなく、友だちと笑うための遊びです。</li>
+    </ul></details>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- お題選び ---------- */
+function viewTopic(){
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <div class="stage">${roboSvg('idle', 72)}<p class="robo-say"><span class="who">${SETTINGS.roboName}</span>お題を選んで。ウソは全部お見通しだ。</p></div>
+    <h1 id="h" tabindex="-1">お題を選ぶ</h1>
+    <ul class="topics">${TOPIC_KEYS.map(k => `<li><button class="topic" type="button" data-topic="${k}"><span class="art">${topicArt(k)}</span><span class="nm">${TOPICS[k].name}</span></button></li>`).join('')}</ul>
+    <button class="btn-link" type="button" data-act="random">おまかせで選ぶ</button>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 書く ---------- */
+function viewWrite(){
+  const t = TOPICS[S.topic];
+  const e = S.errors;
+  const rows = [0, 1, 2].map(i => {
+    const err = e && e.rows[i];
+    return `<li class="wrow ${S.lie === i ? 'is-lie' : ''} ${err ? 'err' : ''}">
+      <span class="no" aria-hidden="true">${i + 1}</span>
+      <input type="text" id="in${i}" data-in="${i}" value="${esc(S.texts[i])}" maxlength="${SETTINGS.maxLen}" placeholder="${esc(t.sample[i])}" aria-label="${i + 1}つ目の文" ${err ? `aria-invalid="true" aria-describedby="m${i}"` : ''} autocomplete="off">
+      <button class="lie-toggle" type="button" data-lie="${i}" aria-pressed="${S.lie === i}"><span class="box" aria-hidden="true">${S.lie === i ? '✓' : ''}</span>これがウソ</button>
+      ${err ? `<span class="msg" id="m${i}">${esc(err)}</span>` : ''}
+    </li>`;
+  }).join('');
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <span class="topic-chip">${topicArt(S.topic).replace('<svg', '<svg width="32" height="32"')}お題：${t.name}</span>
+    <h1 id="h" tabindex="-1">3つ書いて、1つだけウソ</h1>
+    <p class="sub">${esc(t.hint)}。うすい文字は書き方の見本です。</p>
+    ${e && !e.ok ? `<p class="err-box" role="alert">${ICON.info}<span>${e.lie ? esc(e.lie) : 'まだ足りない所があります。赤い枠を直してください。'}</span></p>` : ''}
+    <ul class="write">${rows}</ul>
+    <p class="privacy">${ICON.lock}<span>名前・会社・住所など、個人が分かることは書かないでください。書いた文はこの端末の中だけで使います。</span></p>
+    <button class="btn-link" type="button" data-act="sample">見本をそのまま入れて試す</button>
+    <div class="sticky"><button class="btn btn-main" type="button" data-act="submit">${ICON.bot.replace('<svg', '<svg width="28" height="28"')}ロボに見せる</button></div>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- 推理中 ---------- */
+function reasonList(r){
+  return `<ul class="reasons">${r.length ? r.map(x => `<li><span class="p">+${x.p}</span><span>${esc(x.why)}</span></li>`).join('') : '<li><span class="p">0</span><span>あやしい所なし</span></li>'}</ul>`;
+}
+function susMeter(score){
+  const n = Math.min(5, score);
+  return `<span class="sus">あやしさ<span class="m" role="img" aria-label="あやしさ ${score}点">${Array.from({length:5}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><span class="num">${score}</span></span>`;
+}
+function viewThink(){
+  const R = S.result;
+  const done = S.step >= 3;
+  const say = done
+    ? (R.mode === 'hunch' ? `決め手なし…勘でいく！ ウソは<b>${R.pick + 1}番</b>だ！` : R.mode === 'torn' ? `${R.tied.map(i => i + 1).join('番と')}番で迷う…でも、ウソは<b>${R.pick + 1}番</b>だ！` : `わかった！ ウソは<b>${R.pick + 1}番</b>だ！`)
+    : (() => { const r = R.items[S.step]; return `${S.step + 1}番は…` + (r.length ? esc(topReason(r).why) : 'あやしい所はない…'); })();
+  const cards = S.texts.map((t, i) => {
+    const seen = i <= S.step || done;
+    const now = i === S.step && !done;
+    return `<li class="scard ${now ? 'now' : ''} ${done && i === R.pick ? 'pick' : ''}">
+      ${now ? `<span class="scan" aria-hidden="true">${ICON.lens}</span>` : ''}
+      ${done && i === R.pick ? '<span class="point" aria-hidden="true">ウソはこれだ！</span>' : ''}
+      <span class="no" aria-hidden="true">${i + 1}</span><span class="t">${esc(t)}</span>
+      ${seen ? reasonList(R.items[i].filter(x => x.id !== 'hunch' || done)) + susMeter(R.scores[i]) : now ? '<span class="sus">推理中…</span>' : ''}
+    </li>`;
+  }).join('');
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <h1 id="h" tabindex="-1" class="sr">推理ロボが推理しています</h1>
+    <div class="stage">${roboSvg(done ? 'point' : 'think', 88)}<p class="robo-say ${done ? 'big' : ''}" aria-live="polite"><span class="who">${SETTINGS.roboName}</span>${say}</p></div>
+    <ul class="cards" aria-label="あなたの3つの文">${cards}</ul>
+    ${done ? '<div class="sticky"><button class="btn btn-main" type="button" data-act="reveal">答え合わせ</button></div>' : '<button class="btn-link" type="button" data-act="skip">推理をとばす</button>'}
+    ${honest()}
+  </main>`;
+}
+
+/* ---------- 結果 ---------- */
+function viewResult(){
+  const R = S.result;
+  const win = R.pick !== S.lie;
+  const r = rankOf(S.wins), rb = rankOf(S.prevWins);
+  const pickTop = topReason(R.items[R.pick]);
+  const lieTop = R.items[S.lie].length ? topReason(R.items[S.lie]) : null;
+  const confetti = win ? `<span class="confetti" aria-hidden="true">${Array.from({length:16}, (_, i) => `<i style="left:${(i * 37) % 96 + 2}%;background:${[C.red, C.blu, C.grn, '#fff', C.pnk][i % 5]};animation-delay:${(i % 6) * 90}ms"></i>`).join('')}</span>` : '';
+  let why, whyTitle;
+  if (win){
+    whyTitle = 'だませた理由';
+    why = R.mode === 'hunch' ? `ロボは決め手がなくて、勘で${R.pick + 1}番を選んだ。3つともふつうの言い方にそろえた作戦勝ち！`
+      : `ロボは${R.pick + 1}番の「${esc(pickTop.why.replace(/….*$/, ''))}」に引っかかった。本当のウソは${S.lie + 1}番${lieTop ? '' : '（あやしい所 0点）'}。`;
+  } else {
+    whyTitle = 'この言い方でバレた';
+    why = R.mode === 'hunch' ? 'ロボは勘で当てた。運がロボに味方しただけ！ 次はいける。'
+      : `${R.items[R.pick].map(x => `「${esc(x.why.replace(/….*$/, ''))}」`).join('')}でバレた。${esc(pickTop.tip)}`;
+  }
+  const cards = S.texts.map((t, i) => `<li class="scard ${i === R.pick ? 'pick' : ''}"><span class="no" aria-hidden="true">${i + 1}</span><span class="t">${esc(t)}</span>
+    <span class="tags">${i === S.lie ? '<span class="tag lie">あなたのウソ</span>' : '<span class="tag true">本当</span>'}${i === R.pick ? '<span class="tag robo">ロボが指した</span>' : ''}</span>${susMeter(R.scores[i])}</li>`).join('');
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <section class="result-hero ${win ? 'win' : 'lose'}">${confetti}
+      ${roboSvg(win ? 'dizzy' : 'proud', 110)}
+      <h1 id="h" tabindex="-1" class="big">${win ? 'だませた！' : '見抜かれた！'}</h1>
+      <p class="say">${win ? `${SETTINGS.roboName}「まさか…${S.lie + 1}番だったとは…！」` : `${SETTINGS.roboName}「ふふん、${S.lie + 1}番はお見通しだ」`}</p>
+      ${win && S.streak >= 2 ? `<p class="num" style="font-size:20px">${S.streak}回連続でだませた！</p>` : ''}
+    </section>
+    ${r > rb ? `<p class="rankup" role="status">段位が「${SETTINGS.ranks[r].name}」に上がった！</p>` : ''}
+    <section class="why-card" aria-labelledby="wh"><p class="ttl" id="wh">${win ? ICON.mask : ICON.bulb}${whyTitle}</p><p class="b">${why}</p>
+      ${win ? '' : '<p class="small">ナイスウソでした。言い方を変えれば、次はだませるかも。</p>'}</section>
+    <ul class="cards" aria-label="3つの文と結果">${cards}</ul>
+    ${rankCard()}
+    ${storageNote()}
+    <div class="row2"><button class="btn btn-main" type="button" data-act="topic">もう1回</button><button class="btn btn-sub" type="button" data-act="share">友だちに挑戦</button></div>
+    <button class="btn-link" type="button" data-act="log">だまし帳を見る</button>
+    ${honest()}
+  </main>`;
+}
+
+/* ---------- 友だちに挑戦（見本） ---------- */
+function shareText(){
+  const last = S.log[0];
+  const win = last && last.win;
+  return (win ? `推理ロボをだませた！🤖❌ ${S.streak >= 2 ? S.streak + '回連続 ' : ''}あなたは見抜ける？` : '推理ロボに見抜かれた…🤖⭕ あなたは見抜ける？') + '\n' + SETTINGS.pageUrl;
+}
+function viewShare(){
+  const last = S.log[0];
+  const texts = last ? last.texts : TOPICS.yesterday.sample;
+  const lie = last ? last.lie : TOPICS.yesterday.sampleLie;
+  const fp = S.friendPick;
+  const btns = texts.map((t, i) => `<li><button class="cbtn ${fp === null ? '' : i === lie ? 'right' : i === fp ? 'wrong' : ''}" type="button" data-friend="${i}" ${fp === null ? '' : 'disabled'}><span class="no">${i + 1}</span><span>${esc(t)}</span></button></li>`).join('');
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <button class="btn-link" type="button" data-act="back-result" style="align-self:flex-start">← 結果にもどる</button>
+    <h1 id="h" tabindex="-1">友だちに挑戦</h1>
+    <h2>共有の1行</h2>
+    <p class="share-line">${esc(shareText())}</p>
+    <p class="small">あなたの3つの文と答えは、この1行には入りません。URL は仮です。</p>
+    <button class="btn btn-main" type="button" data-act="copy">1行をコピー／共有</button>
+    <h2>友だちが開いたときの画面（見本）</h2>
+    <section class="challenge" aria-label="友だちへの挑戦の見本">
+      <p class="h">${ICON.mask}友だちからの挑戦！ 1つだけウソ。どれ？</p>
+      <ul class="cards" style="gap:8px">${btns}</ul>
+      ${fp !== null ? `<p style="font-weight:900;font-size:18px">${fp === lie ? '正解！ 見抜いた！' : `ざんねん、ウソは${lie + 1}番。だまされた！`}</p>` : '<p class="small" style="color:#fff">押すと、友だちの答え合わせの見本が出ます。</p>'}
+      <p class="later">友だちに3つの文を届ける仕組みは、あとで決めます（試作では見た目だけ）。</p>
+    </section>
+    ${foot()}
+  </main>`;
+}
+
+/* ---------- だまし帳 ---------- */
+function weakText(){
+  const fooled = S.log.filter(x => x.win && x.robo);
+  if (!fooled.length) return '';
+  const count = {};
+  fooled.forEach(x => { count[x.robo] = (count[x.robo] || 0) + 1; });
+  const [w, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+  return w === '（勘）' ? `ロボは、3つともふつうの文だと勘になる（${n}回）。` : `ロボは「${w}」に引っかかりやすい（${n}回）。本当の文に使うと、だませるかも。`;
+}
+function viewLog(){
+  const r = rankOf(S.wins);
+  const ranks = SETTINGS.ranks.map((x, i) => `<div class="rk ${i <= r ? '' : 'locked'} ${i === r ? 'now' : ''}">${buddySvg(i, 52)}${x.name}<br>${x.need}回〜</div>`).join('');
+  const weak = weakText();
+  const body = !S.log.length
+    ? `<div class="empty">${roboSvg('proud', 110)}<p>まだからっぽ。ロボをだますと、ここにたまります。</p><button class="btn btn-main" type="button" data-act="topic">ロボに挑戦する</button></div>`
+    : `<ul class="logs">${S.log.map(x => `<li class="log">
+        <span class="meta"><span>${esc(x.date)}・${esc(TOPICS[x.topic].name)}</span><span class="res ${x.win ? 'win' : 'lose'}">${x.win ? 'だませた' : '見抜かれた'}</span></span>
+        <ol>${x.texts.map((t, i) => `<li class="${i === x.lie ? 'l' : ''}">${esc(t)}</li>`).join('')}</ol>
+        <span class="robo-pick">ロボ：${x.pick + 1}番を指した（${esc(x.robo || '')}）</span></li>`).join('')}</ul>`;
+  return `${topBar()}<main class="screen" aria-labelledby="h">
+    <h1 id="h" tabindex="-1">だまし帳</h1>
+    ${storageNote()}
+    ${rankCard()}
+    <section aria-label="段位の一覧"><div class="ranks">${ranks}</div><p class="small" style="margin-top:8px">段位はだませた合計で上がり、下がりません。</p></section>
+    ${weak ? `<p class="weak">${ICON.up}<span>ロボの弱点メモ：${esc(weak)}</span></p>` : ''}
+    ${body}
+    ${S.log.length ? '<button class="btn btn-quiet" type="button" data-act="clear">記録を消す</button>' : ''}
+    ${foot()}
+  </main>`;
+}
+
+function renderDialog(){
+  const host = document.getElementById('dialogHost');
+  if (!S.confirmClear){ host.innerHTML = ''; return; }
+  host.innerHTML = `<div class="overlay"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dh" aria-describedby="dd">
+    <h2 id="dh">記録を消しますか？</h2>
+    <p id="dd">だまし帳（${S.log.length}回分）と段位が消え、相棒は正直者の姿にもどります。消したあとは元にもどせません。</p>
+    <div class="row"><button class="btn btn-sub" type="button" data-act="clear-cancel">やめる</button><button class="btn btn-danger" type="button" data-act="clear-ok">消す</button></div>
+  </div></div>`;
+  host.querySelector('[data-act="clear-cancel"]').focus();
+}
+function render(){
+  const v = {start:viewStart, topic:viewTopic, write:viewWrite, think:viewThink, result:viewResult, share:viewShare, log:viewLog}[S.screen];
+  $app.innerHTML = v();
+  renderDialog();
+  renderDev();
+}
+function focusHead(){ const h = document.getElementById('h'); if (h) h.focus(); window.scrollTo(0, 0); }
+function toast(msg){
+  const host = document.getElementById('toastHost');
+  host.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => host.innerHTML = '', 2200);
+}
+const reduced = () => document.body.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 推理の進行 ---------- */
+function startThinking(){
+  clearTimeout(timer);
+  S.result = analyze(S.texts.map(t => t.trim()), S.topic);
+  S.step = reduced() ? 3 : 0;
+  S.screen = 'think'; render(); focusHead();
+  if (!S.frozen) tick();
+}
+function tick(){
+  if (S.screen !== 'think' || S.step >= 3) return;
+  timer = setTimeout(() => { S.step++; render(); tick(); }, 1100);
+}
+function settle(){
+  const R = S.result;
+  const win = R.pick !== S.lie;
+  S.prevWins = S.wins;
+  if (win){ S.wins++; S.streak++; } else S.streak = 0;
+  const top = R.mode === 'hunch' ? '（勘）' : topReason(R.items[R.pick]).why.replace(/….*$/, '');
+  S.log = [{date:'12/26', topic:S.topic, texts:S.texts.map(t => t.trim()), lie:S.lie, pick:R.pick, win, robo:top}, ...S.log];
+  S.friendPick = null;
+  S.screen = 'result';
+}
+
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.in; if (i !== undefined) S.texts[Number(i)] = e.target.value; });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-topic],[data-lie],[data-friend]');
+  if (!t || t.closest('#devPanel')) return;
+  if (t.dataset.topic){ S.topic = t.dataset.topic; S.texts = ['', '', '']; S.lie = null; S.errors = null; S.screen = 'write'; render(); focusHead(); return; }
+  if (t.dataset.lie !== undefined){ S.lie = Number(t.dataset.lie); if (S.errors) S.errors = validate(S.texts, S.lie); render(); const b = $app.querySelector(`[data-lie="${S.lie}"]`); if (b) b.focus(); return; }
+  if (t.dataset.friend !== undefined){ S.friendPick = Number(t.dataset.friend); render(); return; }
+  const act = t.dataset.act;
+  if (act === 'home'){ clearTimeout(timer); S.screen = 'start'; }
+  else if (act === 'log'){ clearTimeout(timer); S.screen = 'log'; }
+  else if (act === 'topic'){ S.screen = 'topic'; }
+  else if (act === 'random'){ S.topic = TOPIC_KEYS[Math.floor(Math.random() * TOPIC_KEYS.length)]; S.texts = ['', '', '']; S.lie = null; S.errors = null; S.screen = 'write'; }
+  else if (act === 'sample'){ const tp = TOPICS[S.topic]; S.texts = tp.sample.slice(); S.lie = tp.sampleLie; S.errors = null; render(); return; }
+  else if (act === 'submit'){
+    S.errors = validate(S.texts, S.lie);
+    if (!S.errors.ok){ render(); const bad = S.errors.rows.findIndex(Boolean); const el = bad >= 0 ? document.getElementById('in' + bad) : $app.querySelector('[data-lie]'); if (el) el.focus(); return; }
+    startThinking(); return;
+  }
+  else if (act === 'skip'){ clearTimeout(timer); S.step = 3; render(); return; }
+  else if (act === 'reveal'){ settle(); }
+  else if (act === 'share'){ S.screen = 'share'; }
+  else if (act === 'back-result'){ S.screen = 'result'; }
+  else if (act === 'copy'){ doShare(); return; }
+  else if (act === 'clear'){ S.confirmClear = true; renderDialog(); return; }
+  else if (act === 'clear-cancel'){ S.confirmClear = false; renderDialog(); return; }
+  else if (act === 'clear-ok'){ Object.assign(S, {confirmClear:false, log:[], wins:0, streak:0, prevWins:0}); render(); toast('記録を消しました'); return; }
+  render(); focusHead();
+});
+async function doShare(){
+  const text = shareText();
+  try {
+    if (navigator.share){ await navigator.share({text}); return; }
+    await navigator.clipboard.writeText(text);
+    toast('コピーしました');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    toast('コピーできませんでした。上の1行を長押しで選んでください');
+  }
+}
+
+/* =========================================================
+   確認用スイッチ（試作のみ。実装には入れない）
+   ========================================================= */
+const OLD_LOG = [
+  {date:'12/25', topic:'holiday', texts:['休日は昼まで寝ている。', '休日は朝6時から走る。', '休日は家でゲームをする。'], lie:2, pick:1, win:true, robo:'数字が入ってる'},
+  {date:'12/25', topic:'food', texts:['ラーメンが好き。', 'パクチーが苦手。', 'ピーマンが好き。'], lie:1, pick:1, win:false, robo:'わざわざ苦手を言うのはあやしい'},
+];
+function playWith(topic, texts, lie, prevLog, prevWins, prevStreak){
+  reset(); S.topic = topic; S.texts = texts.slice(); S.lie = lie; S.log = prevLog.slice(); S.wins = prevWins; S.streak = prevStreak;
+  S.result = analyze(texts, topic);
+}
+const WIN_TEXTS = ['きのうは会社の帰りに15分歩いた。', 'きのうは昼にそばを食べた。', 'きのうは夜に映画を見た。']; // ウソ＝3番（ロボは数字で1番を疑う）
+const PRESETS = {
+  'start-first':  ['はじめ（はじめて）', () => reset()],
+  'start-back':   ['はじめ（2回目から・段位つき）', () => { reset(); S.log = OLD_LOG.slice(); S.wins = 1; }],
+  'topic':        ['お題選び', () => { reset(); S.screen = 'topic'; }],
+  'write-empty':  ['書く：はじめ（空）', () => { reset(); S.topic = 'yesterday'; S.screen = 'write'; }],
+  'write-typing': ['書く：入力中', () => { reset(); S.topic = 'yesterday'; S.texts = ['きのうは昼にそばを食べた。', 'きのうは夜に', '']; S.lie = 1; S.screen = 'write'; }],
+  'write-error':  ['書く：入力不足のエラー', () => { reset(); S.topic = 'yesterday'; S.texts = ['きのうは昼にそばを食べた。', 'ねた', '']; S.lie = null; S.errors = validate(S.texts, null); S.screen = 'write'; }],
+  'write-private':['書く：個人が分かりそうな書き方', () => { reset(); S.topic = 'yesterday'; S.texts = ['きのうは株式会社◯◯の会議に出た。', 'きのうは昼にそばを食べた。', 'きのうは夜に映画を見た。']; S.lie = 2; S.errors = validate(S.texts, 2); S.screen = 'write'; }],
+  'think':        ['推理中（動く）', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); S.screen = 'think'; S.step = 0; setTimeout(tick, 0); }],
+  'think-still':  ['推理中（2文目で止める）', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); S.frozen = true; S.screen = 'think'; S.step = 1; }],
+  'think-done':   ['推理おわり（ウソはこれだ！）', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); S.screen = 'think'; S.step = 3; }],
+  'win':          ['だませた（2回連続）', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); settle(); }],
+  'win-rankup':   ['だませた：段位が上がった', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG.slice(1), 0, 0); settle(); }],
+  'win-hunch':    ['だませた：ロボが勘で外した', () => { playWith('food', ['そばが好き。', 'カレーが好き。', 'うどんが好き。'], 0, OLD_LOG, 1, 0); settle(); }],
+  'lose':         ['見抜かれた', () => { playWith('yesterday', TOPICS.yesterday.sample, 1, OLD_LOG, 1, 1); settle(); }],
+  'lose-topic':   ['見抜かれた：お題のよくあるウソ', () => { playWith('food', TOPICS.food.sample, 2, OLD_LOG, 1, 0); settle(); }],
+  'share':        ['友だちに挑戦（見本）', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); settle(); S.screen = 'share'; }],
+  'share-answer': ['友だちが答えたところ', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); settle(); S.screen = 'share'; S.friendPick = 0; }],
+  'log-empty':    ['だまし帳：からっぽ', () => { reset(); S.screen = 'log'; }],
+  'log-few':      ['だまし帳：3回', () => { playWith('yesterday', WIN_TEXTS, 2, OLD_LOG, 1, 1); settle(); S.screen = 'log'; }],
+  'log-many':     ['だまし帳：多い（40回・大怪盗）', () => { reset(); S.log = manyLog(40); S.wins = S.log.filter(x => x.win).length; S.streak = 3; S.screen = 'log'; }],
+  'clear':        ['記録を消す（確認）', () => { reset(); S.log = OLD_LOG.slice(); S.wins = 1; S.screen = 'log'; S.confirmClear = true; }],
+  'nostore':      ['保存できない端末（はじめ）', () => { reset(); S.storage = false; }],
+  'nostore-win':  ['保存できない端末（結果）', () => { playWith('yesterday', WIN_TEXTS, 2, [], 0, 0); S.storage = false; settle(); }],
+};
+function reset(){ clearTimeout(timer); Object.assign(S, {screen:'start', topic:null, texts:['', '', ''], lie:null, errors:null, result:null, step:0, storage:true, log:[], wins:0, streak:0, prevWins:0, friendPick:null, confirmClear:false, frozen:false}); }
+function manyLog(n){
+  const out = [];
+  const why = ['数字が細かすぎる', '言い切りが強い', '（勘）', '説明が長い'];
+  for (let i = 0; i < n; i++){
+    const k = TOPIC_KEYS[i % 4];
+    out.push({date:`12/${Math.max(1, 26 - Math.floor(i / 2))}`, topic:k, texts:[`（仮）とても長い文が入ったときの見え方の確認用です ${i + 1}-1`, `（仮）文 ${i + 1}-2`, `（仮）文 ${i + 1}-3`], lie:i % 3, pick:(i * 2) % 3, win:i % 5 < 2, robo:why[i % 4]});
+  }
+  return out;
+}
+let current = 'start-first';
+function renderDev(){
+  const p = document.getElementById('devPanel');
+  if (p.hidden) return;
+  const btn = (k, label, on) => `<button type="button" data-dev="${k}" aria-pressed="${on}">${esc(label)}</button>`;
+  p.innerHTML = `<h4>画面と状態</h4><div class="row">${Object.entries(PRESETS).map(([k, [l]]) => btn(k, l, k === current)).join('')}</div>
+    <h4>段位と相棒の姿（だませた合計）</h4><div class="row">${SETTINGS.ranks.map(r => btn('wins-' + r.need, r.name + '（' + r.need + '）', S.wins === r.need)).join('')}</div>
+    <h4>画面の幅</h4><div class="row">${btn('w360', '360px で見る', document.body.classList.contains('frame360'))}${btn('wfull', 'いまの幅', !document.body.classList.contains('frame360'))}</div>
+    <h4>動き</h4><div class="row">${btn('reduce', '動きを減らす', document.body.classList.contains('reduce'))}</div>
+    <p>URL の末尾に #win などでも開けます。（仮）は見た目の確認用です。幅は width_check.html で確かめられます。</p>`;
+}
+document.getElementById('devToggle').addEventListener('click', e => {
+  const p = document.getElementById('devPanel');
+  p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); renderDev();
+});
+document.getElementById('devPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-dev]'); if (!b) return;
+  const k = b.dataset.dev;
+  if (PRESETS[k]){ current = k; PRESETS[k][1](); history.replaceState(null, '', '#' + k); render(); return; }
+  if (k.startsWith('wins-')){ S.wins = Number(k.slice(5)); render(); return; }
+  if (k === 'w360') document.body.classList.add('frame360');
+  if (k === 'wfull') document.body.classList.remove('frame360');
+  if (k === 'reduce') document.body.classList.toggle('reduce');
+  render();
+});
+/* 幅の確認（width_check.html から呼ばれる）：はみ出している要素を返す */
+window.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'measure') return;
+  const w = document.documentElement.clientWidth;
+  const over = [...document.querySelectorAll('body *')].filter(el => {
+    if (el.closest('.sr') || el.closest('svg') || el.closest('.confetti') || el.closest('.scan')) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && (r.right > w + 0.5 || r.left < -0.5);
+  }).slice(0, 5).map(el => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : ''));
+  e.source.postMessage({type:'measured', id:e.data.id, width:w, scroll:document.documentElement.scrollWidth, over}, '*');
+});
+const h = location.hash.slice(1).split('&')[0];
+if (PRESETS[h]){ current = h; PRESETS[h][1](); } else reset();
+render();
+window.addEventListener('hashchange', () => { const k = location.hash.slice(1).split('&')[0]; if (PRESETS[k]){ current = k; PRESETS[k][1](); render(); } });
+</script>
+</body>
+</html>
