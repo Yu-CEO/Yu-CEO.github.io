@@ -1,34 +1,48 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1d1714,#f6efe9)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+:root{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
-.in{max-width:1040px;margin:auto;padding:0 20px}
-header{background:#ffd640;color:#1d1714}header .in{padding-block:34px 28px}
-header h1{font-size:clamp(38px,11vw,60px);font-weight:900;line-height:1.1;margin:0 0 12px}header p{margin:0;font-weight:700}header .day{margin-top:12px;font-size:14px}
-header.small .in{padding-block:12px}header.small a{font-weight:900;font-size:20px;text-decoration:none}
-:focus-visible{outline:3px solid #ffd640;outline-offset:3px}
-section{background:var(--c);color:#fff}section>.in{padding-block:36px 34px;display:grid;gap:26px}
-.top{display:flex;gap:14px;align-items:center}.top svg{width:76px;height:76px;flex:none}
-.top h1,.top h2{font-size:18px;font-weight:700;line-height:1.4;margin:0}
-.say{font-size:clamp(25px,7.5vw,29px);font-weight:900;line-height:1.32;margin:18px 0 0}.say span,.ask span,header span,.want span{display:inline-block}
-.ask{font-size:19px;font-weight:700;margin:14px 0 0}
-.love{margin-top:20px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.3;min-height:46px;padding:8px 18px;border-radius:23px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}.love[aria-pressed=true]{background:#fff;color:var(--c)}
-#bar{position:fixed;inset:auto 0 0;z-index:5;padding:12px 16px;background:#1d1714}#bar[hidden]{display:none}#bar .x{margin:auto}body:has(#bar:not([hidden])) footer{padding-bottom:90px}
-.want .note{font-size:14px;margin-top:10px}
-.x,#want{display:flex;align-items:center;justify-content:center;width:100%;max-width:400px;min-height:60px;margin-top:22px;border:0;border-radius:30px;background:#fff;color:#111;font-family:inherit;font-weight:900;font-size:21px;line-height:1.2;text-decoration:none;cursor:pointer}
-#want{background:#ffd640;margin-top:14px}#want:disabled{opacity:.6;cursor:default}
-video{display:block;width:100%;max-width:400px;aspect-ratio:3/4;border-radius:14px;background:#000;margin:auto}
-details{border-top:1px solid #ffffff66}summary{min-height:48px;padding:11px 0;font-weight:700;cursor:pointer}
-dl{margin:0 0 14px}dt{font-weight:700;margin-top:12px;color:#ffe9a8}dd{margin:0}
-a{color:inherit;text-underline-offset:3px}.src{font-size:14px;margin:0 0 10px}
-.want,.rest{padding-block:34px 10px}.want h2,.rest h2{font-size:24px;font-weight:900;line-height:1.3;margin:0 0 6px}.want p{margin:0}
-.rest ul{margin:0;padding:0;list-style:none}.rest a{display:block;padding:11px 0;font-weight:700;border-bottom:1px solid #8886}
-footer .in{padding-block:26px 48px;font-size:14px}footer p{margin:0 0 8px}
-@media(min-width:760px){section>.in{grid-template-columns:minmax(0,1fr) 340px;gap:44px;padding-block:52px}details{grid-column:1/-1}}
-@media(min-width:1040px){.say{font-size:42px}}
+html,body{height:100%}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--c,#1d1714);color:#fff;transition:background-color .25s;font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+button,a{font-family:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #ffd640;outline-offset:-3px}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 8px;width:100%;max-width:640px;margin:auto;flex:none}
+nav button{position:relative;min-height:48px;padding:0;font-size:13px;font-weight:700;opacity:.75}
+nav button::before,nav button::after{content:"";position:absolute;left:0;top:4px;height:4px;width:100%;border-radius:2px;background:#ffffff4d}
+nav button::after{background:#ffd640;width:calc(var(--p,0)*100%)}nav button[aria-current=true]{opacity:1;font-weight:900;font-size:14px}nav button.on span::after{content:"♥";font-size:10px;color:#ffd640;position:absolute;right:1px;top:10px}
+main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);position:relative;display:flex;justify-content:center}
+.face{width:100%;max-width:640px;padding:12px 20px;display:flex;flex-direction:column;justify-content:center;gap:min(2.6vh,20px)}
+.top{display:flex;gap:12px;align-items:center}.top svg{width:min(19vh,150px);height:min(19vh,150px);flex:none}
+h1{font-size:17px;font-weight:700;line-height:1.35;margin:0}
+.say{font-size:min(7.8vw,5.6vh,48px);font-weight:900;line-height:1.3;margin:0}.say span,.ask span,.line span{display:inline-block}
+.ask{font-size:min(5.2vw,3.4vh,26px);font-weight:700;line-height:1.4;margin:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}
+#hint{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:34px;pointer-events:none}#hint[hidden]{display:none}
+footer{flex:none;width:100%;max-width:640px;margin:auto;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+footer button:disabled{display:none}footer:has(button:disabled){grid-template-columns:1fr}
+footer button{min-height:54px;border-radius:27px;border:2px solid #fff;font-size:15px;font-weight:700;padding:0 6px}
+#play{background:#ffd640;border-color:#ffd640;color:#1d1714;font-size:18px;font-weight:900}
+#love[aria-pressed=true]{background:#fff;color:#1d1714}
+#take .face{height:100%;justify-content:flex-start;gap:0;overflow-y:auto;padding-top:14px}#take h1{font-size:24px;font-weight:900}#take p{margin:4px 0 0}
+#take button.line{display:block;width:100%;text-align:left;padding:var(--g,12px) 0;border-bottom:1px solid #ffffff40;font-size:var(--f,22px);line-height:1.35;font-weight:900}#take.tight small,#take.tight p{display:none}#take .line small{display:block;font-size:13px;font-weight:700;color:#ffd640}
+#allx{display:flex;align-items:center;justify-content:center;flex:none;min-height:58px;margin-top:auto;border-radius:29px;background:#fff;color:#111;font-weight:900;font-size:20px;text-decoration:none}#allx[hidden]{display:none}
+dialog{width:min(640px,100%);max-width:none;max-height:86dvh;margin:auto auto 0;padding:18px 20px 24px;border:0;border-radius:18px 18px 0 0;background:#fff;color:#1d1714;overflow-y:auto}dialog::backdrop{background:#0009}
+dialog h2{font-size:20px;font-weight:900;line-height:1.35;margin:0;padding-right:84px}dl{margin:0 0 12px}dt{font-weight:900;margin-top:12px}dd{margin:0}.src{font-size:14px;margin:0 0 6px}
+#close{position:absolute;top:10px;right:12px;min-height:44px;padding:0 14px;border-radius:22px;background:#1d1714;color:#fff;font-weight:700;font-size:14px}
+@media(prefers-reduced-motion:no-preference){main{scroll-behavior:smooth}}
+
+/* 公開ページだけの分 */
+nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+header{flex:none;width:100%;max-width:640px;margin:0 auto;padding:4px 12px 0;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:18px;font-weight:900}#info{min-height:44px;padding:0 4px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.top h2{font-size:17px;font-weight:700;line-height:1.35;margin:0}#list h2{font-size:24px;font-weight:900;line-height:1.35;margin:0}
+#want{background:#fff;color:#1d1714;font-size:18px;font-weight:900}#want:disabled{display:block;opacity:.7}#want[hidden]{display:none}
+footer:has(#want:not([hidden])){grid-template-columns:1fr 1fr}
+#body p{margin:10px 0 0}#body p a{display:inline-block}
 
 .soba{--c:#4d3527}
 .robot{--c:#0b5d63}
 .otoshidama{--c:#b52a1c}
 .nichigin{--c:#1f3d36}
 .menzei{--c:#5a2a4a}
+#take{--c:#22303f}
