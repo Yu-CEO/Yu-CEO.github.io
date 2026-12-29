@@ -19,6 +19,14 @@ const TOOLS_DATA = [
     imageAlt: "AI役員会議おためしの最初の画面"
   },
   {
+    name: "人に言える一言",
+    description: "会って話すときに、そのまま言える一言を5つ。短い動画と出典つき。気に入った話はまとめてXに投稿できます（お試し版）",
+    url: "https://yu-ceo.github.io/hitokoto/",
+    status: "公開中",
+    image: "assets/tool_hitokoto.jpg",
+    imageAlt: "人に言える一言の最初の画面"
+  },
+  {
     name: "帰省で15分 親のスマホ いっしょにチェック",
     description: "帰省のとき、親といっしょにスマホを7つ確かめます。家族の合言葉カードも印刷できます（入力も保存もしません）",
     url: "https://yu-ceo.github.io/kisei-check/",

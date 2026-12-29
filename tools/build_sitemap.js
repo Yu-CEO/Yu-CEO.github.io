@@ -13,6 +13,7 @@ const SITE_URL = "https://yu-ceo.github.io/";
 // 問い合わせページ（日付は持たないので lastmod は書かない）
 const CONTACT_URL = SITE_URL + "contact.html";
 // 入口と同じホストにある、別のリポジトリのページ（日付は分からないので lastmod は書かない）
+const HITOKOTO_URL = SITE_URL + "hitokoto/";
 const SIMULATOR_URL = SITE_URL + "okane-simulator/";
 const VIDEO_CHECK_URL = SITE_URL + "video-check/";
 const FX_SIMULATOR_URL = SITE_URL + "fx-simulator/";
@@ -73,7 +74,8 @@ function buildSitemapXml(dates) {
     buildUrlElement(SITE_URL, newest),
     buildUrlElement(SITE_URL + "en/", ""),
     buildUrlElement(SITE_URL + "diary/", newest),
-    buildUrlElement(CONTACT_URL, "")
+    buildUrlElement(CONTACT_URL, ""),
+    buildUrlElement(HITOKOTO_URL, "")
   ];
   checked.forEach(function (date) {
     elements.push(buildUrlElement(SITE_URL + "diary/entry.html?date=" + date, date));
