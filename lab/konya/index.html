@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今夜の1本</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="映画・ドラマ・アニメを1枚ずつカードで見て、見た・気になる・気にならないの3つに1タップで分ける日本語のページ。気になる作品から今夜の1本を大きく出し、配信サービスで絞れる。気楽とずっしり、現実と空想の2つの軸の地図もあり、作品ごとにオリジナルの絵が付き、予告編と、配信サービスの作品ページを1タップで開ける。えんじ色の幕と白い切符の見た目。分けた結果は保存される。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--b:#7d1128;--d:#5c0b1c;--y:#ffd640;--k:#1d1714}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--b);color:#fff;font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}:focus-visible{outline:3px solid var(--y);outline-offset:2px}[hidden]{display:none!important}
+#w{min-height:100%;max-width:560px;margin:auto;padding:0 16px 16px;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 0}
+nav button{min-height:46px;font-size:14px;font-weight:700;border-radius:23px}nav [aria-current=true]{background:#fff;color:var(--k);font-weight:900}
+main{flex:1;display:flex;flex-direction:column;gap:14px}
+.card{flex:1;background:#fff;color:var(--k);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:14px 20px;color:#fff;font-weight:900;display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.mid{flex:1;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px;border-top:3px dashed var(--b)}
+h1{font-size:clamp(30px,9vw,46px);font-weight:900;line-height:1.2;margin:0;word-break:auto-phrase}p{margin:0}.pit{font-size:19px;font-weight:700;line-height:1.5}
+.fit{border-top:1px solid #1d171430;padding-top:10px;font-size:15px}
+.act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act button{min-height:64px;border-radius:16px;border:2px solid #fff;font-weight:900;font-size:16px;line-height:1.2}.act .go{background:var(--y);border-color:var(--y);color:var(--k);font-size:18px}
+.sub{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px;font-weight:700}.sub button{min-height:44px;padding:0 6px;text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 14px;border:2px solid #fff;border-radius:22px;font-weight:700;font-size:14px}.chips [aria-pressed=true]{background:#fff;color:var(--k)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff40}.row b{display:block;font-size:18px;font-weight:900;line-height:1.35}.row small{font-size:13px}
+.row button{min-height:44px;padding:0 14px;border:2px solid #fff;border-radius:22px;font-weight:700;font-size:14px}
+.pick{flex:none}.msg{margin:auto 0;font-size:22px;font-weight:900;line-height:1.5;text-align:center}
+#er{background:var(--y);color:var(--k);font-weight:700;padding:10px 14px;border-radius:12px}
+.pic{flex:1 1 0;min-height:104px;max-height:460px;background:var(--k)}.pic img{display:block;width:100%;height:100%;object-fit:contain}.dot img{display:block;width:100%;height:100%;object-fit:cover}.pic svg,.dot svg{display:block;width:100%;height:100%}.pick .pic{flex:none;height:300px}
+.card .mid{flex:none;padding:12px 20px;gap:6px}.fit{padding-top:6px}h1{font-size:clamp(24px,7vw,36px)}.pit{font-size:17px}.yt{color:inherit;font-weight:700;font-size:15px;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
+@media(max-height:700px){.pic{min-height:76px}.card .mid{padding:8px 18px;gap:7px}.top{padding:9px 18px}h1{font-size:22px}.pit{font-size:15px}.act button{min-height:56px}main{gap:10px}}
+.tr{position:relative;display:block;aspect-ratio:16/9;background:var(--k)}.tr.fit0{aspect-ratio:auto}.tr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tr img{display:block;width:100%;height:100%;object-fit:cover}.tr span{position:absolute;inset:0;margin:auto;width:max-content;height:52px;padding:0 24px;border-radius:26px;background:#000c;color:#fff;font-weight:900;font-size:18px;line-height:52px}
+.two{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 16px}.two h1{font-size:23px;margin-bottom:4px}.two .pit{font-size:15px}.ps img,.ps svg{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+.open{display:grid;place-items:center;min-height:58px;margin:0 16px 16px;border-radius:29px;background:var(--y);color:var(--k);font-weight:900;font-size:19px;text-decoration:none}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid #ffffff40}.item b{display:block;font-size:18px;font-weight:900;line-height:1.3}.item small{font-size:13px}.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lk>*{min-height:44px;padding:0 13px;border:2px solid #fff;border-radius:22px;font-weight:700;font-size:14px;color:inherit;text-decoration:none;display:inline-flex;align-items:center}.lk .go{background:var(--y);border-color:var(--y);color:var(--k);font-weight:900}
+#map{position:relative;height:clamp(520px,72vh,640px);background:linear-gradient(#fff,#fff) 50% 0/2px 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 2px no-repeat,var(--d);border-radius:14px}
+.dot{position:absolute;width:40px;height:54px;border-radius:6px;overflow:hidden;border:2px solid #ffffff80;transform:translate(-50%,-50%)}.dot.want{border:4px solid var(--y)}.dot.seen{border:4px solid #fff}.dot.no{opacity:.35}.dot[aria-pressed=true]{outline:4px solid var(--y);outline-offset:3px;z-index:2;opacity:1}
+.star{position:absolute;transform:translate(-50%,-50%);background:var(--y);color:var(--k);font-weight:900;font-size:13px;line-height:22px;height:22px;border-radius:11px;text-align:center;white-space:nowrap}
+.ax{display:flex;justify-content:space-between;font-weight:900;font-size:15px}.ax.v{justify-content:center}.key{font-size:13px}.gap{display:flex;flex-direction:column;gap:6px}
+</style></head><body><div id="w"><nav id="nav" aria-label="画面"></nav><p id="er" role="status" hidden></p><main id="m"><p class="msg">読みこみ中</p></main></div>
+<script>
+{
+// [id, 題名, サービス, 種類と長さ, ひとこと, 近い作品]
+const W=[
+['shojiki','正直不動産（映画）','P','映画・約2時間','嘘がつけない不動産屋が、海外の投資詐欺や地上げに立ち向かう。','ドラマの続きの劇場版'],
+['loki','ロキ','D','ドラマ・2シーズン','時間を管理する組織につかまったロキが、世界の分かれ道に巻きこまれる。','アベンジャーズの新作の前に'],
+['jimenshi','地面師たち','N','ドラマ・全7話','他人の土地を自分の物に見せかけ、大金をだまし取る詐欺師たち。※大人向け','正直不動産の裏側のような話'],
+['vivant2','VIVANT 続編','U','ドラマ・11話目から','前作の直後から始まる。乃木に、また「別班」の招集がかかる。','VIVANTの続き'],
+['frieren2','葬送のフリーレン 2期','U','アニメ・全10話','魔法使いフリーレンたちの、北への旅の続き。','フリーレンの続き'],
+['kokumin','国民クイズ','N','ドラマ・全8話','クイズに勝つと、国がどんな願いでも叶えてくれる国。','欲とお金と国の話'],
+['hanzawa','半沢直樹','U','ドラマ','やられたら、やり返す。銀行員が不正と上司に立ち向かう。','VIVANTと同じ熱さ'],
+['endgame','アベンジャーズ／エンドゲーム：アンコール','D','映画','新作につながる映像が足された特別版。','マーベル'],
+['nihonsangoku','日本三國','P','アニメ','文明がおとろえ、3つに分かれた未来の日本。青年が知恵と言葉で統一をめざす。','国と作戦の話が好きなら'],
+['shogun','SHOGUN 将軍','D','ドラマ・全10話','戦国の日本。流れ着いた外国人と、命をねらわれる大名の頭脳戦。','VIVANTの駆け引きが好きなら'],
+['moving','ムービング','D','韓国ドラマ・約18時間','特別な力をかくして生きる親と子。','マーベルの力と、家族の話'],
+['bear','一流シェフのファミリーレストラン','D','ドラマ・1話約30分','有名シェフが、借金だらけの実家の店を立て直す。※兄の自殺が背景','お店の経営が好きなら'],
+['daredevil','デアデビル：ボーン・アゲイン','D','ドラマ','昼は目の見えない弁護士、夜は町を守るヒーロー。','マーベルの大人向け'],
+['war','WAR／ウォー','U','ドラマ・全8話','IT起業家と人気女優の離婚裁判。2つの法律事務所がぶつかる。','組織の戦いが好きなら'],
+['gas','ガス人間','N','ドラマ','昔の特撮映画を、小栗旬さんと蒼井優さんで作り直したSFサスペンス。','今年の話題作'],
+['fallout','フォールアウト','P','ドラマ','核戦争から約200年。地下で育った女性が、荒れた地上へ旅に出る。※残酷な場面','仲間と旅する世界もの'],
+['wanda','ワンダヴィジョン','D','ドラマ・全9話','幸せな夫婦のホームドラマ。でも、この町は何かがおかしい。','マーベルの謎とき'],
+['kusuriya','薬屋のひとりごと','N','アニメ','薬にくわしい少女が、宮廷で起きる事件の謎をとく。','フリーレンのように静かに引きこむ'],
+['alice','今際の国のアリス','N','ドラマ','だれもいない東京で、命がけのゲームに挑む。※残酷な場面','頭脳戦と仲間'],
+['sanctuary','サンクチュアリ -聖域-','N','ドラマ・全8話','お金のために相撲部屋へ入った不良が、本気になっていく。','はい上がる話'],
+['reacher','ジャック・リーチャー ～正義のアウトロー～','P','ドラマ','旅する元軍人が、行く先々の悪事を力と推理で片づける。','考えずにスカッとしたい日に'],
+['boys','ザ・ボーイズ','P','ドラマ','もしヒーローが悪いやつだったら。ふつうの人たちが立ち向かう。※かなり残酷','マーベルを逆さにした話'],
+['mando','マンダロリアン','D','ドラマ','無口な賞金かせぎと、小さな子の宇宙の旅。','フリーレンのような旅'],
+['murders','マーダーズ・イン・ビルディング','D','ドラマ','同じマンションの3人が、建物で起きた事件を素人なりに調べる。','軽く楽しむ謎とき'],
+['gannibal','ガンニバル','D','ドラマ','山の村に来た警察官。「この村の人は、人を食べる」といううわさ。※かなり怖い','VIVANTのような大きな謎'],
+['squid','イカゲーム','N','韓国ドラマ','借金に苦しむ人たちが、命がけの子どもの遊びに集められる。※残酷な場面','お金と欲の話'],
+['honey','ハニートラップ','N','番組・全5話','芸人たちに、恋のドッキリを同時にしかける。','笑いたい日に'],
+].map(([id,t,s,k,p,f])=>({id,t,s,k,p,f}));
+// 表紙が無い・読めないときの自作の絵。100×60、中央40に主役を置く
+const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,c=(x,y,q,f,z='')=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${z}/>`,b=(x,y,w,h,f,z='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${z}/>`,ln=(d,k,w)=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const man=(x,y,f,h='#f2c9a0')=>c(x,y,4.5,h)+p(`M${x-7} ${y+20}v-9q0-6 7-6t7 6v9z`,f);
+const ART={
+shojiki:['#8ed0e8',b(0,48,100,12,'#5b9a5b')+b(34,16,18,34,'#fff')+b(52,24,16,26,'#d9e3e8')+[20,28,36].map(y=>b(38,y,4,4,'#0a5f73')+b(45,y,4,4,'#0a5f73')).join('')+p('M58 20l10-9 10 9z','#b52a1c')+b(60,20,16,10,'#fff')+p('M64 30l4 6 2-6z','#fff')+b(66,22,4,6,'#b52a1c')],
+loki:['#123d2c',ln('M50 58V38Q50 26 30 20T8 4M50 38Q50 24 50 2M50 38Q50 26 70 20T92 4M36 23Q28 32 10 34M64 23Q74 32 90 34','#f0b942',2.5)+c(50,38,9,'#f0b942')+c(50,38,6.5,'#fff6dc')+ln('M50 38v-4M50 38h3','#123d2c',1.4)],
+jimenshi:['#2a2320',p('M22 50L50 40l28 10-28 9z','#7a9a4a')+p('M22 50l28 9v3L22 53zM78 50l-28 9v3l28-9z','#4d3b27')+p('M36 10h24l6 6v30H36z','#f4efe4')+ln('M41 19h17M41 25h19M41 31h12','#8b8379',1.6)+c(58,38,5.5,'none','stroke="#d1301f" stroke-width="2"')+ln('M55.500 38h5M58 35.500v5','#d1301f',1.4)],
+vivant2:['#f3a950',c(66,17,9,'#fff0c2')+p('M0 38q25-14 52-2t48-6v30H0z','#d9782d')+p('M0 48q30-12 60-1t40-5v18H0z','#a94f1c')+c(46,34,8,'#c4171e')+p('M39 31q7-7 14 0-7-3-14 0z','#ef6a62')],
+frieren2:['#a9cdee',p('M0 44L24 18l14 18 16-24 26 28 20-8v28H0z','#6f93bd')+p('M54 12l8 9-6 2-4-3-4 1z','#fff')+p('M0 48q50-10 100 0v12H0z','#f7fbff')+ln('M57 24V54','#7a4b2a',2)+c(57,21,3.500,'#d63a3a')+p('M43 54l3-18q4-5 8 0l3 18z','#fff')+c(50,32,4.5,'#f7dcc3')+p('M45 33q0-7 5-7t5 7l1 8h-2l-1-9h-6l-1 9h-2z','#e9e9f2')],
+kokumin:['#d5202b',[...Array(12)].map((_,i)=>i%2?p(`M50 34L${50+90*Math.cos(i*.5236)} ${34+90*Math.sin(i*.5236)}L${50+90*Math.cos((i+1)*.5236)} ${34+90*Math.sin((i+1)*.5236)}z`,'#ef5a3c'):'').join('')+p('M34 60l3-13h26l3 13z','#1d1714')+p('M37 47q0-20 13-20t13 20z','#ffd640')+b(46,22,8,6,'#fff')+`<text x="50" y="44" text-anchor="middle" font-size="15" font-weight="900" fill="#d5202b">?</text>`],
+hanzawa:['#1c3354',p('M28 24l22-13 22 13z','#e8e3d6')+[32,42,52,62].map(x=>b(x,27,6,20,'#e8e3d6')).join('')+b(28,47,44,5,'#e8e3d6')+b(0,52,100,8,'#101f36')+man(50,35,'#0d1626')+p('M48 40h4l-2 9z','#c4171e')],
+endgame:['#3a1c5e',c(50,30,21,'none','stroke="#8f62d1" stroke-width="2"')+p('M50 6l5 16 17-3-12 12 12 12-17-3-5 16-5-16-17 3 12-12-12-12 17 3z','#ffb52e')+c(50,31,8,'#fff3c4')+[[12,10],[20,46],[86,12],[80,50],[8,30]].map(a=>c(...a,1.300,'#fff')).join('')],
+nihonsangoku:['#e9dcc0',p('M0 60V44l20-10 18 8 14-12 20 10 28-8v28z','#8b9a7a')+[[34,'#b52a1c'],[50,'#1f3a5f'],[66,'#d89a1f']].map(([x,f],i)=>ln(`M${x-5} ${10+i%2*4}V56`,'#3b2a1a',1.800)+p(`M${x-5} ${11+i%2*4}h13l-3 7 3 7h-13z`,f)).join('')],
+shogun:['#c73a22',c(50,24,17,'#f7e6c4')+p('M0 50q12-5 25 0t25 0 25 0 25 0v10H0z','#17324a')+p('M34 40h32l-5 11H39z','#3b2114')+b(49,14,2,26,'#3b2114')+p('M38 17h24v18H38z','#fff')+c(50,26,4,'#1d1714')],
+moving:['#6db6ea',p('M0 60V46h16V34h14v14h40V30h14v14h16v16z','#2c4a78')+c(24,14,6,'#fff')+c(32,14,8,'#fff')+c(80,18,7,'#fff')+`<g transform="rotate(-24 50 28)">${c(62,28,4.500,'#f2c9a0')+p('M58 24H42l-9 3v3l9 2h16z','#f2b632')+p('M58 25l9-5 1 2-8 6z','#f2b632')}</g>`],
+bear:['#e9eef0',b(0,44,100,16,'#aab6bb')+p('M32 34h36v8q0 6-6 6H38q-6 0-6-6z','#33414a')+b(68,35,14,3,'#33414a')+p('M42 32q-5-7 2-11 0 5 4 5-1-8 5-13 1 8 5 10 4 4 0 9z','#f2742c')+p('M47 32q-1-5 4-8 4 4 3 8z','#ffd640')],
+daredevil:['#5a0f14',b(12,22,12,38,'#2a070a')+b(76,14,14,46,'#2a070a')+b(26,36,12,24,'#3a0a0e')+c(50,24,15,'#e23b2e')+ln('M50 60V15M37 20h26','#f1d08a',2.200)+p('M31 32l6-12 6 12q-6 5-12 0zM57 32l6-12 6 12q-6 5-12 0z','#f1d08a')],
+war:['#d9c7d6',p('M0 0h50v60H0z','#8d2145')+p('M50 0h50v60H50z','#24395e')+c(43,33,11,'none','stroke="#ffd640" stroke-width="3.500"')+c(58,33,11,'none','stroke="#ffd640" stroke-width="3.500"')+p('M50 6l5 11-6 9 5 9-6 10 3 11-7-12 6-10-5-9 6-9z','#fff')],
+gas:['#17323a',b(0,50,100,10,'#0b1d22')+p('M36 52q-6-14 4-20-6-12 8-16 10-8 16 3 10 4 4 14 8 10-2 19z','#8fd0b0','opacity=".85"')+c(46,27,2.500,'#17323a')+c(56,27,2.500,'#17323a')+p('M40 52q8-12 20 0z','#d8f3e2')+c(26,18,5,'#8fd0b0','opacity=".5"')+c(75,14,6,'#8fd0b0','opacity=".5"')],
+fallout:['#f0c65a',b(0,48,100,12,'#8a5a2a')+p('M10 48V34h8v6h6v8zM76 48V28h7v8h8v12z','#a9783a')+c(50,36,17,'#5c6c74')+c(50,36,12,'#93a4ab')+[0,60,120,180,240,300].map(a=>`<rect x="47" y="16" width="6" height="6" fill="#5c6c74" transform="rotate(${a} 50 36)"/>`).join('')+c(50,36,5,'#ffd640')],
+wanda:['#e88aa0',b(28,12,44,34,'#6b3d24','rx="5"')+b(32,16,28,26,'#cfe7e4','rx="4"')+p('M38 40V30l8-7 8 7v10z','#fff')+p('M36 31l10-9 10 9z','#c4171e')+c(66,22,2.500,'#ffd640')+c(66,30,2.500,'#ffd640')+ln('M44 12L36 3M56 12l8-9M36 46l-3 8M64 46l3 8','#3b2114',2)],
+kusuriya:['#cfe3c0',p('M0 60V48h100v12z','#8d5b35')+p('M34 34h32q0 15-10 16H44q-10-1-10-16z','#fff')+ln('M36 38h28','#2c6e8f',2)+ln('M56 32L68 12','#7a4b2a',4)+p('M42 34q-8-10 0-20 8 10 0 20z','#3f8a48')+p('M48 34q2-12 11-14 0 12-11 14z','#63ad5a')],
+alice:['#1a2238',b(8,24,14,36,'#33406a')+b(24,12,13,48,'#2a3560')+b(64,18,12,42,'#2a3560')+b(78,30,14,30,'#33406a')+b(38,13,24,34,'#fff','rx="3" transform="rotate(6 50 30)"')+p('M50 38q-10-7-10-12 0-5 5-5 4 0 5 4 1-4 5-4 5 0 5 5 0 5-10 12z','#d5202b')],
+sanctuary:['#e8c98f',p('M0 60V46q50-10 100 0v14z','#b98544')+c(50,29,11,'#f2c9a0')+p('M39 26q0-13 11-13t11 13q-11-6-22 0z','#1d1714')+p('M43 13q7-7 14 0z','#1d1714')+p('M26 60q0-21 24-21t24 21z','#f2c9a0')+p('M32 52h36v8H32z','#5a2a6a')],
+reacher:['#9fc4d8',p('M0 36l20-10 22 9 24-12 34 13v24H0z','#6f8f6a')+p('M44 34h12l30 26H14z','#4a4a4a')+p('M49 38h2l1 6h-4zM48 49h4l1 9h-6z','#ffd640')+c(50,21,5,'#f2c9a0')+p('M41 46V32q0-6 9-6t9 6v14h-4v10h-4V46h-2v10h-4V46z','#33414f')],
+boys:['#efe3cc',p('M50 8l18 6v16q0 16-18 24-18-8-18-24V14z','#1b3f8b')+p('M50 8l18 6v16q0 16-18 24z','#c4171e')+p('M50 17l3 8h8l-6 5 2 9-7-5-7 5 2-9-6-5h8z','#fff')+ln('M58 6l-5 14 6 8-8 10 4 9-6 12','#1d1714',2.500)],
+mando:['#141a3a',[[14,12],[28,40],[82,46],[90,14],[20,26]].map(a=>c(...a,1.200,'#fff')).join('')+c(78,24,8,'#e8a45e')+p('M30 44L44 22q8-12 18-14-1 11-11 20L33 47z','#dfe6eb')+p('M44 24l-12 4-4 9 12-4zM52 32l-3 13-9 5 3-13z','#c4171e')+c(53,18,3.500,'#4fb3cf')+p('M31 42l-10 13 14-9z','#ffb52e')],
+murders:['#f2d27a',b(31,8,38,52,'#a4482f')+[14,25,36].map(y=>[36,47,58].map(x=>b(x,y,6,7,x===47&&y===25?'#ffd640':'#3b1d16')).join('')).join('')+b(46,48,8,12,'#3b1d16')+c(62,38,9,'#dff1f5','opacity=".85"')+c(62,38,9,'none','stroke="#1d1714" stroke-width="2.500"')+ln('M68 45l8 9','#1d1714',4)],
+gannibal:['#28342f',c(66,14,6,'#e9e2c4')+p('M0 60V40l14-20 12 18 12-24 14 26 14-22 14 20 20-12v34z','#141c19')+p('M36 48l14-13 14 13v12H36z','#4a3326')+p('M32 48l18-17 18 17-3 2-15-13-15 13z','#6d4a35')+b(46,49,8,11,'#f2b632')],
+squid:['#e8709a',[[0,60],[14,48],[28,36],[42,24],[56,12]].map(([x,y])=>b(x+18,y-6,30,70,x%28?'#6fc3b4':'#4fa899')).join('')+man(50,18,'#1f8a5b')],
+honey:['#ffb7c9',p('M34 20h32l-3 34H37z','#ffd640')+b(32,14,36,7,'#fff','rx="2"')+p('M50 46q-11-8-11-14 0-5 5-5 5 0 6 5 1-5 6-5 5 0 5 5 0 6-11 14z','#e2347a')+ln('M22 56h56','#7a4b2a',3)+[...Array(9)].map((_,i)=>p(`M${26+i*5.500} 55l2-6 2 6z`,'#7a4b2a')).join('')]};
+const art=w=>`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b(0,0,100,60,ART[w.id][0])+ART[w.id][1]}</svg>`;
+// 予告編（YouTube の番号）と作品ページ。12-30 に1つずつ開いて確認。無い作品は検索のページへ
+const GO={
+nihonsangoku:['-GZoil6ool8','https://www.amazon.co.jp/gp/video/detail/0LW570H4NYAE6XSCD8I7KZMVNH'],
+moving:['LPo0nC661sE','https://www.disneyplus.com/ja-jp/browse/entity-a775613d-a93c-4be4-bef5-654f6b752699'],
+bear:['y-cqqAJIXhs','https://www.disneyplus.com/ja-jp/browse/entity-05eb6a8e-90ed-4947-8c0b-e6536cbddd5f'],
+daredevil:['QUuTrDH9mFk','https://www.disneyplus.com/ja-jp/browse/entity-85e7a914-c8e6-41db-95df-c740dc2cf1b7'],
+war:['3pJGKhUxuNM','https://video.unext.jp/title/SID0329052'],
+mando:['aOC8E8z_ifw','https://www.disneyplus.com/ja-jp/browse/entity-422f6dcc-226f-44e7-98d4-22de69b31cf3'],
+murders:['V3p62KInnk0','https://www.disneyplus.com/ja-jp/browse/entity-ef31c7e1-cd0f-4e07-848d-1cbfedb50ddf'],
+gannibal:['FqixgNojfig','https://www.disneyplus.com/ja-jp/browse/entity-71a78f9b-14d5-47a9-8ceb-6192d2856c41']};
+const Q=w=>encodeURIComponent(w.t.replace(/（.*?）| 続編| \d期/g,''));
+const FIND={N:w=>'https://www.netflix.com/search?q='+Q(w),U:w=>'https://video.unext.jp/freeword?query='+Q(w),P:w=>'https://www.amazon.co.jp/s?i=instant-video&k='+Q(w),D:()=>'https://www.disneyplus.com/ja-jp/search'};
+const yt=w=>GO[w.id]?'https://www.youtube.com/watch?v='+GO[w.id][0]:'https://www.youtube.com/results?search_query='+encodeURIComponent(w.t+' '+SV[w.s][0]+' 予告'),app=w=>GO[w.id]?GO[w.id][1]:FIND[w.s](w);
+const A=(h,c,t,l='')=>`<a class="${c}" href="${h}" target="_blank" rel="noopener"${l?` aria-label="${esc(l)}"`:''}>${t}</a>`;
+const pos=w=>art(w);
+// 地図：[気楽0〜100ずっしり, 現実0〜100空想]。点はだいたいの目安
+const XY={shojiki:[24,18],loki:[52,88],jimenshi:[82,8],vivant2:[62,32],frieren2:[36,84],kokumin:[46,58],hanzawa:[60,14],endgame:[60,92],nihonsangoku:[68,62],shogun:[84,30],moving:[60,72],bear:[66,6],daredevil:[80,58],war:[72,18],gas:[74,76],fallout:[70,86],wanda:[34,72],kusuriya:[26,54],alice:[84,72],sanctuary:[52,22],reacher:[24,36],boys:[92,82],mando:[22,90],murders:[12,28],gannibal:[94,42],squid:[92,54],honey:[6,8]};
+const LOVE=[];
+// 重なりを少しずつ離す
+function place(W0,H0){const a=[...LOVE.map(([n,x,y])=>({n,x,y,w:n.length*(/[A-Z]/.test(n)?9:13)+16,h:22})),...W.map(w=>({w0:w,x:XY[w.id][0],y:XY[w.id][1],w:40,h:54}))];
+ a.forEach(o=>{o.x=o.x/100*W0;o.y=(1-o.y/100)*H0});
+ for(let n=0;n<1500;n++){let hit=0;for(let i=0;i<a.length;i++)for(let j=0;j<i;j++){const A=a[i],B=a[j],dx=A.x-B.x,dy=A.y-B.y,ox=(A.w+B.w)/2+4-Math.abs(dx),oy=(A.h+B.h)/2+4-Math.abs(dy);
+  if(ox>0&&oy>0){hit=1;if(ox<oy){const m=(dx<0?-1:1)*ox/4;A.x+=m;B.x-=m}else{const m=(dy<0?-1:1)*oy/4;A.y+=m;B.y-=m}}}
+  a.forEach(o=>{o.x=Math.max(o.w/2+3,Math.min(W0-o.w/2-3,o.x));o.y=Math.max(o.h/2+3,Math.min(H0-o.h/2-3,o.y))});if(!hit)break}
+ return a}
+let sel='';
+function plot(){const m=$('map');if(!m)return;m.innerHTML=place(m.clientWidth,m.clientHeight).map(o=>{const at=`left:${o.x.toFixed(1)}px;top:${o.y.toFixed(1)}px`;return o.n?`<span class="star" style="${at};width:${o.w}px">★${o.n}</span>`:`<button class="dot ${R[o.w0.id]?.v||''}" style="${at}" data-dot="${o.w0.id}" aria-pressed="${sel===o.w0.id}" aria-label="${esc(o.w0.t)}">${pos(o.w0)}</button>`}).join('')}
+addEventListener('resize',()=>tab==='map'&&plot());
+const SV={N:['Netflix','#b0060f'],U:['U-NEXT','#0b5d8a'],P:['Prime Video','#0a5f73'],D:['Disney+','#1b2a6b']},NM={seen:'見た',want:'気になる',no:'気にならない'};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let R={},col=null,ready=false,tab='sort',sv='',last=[],off=0,busy=false;
+const of=v=>W.filter(w=>R[w.id]?.v===v),left=()=>W.filter(w=>!R[w.id]);
+const err=t=>{$('er').textContent=t;$('er').hidden=!t};
+const card=(w,cls='')=>`<article class="card ${cls}"><div class="top" style="background:${SV[w.s][1]}"><span>${SV[w.s][0]}</span><span>${w.k}</span></div>${EMB&&GO[w.id]?trail(w).replace('"tr"','"pic tr fit0"'):`<div class="pic">${pos(w)}</div>`}<div class="mid"><h1>${esc(w.t)}</h1><p class="pit">${esc(w.p)}</p><p class="fit">${esc(w.f)}</p>${EMB&&GO[w.id]?'':A(yt(w),'yt',GO[w.id]?'▶ 予告編を見る':'▶ 予告編をさがす')}</div></article>`;
+// 予告編は YouTube 公式の埋め込み
+const EMB=/^(localhost|127\.0\.0\.1|[\w-]+\.github\.io)$/.test(location.hostname);
+const trail=w=>!GO[w.id]?'':EMB?`<div class="tr"><iframe src="https://www.youtube-nocookie.com/embed/${GO[w.id][0]}?playsinline=1&rel=0" title="${esc(w.t)}の予告編" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:A(yt(w),'tr',`<span>▶ 予告編</span>`,w.t+'の予告編を見る');
+const rich=w=>`<article class="card pick"><div class="top" style="background:${SV[w.s][1]}"><span>${SV[w.s][0]}</span><span>${w.k}</span></div>${trail(w)}<div class="two"><div class="ps">${pos(w)}</div><div><h1>${esc(w.t)}</h1><p class="pit">${esc(w.p)}</p>${GO[w.id]?'':A(yt(w),'yt','▶ 予告編をさがす')}</div></div>${A(app(w),'open',SV[w.s][0]+(GO[w.id]?'で見る':'でさがす'))}</article>`;
+function draw(){
+ $('nav').innerHTML=[['sort','分ける',left().length],['want','気になる',of('want').length],['map','地図',''],['all','ぜんぶ',W.length]].map(([k,n,c])=>`<button data-t="${k}" aria-current="${tab===k}">${n} ${ready?c:''}</button>`).join('');
+ if(!ready)return;let h='';
+ if(tab==='sort'){const w=left()[0];
+  h=(w?card(w)+`<div class="act"><button data-v="no" data-i="${w.id}">気に<br>ならない</button><button data-v="want" data-i="${w.id}" class="go">気になる</button><button data-v="seen" data-i="${w.id}">見た</button></div>`:`<p class="msg">ぜんぶ分けました。<br>「気になる」に今夜の1本があります。</p>`)
+  +`<div class="sub"><span>${w?'あと'+left().length+'本':''}</span>${last.length?'<button data-undo>1つ戻す</button>':''}</div>`}
+ else if(tab==='want'){const a=of('want').filter(w=>!sv||w.s===sv),n=a.length,w=n&&a[off%n];
+  h=`<div class="chips" role="group" aria-label="サービスで絞る">${[['','ぜんぶ'],...Object.entries(SV).map(([k,x])=>[k,x[0]])].map(([k,n])=>`<button data-s="${k}" aria-pressed="${sv===k}">${n}</button>`).join('')}</div>`
+  +(w?`<p style="font-weight:900;font-size:20px">今夜はこれ</p>${rich(w)}<div class="act" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-next ${n<2?'disabled style="opacity:.4"':''}>ほかの1本</button><button data-v="seen" data-i="${w.id}">見た</button></div>
+  <p style="font-size:13px">配信先と、追加料金がかかるかは、再生の前にアプリで確かめてください。</p><div>${a.filter(x=>x!==w).map(x=>`<div class="item"><div class="ps">${pos(x)}</div><div><b>${esc(x.t)}</b><small>${SV[x.s][0]}・${x.k}</small><div class="lk">${EMB&&GO[x.id]?`<button data-show="${x.id}">▶ 予告編</button>`:A(yt(x),'','▶ 予告編',x.t+'の予告編')}${A(app(x),'go',GO[x.id]?'見る':'さがす',x.t+'を'+SV[x.s][0]+'で開く')}<button data-back="${x.id}">はずす</button></div></div></div>`).join('')}</div>`
+  :`<p class="msg">${of('want').length?'このサービスには<br>まだありません。':'まだありません。<br>「分ける」で選びましょう。'}</p>`)}
+ else if(tab==='map'){const w=W.find(x=>x.id===sel);h=`<div class="gap"><div class="ax v">空想の世界</div><div id="map"></div><div class="ax"><span>← 気楽</span><span>現実の話</span><span>ずっしり →</span></div><p class="key">黄色の枠＝気になる　白い枠＝見た　うすい絵＝気にならない。場所はだいたいの目安です。</p></div>`+(w?rich(w)+`<div class="act"><button data-v="no" data-i="${w.id}">気に<br>ならない</button><button data-v="want" data-i="${w.id}" class="go">気になる</button><button data-v="seen" data-i="${w.id}">見た</button></div>`:'<p style="font-weight:700">絵を押すと、下に作品が出ます。</p>')}
+ else h='<div>'+W.map(w=>`<div class="row"><span><b>${esc(w.t)}</b><small>${SV[w.s][0]}・${NM[R[w.id]?.v]||'まだ分けていない'}</small></span>${R[w.id]?`<button data-back="${w.id}">分け直す</button>`:''}</div>`).join('')+'</div><p style="font-size:13px">絵は自作です。予告編は YouTube の埋め込みで、作品の権利はそれぞれの持ち主にあります。分けた結果は、このブラウザの中だけに残ります。</p>';
+ $('m').innerHTML=h;if(tab==='map')plot()}
+async function put(id,v){if(busy)return;busy=true;const old=R[id];if(v)R[id]={v,at:Date.now()};else delete R[id];err('');draw();
+ try{if(col)v?await col.doc(id).set(R[id]):await col.doc(id).delete();else localStorage.konya=JSON.stringify(R)}
+ catch(e){if(old)R[id]=old;else delete R[id];err('保存できませんでした。通信を確かめて、もう一度押してください。');draw()}
+ busy=false}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;off=0;if(ready)err('');draw();scrollTo(0,0)}};
+$('m').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
+ if(d.v){last.push(d.i);put(d.i,d.v)}else if('undo'in d)put(last.pop(),null);else if(d.back)put(d.back,null);
+ else if(d.show){off=of('want').filter(w=>!sv||w.s===sv).findIndex(w=>w.id===d.show);draw();scrollTo(0,0)}else if(d.dot){sel=d.dot;draw();document.querySelector('.pick').scrollIntoView({block:'nearest'})}else if('s'in d){sv=d.s;off=0;draw()}else if('next'in d){off++;draw()}};
+const clean=o=>{const c={};if(o&&typeof o==='object')W.forEach(w=>{const v=o[w.id]?.v;if(['seen','want','no'].includes(v))c[w.id]={v,at:+o[w.id].at||0}});return c};
+const fromHash=()=>{const m=location.hash.match(/^#p-([swnx]+)$/),o={};if(m){[...m[1]].forEach((c,i)=>{const v={s:'seen',w:'want',n:'no'}[c];if(v&&W[i])o[W[i].id]={v,at:0}});try{localStorage.konya=JSON.stringify(o)}catch(e){}}return o};
+const local=async()=>{let t=null;try{t=localStorage.konya}catch(e){}
+ try{R=t?clean(JSON.parse(t)):fromHash()}catch(e){R={}}ready=true;if(location.hash)history.replaceState(null,'',location.pathname);if(tab==='sort'&&!left().length)tab='want';draw()};
+async function boot(s){if(s){tab=s.tab||tab;sv=s.sv||'';last=s.last||[];off=s.off||0;sel=s.sel||''}draw();
+ local()}
+boot();
+}
+</script></body></html>
