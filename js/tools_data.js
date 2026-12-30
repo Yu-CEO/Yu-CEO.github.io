@@ -20,7 +20,7 @@ const TOOLS_DATA = [
   },
   {
     name: "人に言える一言",
-    description: "会って話すときに、そのまま言える一言を5つ。短い動画と出典つき。気に入った話はまとめてXに投稿できます（お試し版）",
+    description: "会って話すときに、そのまま言える一言を5つ。短い動画と出典つき。話は毎日入れかわります",
     url: "https://yu-ceo.github.io/hitokoto/",
     status: "公開中",
     image: "assets/tool_hitokoto.jpg",

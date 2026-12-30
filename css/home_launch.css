@@ -1,0 +1,77 @@
+/*
+ * home_launch.css：ホームの最初の1画面（日本語版・英語版で共通）。スクロールなしで、道具11個と日記が全部わかる。
+ * 大きい所（lz-stage）＝選んだ道具の色の舞台。アイコン（lz-icons）＝淡い色で、選んだ物だけ濃い。
+ * 縦長の画面＝舞台が上・アイコンが下、横長の画面（760px から）＝舞台が左・アイコンが右。動きは js/home_launch.js。
+ */
+.home-page .launch{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100vh;height:100svh;min-height:540px;margin:0;padding:var(--sa-t) 0 var(--sa-b);background:#fff;color:#1d1a2b;line-height:1.3}
+.launch a{color:inherit;text-decoration:none}
+.launch a:focus-visible{outline:3px solid #5236c9;outline-offset:3px;border-radius:14px}
+.lz-play{--lz:#c2185b;--lz-pale:#f7dfe8}
+.lz-make{--lz:#00705f;--lz-pale:#dbece9}
+.lz-talk{--lz:#a83a06;--lz-pale:#f4e2d9}
+.lz-learn{--lz:#5236c9;--lz-pale:#e7e3f8}
+.lz-diary{--lz:#1f4fa3;--lz-pale:#dfe6f2}
+.lz-head{order:-1;display:flex;align-items:center;gap:10px;margin:0;padding:10px 20px 8px;font-size:16px}
+.lz-head img{width:32px;height:32px;border-radius:50%}
+/* 大きい所 */
+.lz-stage{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:10px;min-height:0;margin:0 12px;padding:12px;border-radius:28px;background:var(--lz);color:#fff;transition:background-color .25s}
+.lz-pic{display:block;min-height:0}
+.lz-pic img{display:block;width:100%;height:100%;contain:size;object-fit:contain;border-radius:18px;background:#22303f;box-shadow:0 10px 30px #0005}
+.lz-text{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 4px}
+.lz-text p{margin:0;min-width:0}
+.lz-text b{display:block;font-size:22px;font-weight:800}
+.lz-text p span{display:block;font-size:14px;line-height:1.35;word-break:auto-phrase}
+.launch .lz-open{flex:none;display:grid;place-items:center;min-height:46px;padding:0 20px;border-radius:30px;background:#fff;color:var(--lz);font-size:16px;font-weight:800;box-shadow:0 3px 10px #0003}
+.launch .lz-stage a:focus-visible{outline-color:#fff}
+/* アイコン。--lz-cut は、絵の中の抜いた所の色（地の色と同じにする） */
+.lz-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;margin:0;padding:18px 14px 6px;list-style:none}
+.lz-icons li{display:grid;min-width:0}
+.launch .lz-icons a{--lz-cut:var(--lz-pale);position:relative;display:grid;justify-items:center;gap:5px;text-align:center}
+.lz-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:var(--lz-pale);color:var(--lz)}
+.lz-icon svg{width:32px;height:32px}
+.lz-icons b{font-size:13px;font-weight:600;white-space:nowrap;color:#4b4760}
+.launch .lz-icons a[aria-current]{--lz-cut:var(--lz)}
+.lz-icons a[aria-current] .lz-icon{background:var(--lz);color:#fff}
+.lz-icons a[aria-current] b{font-weight:800;color:var(--lz)}
+.lz-foot{display:flex;justify-content:center;gap:6px}
+.lz-foot a{display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px;color:#5d5973}
+@media (hover:hover){.lz-icons a:hover b,.lz-foot a:hover{text-decoration:underline;text-underline-offset:4px}}
+@media (prefers-reduced-motion:reduce){.lz-stage{transition:none}}
+@media (max-width:759px) and (max-height:600px){
+  .lz-head{padding:5px 18px 4px}
+  .lz-stage{gap:4px;padding:8px;border-radius:22px}
+  .lz-text{min-height:44px}
+  .lz-text b{font-size:18px}
+  .lz-text p span{font-size:13px}
+  .launch .lz-open{min-height:44px}
+  .lz-icons{gap:6px 4px;padding-top:10px}
+  .launch .lz-icons a{gap:2px}
+  .lz-icon{width:46px;height:46px;border-radius:13px}
+  .lz-icon svg{width:27px;height:27px}
+}
+@media (min-width:600px) and (max-aspect-ratio:1/1){
+  .lz-head{padding:14px 32px 10px}
+  .lz-stage{margin:0 28px;padding:20px}
+  .lz-text b{font-size:32px}
+  .lz-text p span{font-size:18px}
+  .lz-icons{gap:20px 8px;padding:28px 28px 10px}
+  .lz-icon{width:84px;height:84px;border-radius:22px}
+  .lz-icon svg{width:50px;height:50px}
+  .lz-icons b{font-size:17px}
+}
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+  .home-page .launch{grid-template:auto minmax(0,1fr) auto/minmax(0,1.7fr) minmax(0,1fr)}
+  .lz-stage{grid-area:1/1/4/2;gap:16px;margin:0;padding:clamp(24px,3vw,56px) clamp(28px,4vw,80px) clamp(20px,2.4vw,40px);border-radius:0 40px 40px 0}
+  .lz-pic img{border-radius:28px;box-shadow:0 18px 50px #0006}
+  .lz-text b{font-size:clamp(30px,3.2vw,52px)}
+  .lz-text p span{font-size:clamp(16px,1.4vw,22px)}
+  .launch .lz-open{min-height:60px;padding:0 36px;font-size:20px}
+  .lz-head{grid-area:1/2;padding:24px clamp(18px,2.4vw,44px) 8px;font-size:17px}
+  .lz-head img{width:36px;height:36px}
+  .lz-icons{grid-area:2/2;grid-template-columns:repeat(3,minmax(0,1fr));align-content:space-evenly;gap:10px 8px;padding:8px clamp(12px,1.8vw,36px)}
+  .lz-icon{width:clamp(52px,4.3vw,76px);height:clamp(52px,4.3vw,76px);border-radius:26%}
+  .lz-icon svg{width:58%;height:58%}
+  .lz-icons b{font-size:clamp(13px,1.05vw,16px)}
+  .lz-foot{grid-area:3/2;flex-wrap:wrap;gap:0;padding:4px 8px 10px}
+  .lz-foot a{padding:0 8px}
+}

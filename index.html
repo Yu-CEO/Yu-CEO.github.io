@@ -57,6 +57,7 @@
 <link rel="stylesheet" href="css/site_bar.css">
 <link rel="stylesheet" href="css/buttons.css">
 <link rel="stylesheet" href="css/home_base.css">
+<link rel="stylesheet" href="css/home_launch.css">
 <link rel="stylesheet" href="css/home_bar.css">
 <link rel="stylesheet" href="css/home_hero.css">
 <link rel="stylesheet" href="css/home_today.css">
@@ -69,6 +70,35 @@
 <link rel="stylesheet" href="css/motion.css">
 </head>
 <body class="home-page">
+
+<!-- 最初の1画面（2026-12-30 CEO）：大きい所に1つ、アイコンに全部。アイコンを押すと大きい所が入れ替わり、「ひらく」で始まる。
+     見た目は css/home_launch.css、動きは js/home_launch.js。JS が動かないときは、アイコンがそのまま道具を開くリンクになる。
+     道具を足すとき：日本語版と英語版（en/index.html）に同じ順で足し、js/tools_data.js にも足す。tests/home_launch.test.js が一致を確かめる。
+     雑談ネタの画像（hitokoto/today.webp）と地の色（data-bg）は、毎日 design/hitokoto の道具が入れかえる -->
+<section class="launch" id="launch" aria-label="無料の道具の一覧">
+  <div class="lz-stage lz-talk" id="lz-stage">
+    <a class="lz-pic" id="lz-pic" href="hitokoto/" tabindex="-1" aria-hidden="true"><img id="lz-img" src="hitokoto/today.webp" alt="" width="780" height="780"></a>
+    <div class="lz-text"><p aria-live="polite"><b id="lz-name">雑談ネタ</b><span id="lz-note">ニュースを、人に言える一言に</span></p><a class="lz-open" id="lz-open" href="hitokoto/">ひらく</a></div>
+  </div>
+  <p class="lz-head"><img src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="32" height="32"><b>無料の道具が11個</b></p>
+  <ul class="lz-icons">
+    <li><a href="hitokoto/" class="lz-talk" aria-current="true" data-img="hitokoto/today.webp" data-bg="#0b5d63" data-note="ニュースを、人に言える一言に"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M4 5h24a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H16l-7 7v-7H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 11h16M8 16h10" stroke="var(--lz-cut)" stroke-width="2.200" stroke-linecap="round"/></svg></span><b>雑談ネタ</b></a></li>
+    <li><a href="https://yu-ceo.github.io/ai-board-game/" class="lz-play" data-img="assets/launch/play.webp" data-bg="#fffaef" data-note="サイコロで、親子でお店を育てる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5"/><g fill="var(--lz-cut)"><circle cx="10.500" cy="10.500" r="2.400"/><circle cx="21.500" cy="10.500" r="2.400"/><circle cx="16" cy="16" r="2.400"/><circle cx="10.500" cy="21.500" r="2.400"/><circle cx="21.500" cy="21.500" r="2.400"/></g></svg></span><b>すごろく</b></a></li>
+    <li><a href="nurie/" class="lz-make" data-img="assets/launch/make.webp" data-bg="#ffd9e6" data-note="写真が、色づく動画になる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M27 3c2 2-7 13-11 16l-4-4C15 11 25 1 27 3z"/><path d="M11 17l4 4c0 5-5 8-12 7 3-2 2-4 3-7 1-2 3-4 5-4z" opacity=".6"/></svg></span><b>ぬりえ動画</b></a></li>
+    <li><a href="lab/uso-tantei/" class="lz-learn" data-img="assets/launch/learn.webp" data-bg="#f7f3ea" data-note="3つの文から、ウソを1つ見つける"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="10"/><path d="M20 20l8 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M9 9l8 8M17 9l-8 8" stroke="var(--lz-cut)" stroke-width="2.600" stroke-linecap="round"/></svg></span><b>ウソ探し</b></a></li>
+    <li><a href="lab/damase-robo/" class="lz-play" data-img="assets/launch/robo.webp" data-bg="#f6f3ec" data-note="ウソをまぜて、ロボに見抜かれたら負け"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M15 2h2v5h6a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4h6z"/><g fill="var(--lz-cut)"><circle cx="11.500" cy="15" r="2.500"/><circle cx="20.500" cy="15" r="2.500"/><path d="M11 20h10v2H11z"/></g></svg></span><b>AIをだます</b></a></li>
+    <li><a href="lab/kinou-no-nihon/" class="lz-play" data-img="assets/launch/kinou.webp" data-bg="#f6f3ec" data-note="日本でよく読まれたページを当てる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="15" height="21" rx="3" opacity=".45" transform="rotate(-10 10 17)"/><rect x="12" y="4" width="16" height="22" rx="3"/><path d="M17.500 12a3 3 0 1 1 4 2.800c-1 .5-1.500 1-1.500 2.200M20 20.500v.1" fill="none" stroke="var(--lz-cut)" stroke-width="2.200" stroke-linecap="round"/></svg></span><b>調べ物クイズ</b></a></li>
+    <li><a href="https://yu-ceo.github.io/kisei-check/" class="lz-make" data-img="assets/launch/kisei.webp" data-bg="#fbf8f1" data-note="親のスマホの安全を、一緒に確かめる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="8" y="2" width="16" height="28" rx="4"/><path d="M12 15l3 3.500 6-7" fill="none" stroke="var(--lz-cut)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>スマホ点検</b></a></li>
+    <li><a href="https://yu-ceo.github.io/video-check/" class="lz-make" data-img="assets/launch/video.webp" data-bg="#0a0e17" data-note="ショート動画を、伸びる動画の目安と比べる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4"/><path d="M13 11l8 5-8 5z" fill="var(--lz-cut)"/></svg></span><b>動画診断</b></a></li>
+    <li><a href="https://yu-ceo.github.io/ai-board-trial/" class="lz-talk" data-img="assets/launch/board.webp" data-bg="#fbf8f1" data-note="悩みを選ぶと、次の一歩が1つ届く"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="10" r="5"/><circle cx="6" cy="13" r="3.500" opacity=".55"/><circle cx="26" cy="13" r="3.500" opacity=".55"/><path d="M7 28c0-7 3-11 9-11s9 4 9 11z"/></svg></span><b>AIに相談</b></a></li>
+    <li><a href="https://yu-ceo.github.io/okane-simulator/" class="lz-learn" data-img="assets/launch/okane.webp" data-bg="#0a0e17" data-note="続けたらいくらになるかを計算する"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M11 9l5 7 5-7M16 16v8M11.500 17h9M11.500 20.500h9" fill="none" stroke="var(--lz-cut)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>積立と家賃</b></a></li>
+    <li><a href="https://yu-ceo.github.io/fx-simulator/" class="lz-learn" data-img="assets/launch/fx.webp" data-bg="#0a0e17" data-note="1か月で何円くらい動くかを学ぶ"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="4"/><path d="M6 18l5-6 4 8 5-10 6 7" fill="none" stroke="var(--lz-cut)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>ドル円</b></a></li>
+    <li><a href="diary/" class="lz-diary" data-img="assets/launch/diary.webp" data-bg="#f3efe4" data-note="会社づくりの問題と決定を、毎回短く"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 7C12 4 7 4 3 5v21c4-1 9-1 13 2 4-3 9-3 13-2V5c-4-1-9-1-13 2z"/><path d="M16 8v18M7 11h5M7 15h5M20 11h5M20 15h5" stroke="var(--lz-cut)" stroke-width="1.800"/></svg></span><b>日記</b></a></li>
+  </ul>
+  <div class="lz-foot">
+    <a href="#top">もっと見る<span aria-hidden="true"> ↓</span></a><a href="https://line.me/ti/g2/AqeWZKfg1cgkoQAFTDayDzp1tNAcG6-nuNjrlg" target="_blank" rel="noopener">LINE<span class="ext" aria-hidden="true">↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="https://www.tiktok.com/@yu_from_l2w" target="_blank" rel="noopener">TikTok<span class="ext" aria-hidden="true">↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="contact.html">感想を送る</a><a href="en/" hreflang="en" lang="en">English</a>
+  </div>
+</section>
 
 <!-- 上のバー：すりガラス・固定。場面へ移るリンク（塗る・道具・日記）と English。現在地は js/bar_current.js が印をつける -->
 <nav class="bar" aria-label="サイトのメニュー">
@@ -295,6 +325,7 @@
 <script src="js/external_mark.js" defer></script>
 <script src="js/toolbox_link.js" defer></script>
 <script src="js/toolbox_view.js" defer></script>
+<script src="js/home_launch.js" defer></script>
 <script src="js/scroll_reveal.js" defer></script>
 <script src="js/showcase_zoom.js" defer></script>
 <script src="js/bar_current.js" defer></script>

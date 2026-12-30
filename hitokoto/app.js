@@ -58,8 +58,8 @@ $('#sheet').onclose = () => { if (resume) go(); };
 $('#close').onclick = () => $('#sheet').close();
 $('#sheet').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 
-// 「毎朝ほしい」：公開サイトで押したときだけ数を送る（名前は送らない）
-const thank = () => { want.disabled = true; want.textContent = 'ほしい ✓'; };
+// 「また見たい」：公開サイトで押したときだけ数を送る（名前は送らない）
+const thank = () => { want.disabled = true; want.textContent = 'ありがとう ✓'; };
 if (read('hitokoto-want') === '1') thank();
 want.onclick = () => { if (location.hostname === 'yu-ceo.github.io') new Image().src = 'https://yuceo.goatcounter.com/count?p=hitokoto-want&e=true&rnd=' + Math.random().toString(36).slice(2); write('hitokoto-want', '1'); thank(); };
 

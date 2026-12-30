@@ -53,7 +53,7 @@ test("AC-25：共有カード（og:title・og:description・og:url）が英語�
 });
 
 test("AC-16：英語版の画面に、日本語の文が残っていない（固有名の Yu と、日本語版へのリンク「日本語」だけ）", function () {
-  const text = visibleText(EN_HTML).replace("日本語", "");
+  const text = visibleText(EN_HTML).replace(/日本語/g, "");
   assert.ok(!JAPANESE_CHARACTERS.test(text), "日本語が残っています：" + (text.match(JAPANESE_CHARACTERS) || [])[0]);
   ENGLISH_JS_FILES.forEach(function (name) {
     const code = fs.readFileSync(path.join(PORTAL_FOLDER, "js", name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -78,6 +78,8 @@ test("AC-21：英語版の、日本語だけのページへのリンク（日記
   const japaneseOnly = links.filter(function (match) {
     // 印刷できる塗り絵（print.html?lang=en）は英語の画面があるので除く
     if (/lang=en/.test(match[1])) return false;
+    // 日本語版へ切り替えるリンク（文字は「日本語」だけ）は除く。最初の1画面と上の帯の2か所にある
+    if (match[2] === "日本語") return false;
     return /href="\.\.\/(nurie|diary|contact)/.test(match[1]) || /hreflang="ja"/.test(match[1]) && !/class="bar-link/.test(match[1]);
   });
   assert.ok(japaneseOnly.length >= 1, "ぬりえシアターのリンクがあるはずです");

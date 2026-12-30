@@ -16,7 +16,8 @@ section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background
 h1{font-size:17px;font-weight:700;line-height:1.35;margin:0}
 .say{font-size:min(7.8vw,5.6vh,48px);font-weight:900;line-height:1.3;margin:0}.say span,.ask span,.line span{display:inline-block}
 .ask{font-size:min(5.2vw,3.4vh,26px);font-weight:700;line-height:1.4;margin:0}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}
+.eng{margin:0;padding-top:min(1.6vh,12px);border-top:1px solid #ffffff40;font-size:min(4.6vw,2.9vh,22px);font-weight:700;line-height:1.35}.eng small{display:block;font-size:13px;color:#ffd640}
+video,.still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}
 #hint{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:34px;pointer-events:none}#hint[hidden]{display:none}
 footer{flex:none;width:100%;max-width:640px;margin:auto;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px}
 footer button:disabled{display:none}footer:has(button:disabled){grid-template-columns:1fr}
@@ -40,9 +41,9 @@ header h1{font-size:18px;font-weight:900}#info{min-height:44px;padding:0 4px;fon
 footer:has(#want:not([hidden])){grid-template-columns:1fr 1fr}
 #body p{margin:10px 0 0}#body p a{display:inline-block}
 
-.soba{--c:#4d3527}
-.robot{--c:#0b5d63}
-.otoshidama{--c:#b52a1c}
-.nichigin{--c:#1f3d36}
-.menzei{--c:#5a2a4a}
+.tsuki{--c:#0b5d63}
+.neage{--c:#7a3b12}
+.mochi{--c:#b52a1c}
+.hinode{--c:#9a4a12}
+.hawaii{--c:#5a2a4a}
 #take{--c:#22303f}
