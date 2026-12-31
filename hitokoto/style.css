@@ -41,9 +41,8 @@ header h1{font-size:18px;font-weight:900}#info{min-height:44px;padding:0 4px;fon
 footer:has(#want:not([hidden])){grid-template-columns:1fr 1fr}
 #body p{margin:10px 0 0}#body p a{display:inline-block}
 
-.tsuki{--c:#0b5d63}
-.neage{--c:#7a3b12}
-.mochi{--c:#b52a1c}
-.hinode{--c:#9a4a12}
-.hawaii{--c:#5a2a4a}
+.kane{--c:#3b2a63}
+.osechi{--c:#b52a1c}
+.kabuka{--c:#7a3b12}
+.sentaku{--c:#0b5d63}
 #take{--c:#22303f}
