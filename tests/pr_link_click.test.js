@@ -9,7 +9,7 @@ const { planEventCount } = require("../js/analytics_path.js");
 const { startPrLinkClick, handlePrLinkClick, resetPrLinkClickForTest } = require("../js/pr_link_click.js");
 
 // テスト用の仮の送り先（実際のサイトコードではない）
-const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: "test-site.goatcounter.com", ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" };
+const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: "test-site.goatcounter.com", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" };
 
 /**
  * にせのブラウザを作る（作った画像を record.images に記録する）。
@@ -22,7 +22,7 @@ function makeBrowser(overrides) {
   return {
     record: record,
     location: Object.assign({
-      protocol: "https:", hostname: "yu-ceo.github.io", pathname: "/diary/entry.html", search: "?date=2026-12-02", hash: ""
+      protocol: "https:", hostname: "yu-ceo.pages.dev", pathname: "/diary/entry.html", search: "?date=2026-12-02", hash: ""
     }, settings.location),
     document: {
       referrer: "https://www.tiktok.com/@someone/video/1?secret=x",
@@ -116,7 +116,7 @@ test("AC-15：計測の処理が例外になっても、例外は外に出ない
 });
 
 test("planEventCount：イベント名は英小文字・数字・ハイフンだけ。送り先は設定のホストに固定", function () {
-  const page = { protocol: "https:", hostname: "yu-ceo.github.io", pathname: "/", search: "", referrer: "", randomValue: "a1" };
+  const page = { protocol: "https:", hostname: "yu-ceo.pages.dev", pathname: "/", search: "", referrer: "", randomValue: "a1" };
   assert.strictEqual(planEventCount(TEST_CONFIG, page, "pr-book-01").url, "https://test-site.goatcounter.com/count?p=pr-book-01&e=true&rnd=a1");
   ["PR-x", "pr x", "pr/x", "", "-x", "a".repeat(41), undefined, 5].forEach(function (name) {
     assert.strictEqual(planEventCount(TEST_CONFIG, page, name).send, false, String(name));

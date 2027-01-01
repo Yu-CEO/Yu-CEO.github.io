@@ -2,7 +2,7 @@
 
 TikTok・LINEから来た人が、Yuの自己紹介と無料ツールの一覧を1ページで見て、使いたいツールへ移動するための入口ページです。
 AI役員との毎日の会議を短くまとめた「経営会議の日記」（`/diary/`）も読めます。
-公開先：https://yu-ceo.github.io/ （リポジトリ `Yu-CEO.github.io`）
+公開先：https://yu-ceo.pages.dev/ （リポジトリ `Yu-CEO.github.io`）
 
 ## できること
 - 入口は製品ページ風に、1場面1メッセージで上から ①最初の画面（運営者の1行・大見出し「会社員が、AI役員と会社を作ってる。」・一番大きいボタン「今日の1枚を塗る（写真なし）」・大きなアバター） ②今日の1枚（指で塗れる絵） ③ぬりえシアター（大きな3語＋「送られないもの」の3項目・画面写真・枠のボタン） ④AI役員（会議で実際に出た発言） ⑤夜の一言（決めるのは、人間のYuだけ） ⑥経営会議の日記（本数・最新1件・前の3件） ⑦無料の道具（画像の大きいカード） ⑧LINE ⑨Yuの道具箱（PR・0件なら隠す） ⑩感想・仕事の相談 ⑪注意書き（TikTok・English のリンクつき）。上のバーはすりガラスで「塗る・道具・日記」へ移れる。動きは「ふわっと出る」と「アバターが少し大きくなる」の2つだけ（動きを減らす設定・JS が動かないときは全部最初から見える）。仕様は `docs/requirements_apple.md`。画用紙と墨の配色で、日記・お問い合わせのページも同じ配色
@@ -54,7 +54,7 @@ AI役員との毎日の会議を短くまとめた「経営会議の日記」（
 
 ページ別の閲覧数と、どのサイトから来たか（参照元）を知るために使う。外部のスクリプトは読み込まず、同じサイトのJS（`js/analytics_*.js`）が 1×1 の画像の読み込みで1回だけ送る（GoatCounter の公式ドキュメント「Tracking pixel」の `/count`）。
 - **送るもの**：ページの場所（`p`。`#` 以降とクエリは送らない。日記1件だけ `?date=YYYY-MM-DD` の形の日付を付ける）・参照元のサイト名だけ（`r`。例 `https://www.tiktok.com`。パス・クエリは送らない）・キャッシュ回避の乱数（`rnd`）。画面の大きさ・題名・入力内容・Cookie は送らない
-- **送らないとき**：`ANALYTICS_ENABLED` が `false`／`ANALYTICS_HOST` が空や形の違う値（コンソールに直し方が出る）／公開サイト（`https://yu-ceo.github.io`）以外で開いたとき（手元のサーバー・`file://`）／ブラウザが「トラッキングしない」（`doNotTrack` が `"1"`・`globalPrivacyControl` が `true`）／JavaScript が無効
+- **送らないとき**：`ANALYTICS_ENABLED` が `false`／`ANALYTICS_HOST` が空や形の違う値（コンソールに直し方が出る）／公開サイト（`https://yu-ceo.pages.dev`）以外で開いたとき（手元のサーバー・`file://`）／ブラウザが「トラッキングしない」（`doNotTrack` が `"1"`・`globalPrivacyControl` が `true`）／JavaScript が無効
 - **止め方**：`js/site_config.js` の `ANALYTICS_ENABLED` を `false` にする（JSを消さなくてよい）
 - **始め方**（サイトコードが決まったら）：
   1. `js/site_config.js` の `ANALYTICS_HOST` に `サイトコード.goatcounter.com` を書く（`https://` は書かない。英小文字・数字・ハイフンだけ）
@@ -71,7 +71,7 @@ URL を LINE・X などに貼ったときの画像と説明（共有カード）
 - **共有カードの画像**：`assets/og/og_default.png`（1200×630・300KB 以内・写真の情報なし）。差し替えるときは同じファイル名で置き換える。LINE・X などは前の画像をしばらく覚えている（キャッシュ）ので、すぐには変わらないことがある
 - **robots.txt**：固定（何も禁止せず、sitemap の場所を書くだけ）。ドメイン全体（シミュレーターを含む）に効く
 - **sitemap.xml**：リポジトリには置かない。公開（CI の deploy）のたびに `tools/build_sitemap.js` が `diary/entries/index.json` から作る（入口・日記の一覧・日記1件・シミュレーター・動画診断・為替の学習ツール）。日記を足せば手で直さなくてよい。`index.json` に形の違う日付があると作れず、公開されない
-- **Search Console**：入口の `<head>` の `google-site-verification` の meta は所有権の確認に使う。**消さない**（消すと確認が外れる）。sitemap は Search Console に `https://yu-ceo.github.io/sitemap.xml` を送る
+- **Search Console**：入口の `<head>` の `google-site-verification` の meta は所有権の確認に使う。**消さない**（消すと確認が外れる）。sitemap は Search Console に `https://yu-ceo.pages.dev/sitemap.xml` を送る
 
 ## 日記の自動公開（`tools/diary_publish.js`）
 その日の日記（と図。3版目は2枚まで）だけを、手元のチェック → 確認担当の確認 → push の順で公開する。**運営者の確認は挟まない**（運営者決定 2026-11-16）。どこか1つでも FAIL なら公開しない。

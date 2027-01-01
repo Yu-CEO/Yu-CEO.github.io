@@ -13,7 +13,7 @@ const { SITE_CONFIG } = require("../js/site_config.js");
 
 // テスト用の仮の送り先（実際のサイトコードではない）
 const TEST_HOST = "test-site.goatcounter.com";
-const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: TEST_HOST, ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" };
+const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: TEST_HOST, ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" };
 
 /**
  * 公開サイトの入口を開いたときのページの情報を作る（変えたい項目だけを上書きする）。
@@ -22,7 +22,7 @@ const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: TEST_HOST, ANALYT
  */
 function makePage(overrides) {
   return Object.assign({
-    protocol: "https:", hostname: "yu-ceo.github.io", pathname: "/", search: "", referrer: "",
+    protocol: "https:", hostname: "yu-ceo.pages.dev", pathname: "/", search: "", referrer: "",
     doNotTrack: undefined, globalPrivacyControl: undefined, randomValue: "abc123"
   }, overrides);
 }
@@ -54,7 +54,7 @@ function makeFakeBrowser(locationValues) {
   };
   return {
     record: record,
-    location: Object.assign({ protocol: "https:", hostname: "yu-ceo.github.io", pathname: "/", search: "", hash: "" }, locationValues),
+    location: Object.assign({ protocol: "https:", hostname: "yu-ceo.pages.dev", pathname: "/", search: "", hash: "" }, locationValues),
     document: fakeDocument,
     navigator: {},
     console: { warn: function (text) { record.warnings.push(text); } }
@@ -171,5 +171,5 @@ test("2-4：設定の送り先は、空か決まった形のサイトコード�
   const host = SITE_CONFIG.ANALYTICS_HOST;
   assert.ok(host === "" || isValidAnalyticsHost(host), "ANALYTICS_HOST の形が正しくありません");
   assert.strictEqual(typeof SITE_CONFIG.ANALYTICS_ENABLED, "boolean");
-  assert.strictEqual(SITE_CONFIG.ANALYTICS_PUBLIC_HOST, "yu-ceo.github.io");
+  assert.strictEqual(SITE_CONFIG.ANALYTICS_PUBLIC_HOST, "yu-ceo.pages.dev");
 });

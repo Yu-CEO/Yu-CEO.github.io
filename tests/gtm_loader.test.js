@@ -7,8 +7,8 @@ const assert = require("node:assert");
 const { planGtm, startGtm } = require("../js/gtm_loader.js");
 const { SITE_CONFIG } = require("../js/site_config.js");
 
-const CONFIG = { ANALYTICS_ENABLED: true, GTM_ID: "GTM-ABCD12", ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" };
-const PUBLIC_PAGE = { protocol: "https:", hostname: "yu-ceo.github.io" };
+const CONFIG = { ANALYTICS_ENABLED: true, GTM_ID: "GTM-ABCD12", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" };
+const PUBLIC_PAGE = { protocol: "https:", hostname: "yu-ceo.pages.dev" };
 
 test("2-10：公開サイトで開いたときだけ、GTM の公式の場所を読み込む", function () {
   assert.strictEqual(planGtm(CONFIG, PUBLIC_PAGE), "https://www.googletagmanager.com/gtm.js?id=GTM-ABCD12");

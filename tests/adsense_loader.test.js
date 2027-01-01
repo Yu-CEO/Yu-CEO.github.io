@@ -9,8 +9,8 @@ const path = require("node:path");
 const { planAdsense, startAdsense } = require("../js/adsense_loader.js");
 const { SITE_CONFIG } = require("../js/site_config.js");
 
-const CONFIG = { ADSENSE_CLIENT: "ca-pub-1234567890123456", ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" };
-const PUBLIC_PAGE = { protocol: "https:", hostname: "yu-ceo.github.io" };
+const CONFIG = { ADSENSE_CLIENT: "ca-pub-1234567890123456", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" };
+const PUBLIC_PAGE = { protocol: "https:", hostname: "yu-ceo.pages.dev" };
 const PAGE_FILES = ["index.html", "diary/index.html", "diary/entry.html"];
 const PORTAL_FOLDER = path.join(__dirname, "..");
 

@@ -97,23 +97,17 @@ jobs:
       # sitemap.xml はリポジトリに置かず、ここで diary/entries/index.json から作る（tools/build_sitemap.js。日付の形が違えば失敗して公開しない）
       - name: 公開するファイルをまとめる
         run: |
-          mkdir _site
-          cp index.html contact.html robots.txt _site/
-          cp ads.txt _site/
-          for dir in css js diary assets images nurie en lab hitokoto; do
-            if [ -d "$dir" ]; then cp -r "$dir" _site/; fi
-          done
-          node tools/build_sitemap.js _site
-          # ページごとに CSS を1つ・JS を2つ（表示用・アクセス解析用）にまとめ、_site の HTML の読み込みを書き換える（通信の回数を減らして軽くする）
-          # リポジトリの css/・js/ は機能ごとに分けたまま。読み込むファイルが見つからなければ失敗して公開しない
-          node tools/build_bundle.js _site
+          # 本物のサイト（Cloudflare）と同じ作り方で組み立てて、失敗しないことを確かめる
+          bash tools/build_site.sh _site
+          # 前の住所（github.io）に置くのは、新しい住所へ送るページだけ
+          node tools/build_redirect.js _site _redirect
           # 何を公開するかをログに残す（確認用）
-          find _site -type f | sort
+          find _redirect -type f | sort
 
       # まとめたファイルを GitHub Pages 用に預ける
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: _redirect
 
   # build で預けたファイルを GitHub Pages に公開するジョブ
   deploy:

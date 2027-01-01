@@ -12,7 +12,7 @@ const { chooseEntryDescription, updateEntryPageMeta } = require("../js/diary_pag
 const { createFakeElement } = require("./helpers/fake_dom.js");
 
 const PORTAL = path.join(__dirname, "..");
-const SITE_URL = "https://yu-ceo.github.io/";
+const SITE_URL = "https://yu-ceo.pages.dev/";
 const PAGE_FILES = ["index.html", "diary/index.html", "diary/entry.html"];
 // 1つずつ必ずある meta（name か property の値）
 const REQUIRED_META = [
@@ -137,7 +137,7 @@ test("2-8-5・AC-10：google-site-verification は入口にだけ1つあり、�
 
 test("2-8-6・AC-7：robots.txt は決まった内容で、sitemap の場所を指す", function () {
   const robots = fs.readFileSync(path.join(PORTAL, "robots.txt"), "utf8");
-  assert.strictEqual(robots, "User-agent: *\nAllow: /\nSitemap: https://yu-ceo.github.io/sitemap.xml\n");
+  assert.strictEqual(robots, "User-agent: *\nAllow: /\nSitemap: https://yu-ceo.pages.dev/sitemap.xml\n");
 });
 
 test("2-8-8・AC-5：日記を表示できたら description をその日の summary にし、noindex は付けない", function () {

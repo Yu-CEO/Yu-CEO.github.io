@@ -29,8 +29,8 @@ function gtmTrackingRefused(privacy) {
  * @param {{ ANALYTICS_ENABLED: boolean, GTM_ID: string, ANALYTICS_PUBLIC_HOST: string }} config site_config.js の設定
  * @param {{ protocol: string, hostname: string, doNotTrack: (string|null|undefined), globalPrivacyControl: (boolean|undefined) }} page ページとブラウザの情報
  * @returns {(string|null)} 読み込むURL か null
- * @example planGtm({ ANALYTICS_ENABLED: true, GTM_ID: "GTM-ABCD", ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" },
- *   { protocol: "https:", hostname: "yu-ceo.github.io" }) // "https://www.googletagmanager.com/gtm.js?id=GTM-ABCD"
+ * @example planGtm({ ANALYTICS_ENABLED: true, GTM_ID: "GTM-ABCD", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" },
+ *   { protocol: "https:", hostname: "yu-ceo.pages.dev" }) // "https://www.googletagmanager.com/gtm.js?id=GTM-ABCD"
  */
 function planGtm(config, page) {
   if (!config || config.ANALYTICS_ENABLED !== true) {

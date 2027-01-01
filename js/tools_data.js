@@ -21,7 +21,7 @@ const TOOLS_DATA = [
   {
     name: "人に言える一言",
     description: "会って話すときに、そのまま言える一言を5つ。短い動画と出典つき。話は毎日入れかわります",
-    url: "https://yu-ceo.github.io/hitokoto/",
+    url: "https://yu-ceo.pages.dev/hitokoto/",
     status: "公開中",
     image: "assets/tool_hitokoto.jpg",
     imageAlt: "人に言える一言の最初の画面"
@@ -45,7 +45,7 @@ const TOOLS_DATA = [
   {
     name: "ぬりえシアター",
     description: "写真が、色の入っていく動画になります",
-    url: "https://yu-ceo.github.io/nurie/",
+    url: "https://yu-ceo.pages.dev/nurie/",
     status: "公開中",
     image: "assets/tool_nurie.jpg",
     imageAlt: "ぬりえシアターの最初の画面"
@@ -77,7 +77,7 @@ const TOOLS_DATA = [
   {
     name: "推理ロボをだませ！（試作）",
     description: "自分のことを3つ書いて1つだけウソ。ロボが見抜けなかったら勝ちです。書いた文はどこにも送りません",
-    url: "https://yu-ceo.github.io/lab/damase-robo/",
+    url: "https://yu-ceo.pages.dev/lab/damase-robo/",
     status: "試作",
     image: "assets/tool_lab_damase_robo.jpg",
     imageAlt: "推理ロボをだませ！の最初の画面（あなた VS 推理ロボ）"
@@ -85,7 +85,7 @@ const TOOLS_DATA = [
   {
     name: "AIのウソ探偵（試作）",
     description: "3つの文から、わざと混ぜた1つのまちがいを見抜く練習クイズです",
-    url: "https://yu-ceo.github.io/lab/uso-tantei/",
+    url: "https://yu-ceo.pages.dev/lab/uso-tantei/",
     status: "試作",
     image: "assets/tool_lab_uso_tantei.jpg",
     imageAlt: "AIのウソ探偵の最初の画面"
@@ -93,7 +93,7 @@ const TOOLS_DATA = [
   {
     name: "きのうの日本、なに調べた？（試作）",
     description: "ある日、ネットの百科事典で急に読まれたものを4枚のカードから当てるクイズです",
-    url: "https://yu-ceo.github.io/lab/kinou-no-nihon/",
+    url: "https://yu-ceo.pages.dev/lab/kinou-no-nihon/",
     status: "試作",
     image: "assets/tool_lab_kinou_no_nihon.jpg",
     imageAlt: "きのうの日本、なに調べた？の最初の画面"

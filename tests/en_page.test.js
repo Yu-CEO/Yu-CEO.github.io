@@ -30,10 +30,10 @@ function visibleText(html) {
 
 test("AC-20：英語版は lang=en で、canonical は英語版自身。alternate は ja・en・x-default の3つで、x-default は日本語版", function () {
   assert.ok(EN_HTML.includes('<html lang="en">'));
-  assert.ok(EN_HTML.includes('<link rel="canonical" href="https://yu-ceo.github.io/en/">'));
-  assert.ok(EN_HTML.includes('<link rel="alternate" hreflang="ja" href="https://yu-ceo.github.io/">'));
-  assert.ok(EN_HTML.includes('<link rel="alternate" hreflang="en" href="https://yu-ceo.github.io/en/">'));
-  assert.ok(EN_HTML.includes('<link rel="alternate" hreflang="x-default" href="https://yu-ceo.github.io/">'));
+  assert.ok(EN_HTML.includes('<link rel="canonical" href="https://yu-ceo.pages.dev/en/">'));
+  assert.ok(EN_HTML.includes('<link rel="alternate" hreflang="ja" href="https://yu-ceo.pages.dev/">'));
+  assert.ok(EN_HTML.includes('<link rel="alternate" hreflang="en" href="https://yu-ceo.pages.dev/en/">'));
+  assert.ok(EN_HTML.includes('<link rel="alternate" hreflang="x-default" href="https://yu-ceo.pages.dev/">'));
 });
 
 test("AC-18：英語版の上の帯の「日本語」は日本語版（../）へのリンクで、hreflang と lang がついている", function () {
@@ -45,7 +45,7 @@ test("AC-25：共有カード（og:title・og:description・og:url）が英語�
   for (const match of EN_HTML.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)">/g)) {
     meta[match[1]] = match[2];
   }
-  assert.strictEqual(meta["og:url"], "https://yu-ceo.github.io/en/");
+  assert.strictEqual(meta["og:url"], "https://yu-ceo.pages.dev/en/");
   ["og:title", "og:description", "og:image:alt", "description"].forEach(function (key) {
     assert.ok(meta[key] && !JAPANESE_CHARACTERS.test(meta[key]), key);
   });

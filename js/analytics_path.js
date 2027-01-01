@@ -141,7 +141,7 @@ function isTrackingRefused(privacy) {
  * @param {{ protocol: string, hostname: string, pathname: string, search: string, referrer: string,
  *   doNotTrack: (string|null|undefined), globalPrivacyControl: (boolean|undefined), randomValue: string }} page ページとブラウザの情報
  * @returns {{ send: boolean, url: string, warning: string }} 送るか・送信用URL（送らないときは ""）・コンソールに出す文（無ければ ""）
- * @example planPageView(config, { protocol: "https:", hostname: "yu-ceo.github.io", pathname: "/", search: "", referrer: "", randomValue: "a1" })
+ * @example planPageView(config, { protocol: "https:", hostname: "yu-ceo.pages.dev", pathname: "/", search: "", referrer: "", randomValue: "a1" })
  */
 function planPageView(config, page) {
   const skip = { send: false, url: "", warning: "" };

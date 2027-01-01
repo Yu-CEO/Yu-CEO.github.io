@@ -22,35 +22,30 @@ function readLocations(xml) {
   });
 }
 
-test("AC-8：日付の一覧から、入口・英語版の入口・一覧・日記1件・シミュレーター・動画診断・為替の学習ツールの URL と lastmod を作る", function () {
+test("AC-8：日付の一覧から、入口・英語版の入口・一覧・日記1件の URL と lastmod を作る", function () {
   const xml = buildSitemapXml(["2026-11-14", "2026-11-15"]);
   assert.ok(xml.startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"));
   assert.deepStrictEqual(readLocations(xml), [
-    "https://yu-ceo.github.io/",
-    "https://yu-ceo.github.io/en/",
-    "https://yu-ceo.github.io/diary/",
-    "https://yu-ceo.github.io/contact.html",
-    "https://yu-ceo.github.io/hitokoto/",
-    "https://yu-ceo.github.io/diary/entry.html?date=2026-11-14",
-    "https://yu-ceo.github.io/diary/entry.html?date=2026-11-15",
-    "https://yu-ceo.github.io/okane-simulator/",
-    "https://yu-ceo.github.io/video-check/",
-    "https://yu-ceo.github.io/fx-simulator/"
+    "https://yu-ceo.pages.dev/",
+    "https://yu-ceo.pages.dev/en/",
+    "https://yu-ceo.pages.dev/diary/",
+    "https://yu-ceo.pages.dev/contact.html",
+    "https://yu-ceo.pages.dev/hitokoto/",
+    "https://yu-ceo.pages.dev/diary/entry.html?date=2026-11-14",
+    "https://yu-ceo.pages.dev/diary/entry.html?date=2026-11-15"
   ]);
   // 入口と一覧は一番新しい日記の日付、日記1件はその日付、シミュレーター・動画診断・為替の学習ツールは書かない
-  assert.ok(xml.includes("<loc>https://yu-ceo.github.io/</loc><lastmod>2026-11-15</lastmod>"));
-  assert.ok(xml.includes("<loc>https://yu-ceo.github.io/diary/entry.html?date=2026-11-14</loc><lastmod>2026-11-14</lastmod>"));
-  assert.ok(xml.includes("<loc>https://yu-ceo.github.io/video-check/</loc></url>"));
-  assert.ok(xml.includes("<loc>https://yu-ceo.github.io/fx-simulator/</loc></url>"));
-  assert.ok(xml.includes("<loc>https://yu-ceo.github.io/okane-simulator/</loc></url>"));
+  assert.ok(xml.includes("<loc>https://yu-ceo.pages.dev/</loc><lastmod>2026-11-15</lastmod>"));
+  assert.ok(xml.includes("<loc>https://yu-ceo.pages.dev/diary/entry.html?date=2026-11-14</loc><lastmod>2026-11-14</lastmod>"));
+  assert.ok(!xml.includes("github.io"), "別の住所のページは載せない");
   // 問い合わせページは日付を持たない
-  assert.ok(xml.includes("<loc>https://yu-ceo.github.io/contact.html</loc></url>"));
+  assert.ok(xml.includes("<loc>https://yu-ceo.pages.dev/contact.html</loc></url>"));
   assert.ok(!/changefreq|priority/.test(xml));
 });
 
-test("日付が0件でも、入口・一覧・問い合わせ・シミュレーター・動画診断・為替の学習ツール・人に言える一言の8件（英語版の入口を含む）で作る", function () {
+test("日付が0件でも、入口・一覧・問い合わせ・人に言える一言の5件（英語版の入口を含む）で作る", function () {
   const xml = buildSitemapXml([]);
-  assert.strictEqual(readLocations(xml).length, 8);
+  assert.strictEqual(readLocations(xml).length, 5);
   assert.ok(!xml.includes("<lastmod>"));
 });
 
@@ -61,13 +56,13 @@ test("AC-11：形の違う日付・配列でない一覧は、どの値かを日
   assert.throws(function () { buildSitemapXml({}); }, /配列ではありません/);
 });
 
-test("AC-8：実際の index.json から作ると、日付の数＋8件になり、書き出したファイルも同じ中身", function () {
+test("AC-8：実際の index.json から作ると、日付の数＋5件になり、書き出したファイルも同じ中身", function () {
   const dates = JSON.parse(fs.readFileSync(REAL_INDEX, "utf8"));
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "sitemap-"));
   try {
     const outputFile = writeSitemap(folder);
     const xml = fs.readFileSync(outputFile, "utf8");
-    assert.strictEqual(readLocations(xml).length, dates.length + 8);
+    assert.strictEqual(readLocations(xml).length, dates.length + 5);
     assert.strictEqual(xml, buildSitemapXml(dates));
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
@@ -77,7 +72,7 @@ test("AC-8：実際の index.json から作ると、日付の数＋8件になり
 test("AC-9：sitemap.xml はリポジトリに置かない（公開の手順で作る）。CI の公開の手順で作り、robots.txt も公開する", function () {
   assert.ok(!fs.existsSync(path.join(__dirname, "..", "sitemap.xml")));
   const ci = fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "ci.yml"), "utf8");
-  assert.ok(ci.includes("node tools/build_sitemap.js _site"));
-  assert.ok(ci.includes("cp index.html contact.html robots.txt _site/"));
-  assert.ok(ci.includes("cp ads.txt _site/"), "ads.txt（AdSense）を公開していません");
+  assert.ok(ci.includes("bash tools/build_site.sh _site"));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../tools/build_site.sh"), "utf8").includes('node tools/build_sitemap.js "$OUT"'));
+  assert.match(fs.readFileSync(path.join(__dirname, "../tools/build_site.sh"), "utf8"), /^cp index\.html contact\.html 404\.html robots\.txt ads\.txt /m, "robots.txt か ads.txt（AdSense）を公開していません");
 });

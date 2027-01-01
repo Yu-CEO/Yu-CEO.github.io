@@ -160,10 +160,10 @@ test("AC-5：「準備中」の行には「準備中」と出て、リンクも�
 
 test("「試作」の行は開けるリンクで、矢印と「試作・開発は止めました」の印が出る（2026-12-26 追加）", function () {
   const area = setUpFakeDocument();
-  showToolList("tool-list", [Object.assign(makePublishedTool(), { status: "試作", url: "https://yu-ceo.github.io/lab/damase-robo/" })]);
+  showToolList("tool-list", [Object.assign(makePublishedTool(), { status: "試作", url: "https://yu-ceo.pages.dev/lab/damase-robo/" })]);
   const row = getRows(area)[0].children[0];
   assert.strictEqual(row.tagName, "a");
-  assert.strictEqual(row.href, "https://yu-ceo.github.io/lab/damase-robo/");
+  assert.strictEqual(row.href, "https://yu-ceo.pages.dev/lab/damase-robo/");
   assert.strictEqual(findByClass(row, "tl-status").textContent, "試作・開発は止めました");
   assert.strictEqual(findByClass(row, "tl-arrow").textContent, "↗");
 });

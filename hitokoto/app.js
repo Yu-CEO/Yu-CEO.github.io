@@ -1,6 +1,6 @@
 // 「人に言える一言」：1画面に1話。上の見出しか横スワイプで替える（CEO用ページと同じ動き）
 const $ = s => document.querySelector(s), main = $('#main'), play = $('#play'), love = $('#love'), more = $('#more'), want = $('#want');
-const cards = [...main.children], tabs = [...$('#nav').children], T = cards.slice(0, -1), LAST = T.length, HOME = 'https://yu-ceo.github.io/hitokoto/';
+const cards = [...main.children], tabs = [...$('#nav').children], T = cards.slice(0, -1), LAST = T.length, HOME = 'https://yu-ceo.pages.dev/hitokoto/';
 let now = 0, liked = [];
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -61,7 +61,7 @@ $('#sheet').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.c
 // 「また見たい」：公開サイトで押したときだけ数を送る（名前は送らない）
 const thank = () => { want.disabled = true; want.textContent = 'ありがとう ✓'; };
 if (read('hitokoto-want') === '1') thank();
-want.onclick = () => { if (location.hostname === 'yu-ceo.github.io') new Image().src = 'https://yuceo.goatcounter.com/count?p=hitokoto-want&e=true&rnd=' + Math.random().toString(36).slice(2); write('hitokoto-want', '1'); thank(); };
+want.onclick = () => { if (location.hostname === 'yu-ceo.pages.dev') new Image().src = 'https://yuceo.goatcounter.com/count?p=hitokoto-want&e=true&rnd=' + Math.random().toString(36).slice(2); write('hitokoto-want', '1'); thank(); };
 
 // X のリンクから来た人はその話から。前に選んだ人が一覧を開いたら「話す」から
 paint();

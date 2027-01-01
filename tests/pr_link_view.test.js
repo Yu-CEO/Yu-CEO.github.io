@@ -17,7 +17,7 @@ const ENTRY = {
   linkName: "rakuten-item-01", kind: "used", name: "テスト商品", note: "ふだんから使っています。",
   asp: "a8", destination: "楽天市場", tag: A8_TAG
 };
-const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: "test-site.goatcounter.com", ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" };
+const TEST_CONFIG = { ANALYTICS_ENABLED: true, ANALYTICS_HOST: "test-site.goatcounter.com", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" };
 
 // 紹介の枠の見た目を左右する、広告ブロックに消されやすい言葉（AC-16）
 const BLOCKED_WORDS = ["ad", "ads", "adv", "banner", "sponsor"];
@@ -79,7 +79,7 @@ function makeParts(data, scheduled) {
     aspList: ASP_LIST,
     config: TEST_CONFIG,
     environment: {
-      location: { protocol: "https:", hostname: "yu-ceo.github.io", pathname: "/diary/entry.html", search: "" },
+      location: { protocol: "https:", hostname: "yu-ceo.pages.dev", pathname: "/diary/entry.html", search: "" },
       document: { referrer: "", createElement: function () { return { src: "" }; } },
       navigator: {},
       setTimeout: function (action, delayMs) { scheduled.push({ action: action, delayMs: delayMs }); }

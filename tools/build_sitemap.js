@@ -9,14 +9,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const SITE_URL = "https://yu-ceo.github.io/";
+const SITE_URL = "https://yu-ceo.pages.dev/";
 // 問い合わせページ（日付は持たないので lastmod は書かない）
 const CONTACT_URL = SITE_URL + "contact.html";
-// 入口と同じホストにある、別のリポジトリのページ（日付は分からないので lastmod は書かない）
+// 人に言える一言（日付は書かない）
 const HITOKOTO_URL = SITE_URL + "hitokoto/";
-const SIMULATOR_URL = SITE_URL + "okane-simulator/";
-const VIDEO_CHECK_URL = SITE_URL + "video-check/";
-const FX_SIMULATOR_URL = SITE_URL + "fx-simulator/";
 const DIARY_INDEX_FILE = path.join(__dirname, "..", "diary", "entries", "index.json");
 const SITEMAP_FILE_NAME = "sitemap.xml";
 // 載せてよい日付の形（YYYY-MM-DD）。ほかの値はURLに入れず、失敗にする
@@ -29,7 +26,7 @@ const XML_SPECIAL_CHARACTERS = /[&<>"']/;
  * @param {string} location ページの URL
  * @param {string} lastModified 最後に変わった日（YYYY-MM-DD。書かないときは ""）
  * @returns {string} <url>…</url> の文字
- * @example buildUrlElement("https://yu-ceo.github.io/", "2026-11-16")
+ * @example buildUrlElement("https://yu-ceo.pages.dev/", "2026-11-16")
  */
 function buildUrlElement(location, lastModified) {
   if (XML_SPECIAL_CHARACTERS.test(location)) {
@@ -61,7 +58,7 @@ function checkSitemapDates(dates) {
 }
 
 /**
- * 日付の一覧から sitemap.xml の中身を作る。載せるのは入口・英語版の入口（/en/）・日記の一覧・問い合わせページ・日記1件（日付の数）・シミュレーター・動画診断・為替の学習ツール。
+ * 日付の一覧から sitemap.xml の中身を作る。載せるのは入口・英語版の入口（/en/）・日記の一覧・問い合わせページ・日記1件（日付の数）。別の住所（github.io）に残る道具は、sitemap の決まりで載せられない。
  * 入口と一覧の lastmod は一番新しい日記の日付、日記1件はその日付。日記が0件なら入口と一覧の lastmod は書かない。
  * @param {string[]} dates 公開している日記の日付
  * @returns {string} sitemap.xml の中身（UTF-8 の XML）
@@ -80,9 +77,6 @@ function buildSitemapXml(dates) {
   checked.forEach(function (date) {
     elements.push(buildUrlElement(SITE_URL + "diary/entry.html?date=" + date, date));
   });
-  elements.push(buildUrlElement(SIMULATOR_URL, ""));
-  elements.push(buildUrlElement(VIDEO_CHECK_URL, ""));
-  elements.push(buildUrlElement(FX_SIMULATOR_URL, ""));
   return [
     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
     "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">",

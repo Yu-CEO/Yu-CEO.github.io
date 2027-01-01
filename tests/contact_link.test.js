@@ -99,8 +99,8 @@ test("AC-16：contact.html に、投資の助言になる言い回しが無い",
 
 test("2-3：contact.html に canonical・description・OGP があり、URL は contact.html を指す", function () {
   const html = readPortalFile("contact.html");
-  assert.ok(html.includes("<link rel=\"canonical\" href=\"https://yu-ceo.github.io/contact.html\">"));
-  assert.ok(html.includes("<meta property=\"og:url\" content=\"https://yu-ceo.github.io/contact.html\">"));
+  assert.ok(html.includes("<link rel=\"canonical\" href=\"https://yu-ceo.pages.dev/contact.html\">"));
+  assert.ok(html.includes("<meta property=\"og:url\" content=\"https://yu-ceo.pages.dev/contact.html\">"));
   assert.strictEqual((html.match(/<title>/g) || []).length, 1);
   assert.ok(/<meta name="description" content="[^"]+">/.test(html));
 });

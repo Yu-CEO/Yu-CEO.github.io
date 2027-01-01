@@ -18,8 +18,8 @@ const ADSENSE_SCRIPT_BASE = "https://pagead2.googlesyndication.com/pagead/js/ads
  * @param {{ ADSENSE_CLIENT: string, ANALYTICS_PUBLIC_HOST: string }} config site_config.js の設定
  * @param {{ protocol: string, hostname: string }} page ページの情報
  * @returns {(string|null)} 読み込むURL か null
- * @example planAdsense({ ADSENSE_CLIENT: "ca-pub-1234567890123456", ANALYTICS_PUBLIC_HOST: "yu-ceo.github.io" },
- *   { protocol: "https:", hostname: "yu-ceo.github.io" }) // "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456"
+ * @example planAdsense({ ADSENSE_CLIENT: "ca-pub-1234567890123456", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" },
+ *   { protocol: "https:", hostname: "yu-ceo.pages.dev" }) // "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456"
  */
 function planAdsense(config, page) {
   if (!config || typeof config.ADSENSE_CLIENT !== "string" || !ADSENSE_CLIENT_PATTERN.test(config.ADSENSE_CLIENT)) {

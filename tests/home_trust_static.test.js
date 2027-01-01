@@ -98,9 +98,9 @@ test("AC-14・AC-19：今回の JS は、ブラウザの言語・地域で別の
 test("AC-18・AC-20：日本語版は lang=ja。上の帯に English のリンク（hreflang・lang つき）と、3つの alternate がある", function () {
   assert.ok(INDEX_HTML.includes('<html lang="ja">'));
   assert.ok(INDEX_HTML.includes('<a class="bar-link bar-lang" href="en/" hreflang="en" lang="en">English</a>'));
-  assert.ok(INDEX_HTML.includes('<link rel="alternate" hreflang="ja" href="https://yu-ceo.github.io/">'));
-  assert.ok(INDEX_HTML.includes('<link rel="alternate" hreflang="en" href="https://yu-ceo.github.io/en/">'));
-  assert.ok(INDEX_HTML.includes('<link rel="alternate" hreflang="x-default" href="https://yu-ceo.github.io/">'));
+  assert.ok(INDEX_HTML.includes('<link rel="alternate" hreflang="ja" href="https://yu-ceo.pages.dev/">'));
+  assert.ok(INDEX_HTML.includes('<link rel="alternate" hreflang="en" href="https://yu-ceo.pages.dev/en/">'));
+  assert.ok(INDEX_HTML.includes('<link rel="alternate" hreflang="x-default" href="https://yu-ceo.pages.dev/">'));
 });
 
 test("AC-29・AC-30：日本語の画面の文言に、すすめる言葉・あおる言葉が無い", function () {

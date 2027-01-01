@@ -10,7 +10,7 @@ const path = require("node:path");
 const { TOOLS_DATA } = require("../js/tools_data.js");
 
 const ROOT = path.join(__dirname, "..");
-const SITE = "https://yu-ceo.github.io/";
+const SITE = "https://yu-ceo.pages.dev/";
 
 // 1画面の部分だけを取り出す
 function readLaunch(file) {
@@ -52,7 +52,8 @@ test("最初の1画面：英語版は日本語版と同じ道具が同じ順に�
 
 test("最初の1画面：同じサイトの中のリンク先が実在する", function () {
   readTargets("index.html").forEach(function (target) {
-    const isOtherRepository = readLaunch("index.html").includes('href="' + SITE + target + '"');
+    // 別のリポジトリの道具は、前の住所（github.io）に残っている
+    const isOtherRepository = target.startsWith("https://yu-ceo.github.io/");
     assert.ok(isOtherRepository || fs.existsSync(path.join(ROOT, target, "index.html")), target);
   });
 });
