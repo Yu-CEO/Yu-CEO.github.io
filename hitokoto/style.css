@@ -46,11 +46,10 @@ footer:has(#want:not([hidden])){grid-template-columns:1fr 1fr}
 #buy{display:grid;place-content:center;text-align:center;min-height:54px;border-radius:27px;background:#ffd640;color:#1d1714;font-size:18px;font-weight:900;line-height:1.2;text-decoration:none}#buy small{font-size:11px;font-weight:700}
 footer:has(#buy:not([hidden])){grid-template-columns:2fr 1fr}
 
-.hatsuyume{--c:#27496d}
-.fukubukuro{--c:#8f5a10}
-.nisa{--c:#1f6b4a}
-.kokuren{--c:#1f4a86}
-.amazon{--c:#33307a}
-#shop{--c:#7a2e0e}
-nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+.nekoza{--c:#27406b}
+.shokupan{--c:#8f5a10}
+.dracula{--c:#4b3a94}
+.hanabi{--c:#1f4a86}
+#shop{--c:#2f4858}
+nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 #take{--c:#22303f}
