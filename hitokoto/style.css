@@ -50,6 +50,7 @@ footer:has(#buy:not([hidden])){grid-template-columns:2fr 1fr}
 .fukubukuro{--c:#8f5a10}
 .nisa{--c:#1f6b4a}
 .kokuren{--c:#1f4a86}
+.amazon{--c:#33307a}
 #shop{--c:#7a2e0e}
-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+nav{grid-template-columns:repeat(7,minmax(0,1fr))}
 #take{--c:#22303f}
