@@ -14,6 +14,9 @@ const SITE_URL = "https://yu-ceo.pages.dev/";
 const CONTACT_URL = SITE_URL + "contact.html";
 // 人に言える一言（日付は書かない）
 const HITOKOTO_URL = SITE_URL + "hitokoto/";
+// 無料の道具と日記・運営者の紹介（日付は書かない）
+const DOUGU_URL = SITE_URL + "dougu.html";
+const YU_URL = SITE_URL + "yu.html";
 const DIARY_INDEX_FILE = path.join(__dirname, "..", "diary", "entries", "index.json");
 const SITEMAP_FILE_NAME = "sitemap.xml";
 // 載せてよい日付の形（YYYY-MM-DD）。ほかの値はURLに入れず、失敗にする
@@ -72,7 +75,9 @@ function buildSitemapXml(dates) {
     buildUrlElement(SITE_URL + "en/", ""),
     buildUrlElement(SITE_URL + "diary/", newest),
     buildUrlElement(CONTACT_URL, ""),
-    buildUrlElement(HITOKOTO_URL, "")
+    buildUrlElement(HITOKOTO_URL, ""),
+    buildUrlElement(DOUGU_URL, ""),
+    buildUrlElement(YU_URL, "")
   ];
   checked.forEach(function (date) {
     elements.push(buildUrlElement(SITE_URL + "diary/entry.html?date=" + date, date));

@@ -9,7 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const PORTAL_FOLDER = path.join(__dirname, "..");
-const INDEX_HTML = fs.readFileSync(path.join(PORTAL_FOLDER, "index.html"), "utf8");
+const INDEX_HTML = fs.readFileSync(path.join(PORTAL_FOLDER, "dougu.html"), "utf8");
 const CSS_FOLDER = path.join(PORTAL_FOLDER, "css");
 // css/ の全ファイルの中身を1つにつなげたもの（変数・共通・ヒーローに分けているため）
 const STYLE_CSS = fs.readdirSync(CSS_FOLDER)
@@ -66,7 +66,7 @@ function assertNoExternalLoads(html, fileName) {
 }
 
 test("AC-1：タブの名前・小見出し・見出し・説明が文言どおりで、資格の表記と最初の画面のLINEボタンがない", function () {
-  assert.ok(INDEX_HTML.includes("<title>" + DISPLAY_NAME + "</title>"));
+  assert.ok(INDEX_HTML.includes("<title>無料の道具と日記｜Yu</title>"));
   const text = stripTags(INDEX_HTML);
   // 運営者の1行（2026-12-05 の信頼感の直し。「会社員 Yu｜…」の札は運営者の1行に替わった。表示名はタブの名前・共有カードに残る）
   assert.ok(text.includes("会社員のYuが個人で運営しています。"));
@@ -209,7 +209,7 @@ test("道具箱 AC-3：日記のページは道具箱のファイルを読み込
 });
 
 // アクセス解析（requirements_analytics.md）を入れる3ページ
-const ANALYTICS_PAGE_FILES = ["index.html", "diary/index.html", "diary/entry.html"];
+const ANALYTICS_PAGE_FILES = ["index.html", "dougu.html", "yu.html", "diary/index.html", "diary/entry.html"];
 
 test("アクセス解析 AC-16：3ページの注意書きの最後に、アクセス解析の説明の段落がある", function () {
   const privacyText = "このサイトでは、ページごとの閲覧数と、どのサイトから来たかを知るために、アクセス解析サービス（GoatCounter と、Google タグマネージャー・Google アナリティクス）を使っています。";

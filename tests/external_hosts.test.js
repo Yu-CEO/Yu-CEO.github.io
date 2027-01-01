@@ -16,7 +16,7 @@ const { isValidAnalyticsHost } = require("../js/analytics_path.js");
 const { removeJsComments, findHostsWithLines } = require("./helpers/source_scan.js");
 
 const PORTAL_FOLDER = path.join(__dirname, "..");
-const PAGE_FILES = ["index.html", "diary/index.html", "diary/entry.html"];
+const PAGE_FILES = ["index.html", "dougu.html", "yu.html", "diary/index.html", "diary/entry.html"];
 // 問い合わせページ（contact.html。2026-11-22 追加）。広告を読み込まないので、CSP は PAGE_FILES とは別に確かめる
 const CONTACT_PAGE_FILE = "contact.html";
 const ALL_PAGE_FILES = PAGE_FILES.concat([CONTACT_PAGE_FILE]);
@@ -156,7 +156,7 @@ function readCsp(html) {
 function expectedImageSources(pageFile) {
   let hosts = analyticsHosts();
   // 入口（道具箱）と日記1件のページ（紹介枠）は、ASP のタグの中の計測用画像を置くので、そのホストを含む
-  if (pageFile === "index.html" || pageFile === "diary/entry.html") {
+  if (pageFile === "dougu.html" || pageFile === "diary/entry.html") {
     hosts = hosts.concat(beaconHosts());
   }
   return hosts.map(function (host) { return "https://" + host; }).concat(GTM_IMAGE_SOURCES, ADSENSE_IMAGE_SOURCES).sort();

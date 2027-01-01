@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- yu.html：運営者の紹介と、確かめ方 -->
+<!-- CSP（このページが読み込んでよい場所の制限）。外部は Google タグマネージャー（script・通信・画像）のほかは画像だけ・決まったホストだけ（道具箱の ASP の計測用画像＝js/site_config.js の ASP_LIST の beaconHosts・アクセス解析の送り先）。
+     計測の送り先（js/site_config.js の ANALYTICS_HOST）を変えたら、img-src の https://（そのホスト名）も同じに直す。tests/external_hosts.test.js が一致を確かめる -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googletagservices.com https://adservice.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://yuceo.goatcounter.com https://www.googletagmanager.com https://*.google-analytics.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://csi.gstatic.com https://*.adtrafficquality.google; font-src 'none'; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Google AdSense の所有権の確かめ（公開されてよい値。js/site_config.js の ADSENSE_CLIENT・ads.txt と同じ ID） -->
+<meta name="google-adsense-account" content="ca-pub-4030921387057007">
+<!-- ページの情報を送る範囲：ほかのサイトへ移るときに送るのはサイト名だけ（?date= などを送らない） -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 共有カードと検索用の説明（requirements_seo.md）。画面には出ない。画像・URL は https://yu-ceo.pages.dev/ で始まる絶対URL。 -->
+<meta name="description" content="人見知りの会社員Yuの紹介と、雑談のネタをどう確かめているか。">
+<meta property="og:title" content="Yuについて｜Yu">
+<meta property="og:description" content="人見知りの会社員Yuの紹介と、雑談のネタをどう確かめているか。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yu｜AI仮想会社の社長">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yu-ceo.pages.dev/assets/og/og_default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="夜の部屋でパソコンに向かうYu（AIで作ったアバター）と、『Yu｜AI仮想会社の社長』『AI役員会議で人生を変えにいく、会社員の実録』の文字">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://yu-ceo.pages.dev/yu.html">
+<link rel="canonical" href="https://yu-ceo.pages.dev/yu.html">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 端末の明るい・ダークの設定に従う（サイトに切り替えボタンは置かない）。色の値は css/tokens.css -->
+<meta name="color-scheme" content="light dark">
+<title>Yuについて｜Yu</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/toolbox.css">
+<link rel="stylesheet" href="css/talk_items.css">
+<link rel="stylesheet" href="css/home_sushi.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body class="sushi-page">
+<header class="hs-bar"><a href="./"><img class="yu" src="assets/yu_icon.webp" alt="" width="30" height="30">Yu</a><a href="hitokoto/">雑談ネタ</a><a href="dougu.html">道具と日記</a><a href="yu.html" aria-current="page">Yuについて</a></header>
+<main><article><div class="who"><img class="yu" src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="84" height="84"><h1>Yuについて</h1></div>
+<p>会社員です。人見知りで、ニュースを見る習慣がありません。だから、雑談のネタをAIと一緒に仕入れて、ここに置いています。</p><p>画像はAIで作ったアバターです。顔は出していません。</p>
+<h2>どう確かめているか</h2><div class="steps"><div><h3>出典を読みます</h3><p>役所や会社の発表か、ニュースの記事などで確かめます。</p></div><div><h3>出典をのせます</h3><p>話ごとに、どこで確かめたかを書きます。</p></div><div><h3>まちがいは直します</h3><p>気づいたら、<a href="contact.html">お知らせください</a>。</p></div></div>
+<h2>ほかの場所</h2><div class="tools"><a href="https://note.com/yu_ceo" target="_blank" rel="noopener">note<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="https://www.tiktok.com/@yu_from_l2w" target="_blank" rel="noopener">TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="https://x.com/yu_ceo_l2w" target="_blank" rel="noopener">X<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="contact.html">感想を送る</a></div></article></main>
+<footer class="hs-foot">
+  <p class="hs-links"><a href="yu.html">Yuについて</a><a href="contact.html">感想を送る</a><a href="https://www.tiktok.com/@yu_from_l2w" target="_blank" rel="noopener">TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="https://line.me/ti/g2/AqeWZKfg1cgkoQAFTDayDzp1tNAcG6-nuNjrlg" target="_blank" rel="noopener">LINE<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="en/" hreflang="en" lang="en">English</a></p>
+  <p>Yu（会社員・個人で運営）。文章・絵・声は、AIと一緒に作っています。広告（PR）を含みます。</p>
+  <p>このサイトでは、第三者配信の広告サービス（Google AdSense）を使っています。Google などの広告配信事業者は、Cookie を使って、このサイトやほかのサイトへの過去のアクセスをもとに広告を出すことがあります。パーソナライズ広告は <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google の広告設定<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a> で無効にできます。広告は、ブラウザの「トラッキングしない」の設定に関係なく表示されます。</p>
+  <p>このサイトでは、ページごとの閲覧数と、どのサイトから来たかを知るために、アクセス解析サービス（GoatCounter と、Google タグマネージャー・Google アナリティクス）を使っています。ページを開くと、これらのサービスと通信し、見ているページの場所・来る前のサイト名・IPアドレス・ブラウザの種類などが届きます。Google のサービスは Cookie を使うことがあります。個人を特定する情報は集めません。ブラウザで「トラッキングしない」を設定している場合は計測しません。</p>
+</footer>
+<script src="js/site_config.js" defer></script>
+<script src="js/external_mark.js" defer></script>
+<script src="js/adsense_loader.js" defer></script>
+<script src="js/gtm_loader.js" defer></script>
+<script src="js/analytics_path.js" defer></script>
+<script src="js/analytics_beacon.js" defer></script>
+<script src="js/analytics_main.js" defer></script>
+</body>
+</html>

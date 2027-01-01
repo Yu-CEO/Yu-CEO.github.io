@@ -15,7 +15,7 @@ const { findStylesheets, findScripts, splitScripts, bundleSite, PAGE_FILES } = r
 
 const PORTAL_FOLDER = path.join(__dirname, "..");
 // CI の公開の手順（.github/workflows/ci.yml）で _site にコピーするもののうち、このテストに要るもの
-const COPIED_ITEMS = ["index.html", "contact.html", "css", "js", "diary", "en"];
+const COPIED_ITEMS = ["index.html", "dougu.html", "yu.html", "contact.html", "css", "js", "diary", "en"];
 // まとめたあとの数：CSS は1つ、JS は「表示用」と「アクセス解析用」の2つ
 const EXPECTED_STYLESHEETS = 1;
 const EXPECTED_SCRIPTS = 2;
@@ -150,7 +150,7 @@ test("軽量化：リポジトリの3ページは、すべての script に defe
 });
 
 test("軽量化：Yu の画像は WebP を先に使い（jpg は予備）、幅・高さつきで、下の区画なので後で読み込む", function () {
-  const html = fs.readFileSync(path.join(PORTAL_FOLDER, "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(PORTAL_FOLDER, "dougu.html"), "utf8");
   assert.ok(/<picture[^>]*>\s*<source srcset="assets\/yu\.webp" type="image\/webp">\s*<img [^>]*src="assets\/yu\.jpg"/.test(html));
   const tag = html.match(/<img [^>]*src="assets\/yu\.jpg"[^>]*>/)[0];
   assert.ok(tag.includes('width="787"') && tag.includes('height="1400"') && tag.includes('loading="lazy"'), tag);

@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const PORTAL_FOLDER = path.join(__dirname, "..");
-const PAGES = ["index.html", "en/index.html"];
+const PAGES = ["index.html", "dougu.html", "en/index.html"];
 // 手書きしてはいけない言葉（年の数字と「時点」）
 const FIXED_DATE_WORDS = ["2026", "時点"];
 
@@ -37,6 +37,6 @@ test("AC-9：index.html・en/index.html に「2026」「時点」を含む手書
 });
 
 test("AC-9：日本語版に「売上は、まだ0です」の文が無い", function () {
-  const html = fs.readFileSync(path.join(PORTAL_FOLDER, "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(PORTAL_FOLDER, "dougu.html"), "utf8");
   assert.ok(!html.includes("売上は、まだ0"));
 });

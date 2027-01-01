@@ -12,7 +12,7 @@ const path = require("node:path");
 
 const PORTAL_FOLDER = path.join(__dirname, "..");
 const EN_HTML = fs.readFileSync(path.join(PORTAL_FOLDER, "en", "index.html"), "utf8");
-const JA_HTML = fs.readFileSync(path.join(PORTAL_FOLDER, "index.html"), "utf8");
+const JA_HTML = fs.readFileSync(path.join(PORTAL_FOLDER, "dougu.html"), "utf8");
 const CSP_META = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
 // 英語版の画面の文に使う JS のデータ（英語の表・発言の英訳）
 const ENGLISH_JS_FILES = ["paint_text_en.js", "paint_names_en.js", "officer_quotes_en.js", "main_en.js"];

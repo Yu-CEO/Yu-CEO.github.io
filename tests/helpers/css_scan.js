@@ -9,7 +9,7 @@ const path = require("node:path");
 const PORTAL_FOLDER = path.join(__dirname, "..", "..");
 const CSS_FOLDER = path.join(PORTAL_FOLDER, "css");
 // 対象の5ページ（requirements_hig.md の5章）。nurie/ は対象外
-const PAGE_FILES = ["index.html", "en/index.html", "diary/index.html", "diary/entry.html", "contact.html"];
+const PAGE_FILES = ["index.html", "dougu.html", "yu.html", "en/index.html", "diary/index.html", "diary/entry.html", "contact.html"];
 
 /**
  * css/ の全ファイルの名前と中身（コメントを除いたもの）を返す。

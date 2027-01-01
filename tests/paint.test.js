@@ -74,7 +74,7 @@ test("開くたびの番号は前回と違い、保存できない端末でも�
 });
 
 test("入口の自前のコードは style 属性を書かず、確認用の部品がない", function () {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "dougu.html"), "utf8");
   assert.ok(!/<[a-z][^>]* style=/.test(html));
   assert.ok(!/<style[\s>]/.test(html));
   assert.ok(!/dev-open|v-pal|v-scene/.test(html));

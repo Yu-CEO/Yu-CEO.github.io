@@ -61,7 +61,7 @@ test("AC-2（案B）：contact.html に、仕様 2-3 の 1〜8 の文が全部�
 });
 
 test("AC-1：ホームの締めくくりに、contact.html（同じサイト）への「感想・仕事の相談を送る」ボタンがある", function () {
-  const html = readPortalFile("index.html");
+  const html = readPortalFile("dougu.html");
   assert.ok(/<a class="btn btn-sub" id="end-contact" href="contact\.html">感想・仕事の相談を送る ›<\/a>/.test(html));
   assert.ok(html.indexOf('id="end-contact"') > html.indexOf('id="toolbox"'));
 });

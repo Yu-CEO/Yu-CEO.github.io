@@ -29,8 +29,8 @@ test("おすすめ・順位・値段・写真を載せない", function () {
   assert.ok(!section.includes("<img"));
 });
 
-test("最初の画面のすぐ次にあり、1画面目には広告を置かない", function () {
-  assert.ok(html.indexOf('id="top"') < start && start < html.indexOf('id="today-scene"'));
-  const launch = html.slice(html.indexOf('<section class="launch"'), html.indexOf('<nav class="bar"'));
+test("読み物の次にあり、1画面目には広告を置かない", function () {
+  assert.ok(html.indexOf('id="notes"') < start && start < html.indexOf('id="tools"'));
+  const launch = html.slice(html.indexOf('<section class="hs-hero"'), html.indexOf('id="movies"'));
   assert.ok(!launch.includes("amazon"));
 });

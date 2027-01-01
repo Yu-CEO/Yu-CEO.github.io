@@ -49,7 +49,7 @@ test("紹介枠は日記1件のページだけ。日記の一覧・問い合わ�
     assert.ok(!html.includes("pr_link"), fileName + " に紹介枠のファイルがあります");
     assert.ok(!html.includes("asp_tag"), fileName + " にタグのファイルがあります");
   });
-  const index = fs.readFileSync(path.join(PORTAL_FOLDER, "index.html"), "utf8");
+  const index = fs.readFileSync(path.join(PORTAL_FOLDER, "dougu.html"), "utf8");
   assert.ok(!index.includes("pr_link"));
   const sources = readScriptSources(index);
   assert.ok(sources.indexOf("js/asp_tag.js") >= 0 && sources.indexOf("js/asp_tag.js") < sources.indexOf("js/toolbox_validate.js"));

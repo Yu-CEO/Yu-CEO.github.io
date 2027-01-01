@@ -16,7 +16,7 @@ const { markCurrentBarLink } = require("../js/bar_current.js");
 
 const PORTAL_FOLDER = path.join(__dirname, "..");
 const read = function (file) { return fs.readFileSync(path.join(PORTAL_FOLDER, file), "utf8"); };
-const JA = read("index.html");
+const JA = read("dougu.html");
 const EN = read("en/index.html");
 const withoutComments = function (html) { return html.replace(/<!--[\s\S]*?-->/g, ""); };
 

@@ -11,7 +11,7 @@ const { SITE_CONFIG } = require("../js/site_config.js");
 
 const CONFIG = { ADSENSE_CLIENT: "ca-pub-1234567890123456", ANALYTICS_PUBLIC_HOST: "yu-ceo.pages.dev" };
 const PUBLIC_PAGE = { protocol: "https:", hostname: "yu-ceo.pages.dev" };
-const PAGE_FILES = ["index.html", "diary/index.html", "diary/entry.html"];
+const PAGE_FILES = ["index.html", "dougu.html", "yu.html", "diary/index.html", "diary/entry.html"];
 const PORTAL_FOLDER = path.join(__dirname, "..");
 
 test("AdSense：公開サイトで開いたときだけ、AdSense の公式の場所を読み込む", function () {

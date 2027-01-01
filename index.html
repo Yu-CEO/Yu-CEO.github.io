@@ -2,34 +2,18 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!--
-  index.html：入口ページの骨組みだけを書くファイル。製品ページ風の「場面」を縦に並べる（仕様 docs/requirements_apple.md）。
-  上から メニュー → ①最初の画面（運営者の1行・大見出し・主役ボタン・大きなアバター）→ ②今日の1枚（指で塗れる絵）→ ③ぬりえシアター → ④AI役員 → ⑤夜の一言 → ⑥日記 → ⑦無料の道具 → ⑧LINE → ⑨道具箱（PR）→ ⑩締めくくり → 注意書き。
-  見た目は css/tokens.css（色・文字・余白・ボタン・切り欠きの決まり。明るい画面とダーク）・site_bar.css（上のバー）・home_bar.css（ホームのバーとリンク）・buttons.css（ボタン）・home_base.css・home_hero.css・home_today.css・home_officers.css・home_diary.css・home_tools.css・toolbox.css・home_note.css・home_motion.css・motion.css（動きを減らす設定）。
-  動きは「ふわっと出る」（js/scroll_reveal.js）と「アバターが少し大きくなる」（js/showcase_zoom.js）の2つだけ。メニューの現在地の印は js/bar_current.js。動きを減らす設定・JS が動かないときは、全部最初から見える。
-  英語版の入口は en/index.html（日本語版と同じ並びで、置くのは最初の画面・今日の1枚・ぬりえシアター・夜の一言・注意書きだけ）。上の帯の「English」で移る。
-  今日の1枚（日本時間の1日ごとに1つ・全員が同じ）は js/daily_today.js が決め、js/paint_data.js・paint_view.js・today_card_view.js・paint_text_ja.js が出す（紙ふぶきは塗り終えたときだけ confetti.js）。
-  最終更新は js/last_updated_view.js、日数は company_days.js、
-  役員の発言は officer_data.js・officer_view.js、日記は diary_latest_panel.js・diary_recent_view.js（と diary_*.js）、
-  道具は tools_data.js・tools_validate.js・tools_view.js、設定（URL）は site_config.js、道具箱は toolbox_*.js、流れは main.js。
-  最新の日記は diary/entries/ のデータを読み込むので、公開サイト（https）か手元のサーバーで開いたときだけ出る。
-  ブラウザで直接開くだけで動く（サーバー・インターネット接続は不要。外部のファイルは読み込まない）。
-  例外は画像だけ：道具箱の紹介リンクのカードに置く、ASPの計測用の小さな画像（1×1。js/site_config.js の ASP_LIST のホストに限る）と、
-  アクセス解析（GoatCounter）への 1×1 の画像の読み込み（js/analytics_*.js。公開サイトで開いたときだけ。ページには置かない）。どちらも読み込めなくても表示は崩れない。
-  もう1つの例外：Google タグマネージャー（js/gtm_loader.js。公開サイトで開いたときだけ www.googletagmanager.com の本体を読み込み、Google アナリティクスへ送る）。
-  さらに Google AdSense（js/adsense_loader.js。公開サイトで開いたときだけ pagead2.googlesyndication.com の本体を読み込み、広告を出す。CSP は Google の広告の場所・iframe・インラインの style を許可。所有権の確認は meta の google-adsense-account と ads.txt）。
--->
+<!-- index.html：ホーム（寿司のデザイン）。手で直さない。毎日 design/hitokoto/home.py が作る（ひな形は design/hitokoto/home_template.html） -->
 <!-- CSP（このページが読み込んでよい場所の制限）。外部は Google タグマネージャー（script・通信・画像）のほかは画像だけ・決まったホストだけ（道具箱の ASP の計測用画像＝js/site_config.js の ASP_LIST の beaconHosts・アクセス解析の送り先）。
      計測の送り先（js/site_config.js の ANALYTICS_HOST）を変えたら、img-src の https://（そのホスト名）も同じに直す。tests/external_hosts.test.js が一致を確かめる -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googletagservices.com https://adservice.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://yuceo.goatcounter.com https://www18.a8.net https://i.moshimo.com https://www.googletagmanager.com https://*.google-analytics.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://csi.gstatic.com https://*.adtrafficquality.google; font-src 'none'; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googletagservices.com https://adservice.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://yuceo.goatcounter.com https://www.googletagmanager.com https://*.google-analytics.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://csi.gstatic.com https://*.adtrafficquality.google; font-src 'none'; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Google AdSense の所有権の確かめ（公開されてよい値。js/site_config.js の ADSENSE_CLIENT・ads.txt と同じ ID） -->
 <meta name="google-adsense-account" content="ca-pub-4030921387057007">
 <!-- ページの情報を送る範囲：ほかのサイトへ移るときに送るのはサイト名だけ（?date= などを送らない） -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- 共有カードと検索用の説明（requirements_seo.md）。画面には出ない。画像・URL は https://yu-ceo.pages.dev/ で始まる絶対URL。 -->
-<meta name="description" content="会社員のYuが、AI役員と自分の会社を作る実録。写真が塗り絵の動画になる無料の「ぬりえシアター」と、AI役員会議の日記を置いています。">
-<meta property="og:title" content="Yu｜AI仮想会社の社長">
-<meta property="og:description" content="会社員のYuが、AI役員と自分の会社を作る実録。写真が塗り絵の動画になる無料の「ぬりえシアター」と、AI役員会議の日記を置いています。">
+<meta name="description" content="人見知りの会社員Yuが、会って話すときにそのまま言える雑談のネタを、出典つきで置いています。1分動画、noteの記事、登録のいらない無料の道具も。">
+<meta property="og:title" content="雑談のネタ、仕入れてます。｜Yu">
+<meta property="og:description" content="人見知りの会社員Yuが、会って話すときにそのまま言える雑談のネタを、出典つきで置いています。1分動画、noteの記事、登録のいらない無料の道具も。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Yu｜AI仮想会社の社長">
 <meta property="og:locale" content="ja_JP">
@@ -49,98 +33,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 端末の明るい・ダークの設定に従う（サイトに切り替えボタンは置かない）。色の値は css/tokens.css -->
 <meta name="color-scheme" content="light dark">
-<title>Yu｜AI仮想会社の社長</title>
+<title>雑談のネタ、仕入れてます。｜Yu</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<!-- tokens.css（色・文字・余白・ボタン・切り欠きの決まり）を先に読み込む。次に共通のバー・ボタン。motion.css（動きを減らす設定）は最後 -->
 <link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site_bar.css">
-<link rel="stylesheet" href="css/buttons.css">
-<link rel="stylesheet" href="css/home_base.css">
-<link rel="stylesheet" href="css/home_launch.css">
-<link rel="stylesheet" href="css/home_bar.css">
-<link rel="stylesheet" href="css/home_hero.css">
-<link rel="stylesheet" href="css/home_today.css">
-<link rel="stylesheet" href="css/home_officers.css">
-<link rel="stylesheet" href="css/home_diary.css">
-<link rel="stylesheet" href="css/home_tools.css">
 <link rel="stylesheet" href="css/toolbox.css">
 <link rel="stylesheet" href="css/talk_items.css">
-<link rel="stylesheet" href="css/home_note.css">
-<link rel="stylesheet" href="css/home_motion.css">
+<link rel="stylesheet" href="css/home_sushi.css">
 <link rel="stylesheet" href="css/motion.css">
 </head>
-<body class="home-page">
-
-<!-- 最初の1画面（2026-12-30 CEO）：大きい所に1つ、アイコンに全部。アイコンを押すと大きい所が入れ替わり、「ひらく」で始まる。
-     見た目は css/home_launch.css、動きは js/home_launch.js。JS が動かないときは、アイコンがそのまま道具を開くリンクになる。
-     道具を足すとき：日本語版と英語版（en/index.html）に同じ順で足し、js/tools_data.js にも足す。tests/home_launch.test.js が一致を確かめる。
-     雑談ネタの画像（hitokoto/today.webp）と地の色（data-bg）は、毎日 design/hitokoto の道具が入れかえる -->
-<section class="launch" id="launch" aria-label="無料の道具の一覧">
-  <div class="lz-stage lz-talk" id="lz-stage">
-    <a class="lz-pic" id="lz-pic" href="hitokoto/" tabindex="-1" aria-hidden="true"><img id="lz-img" src="hitokoto/today.webp" alt="" width="780" height="780"></a>
-    <div class="lz-text"><p aria-live="polite"><b id="lz-name">雑談ネタ</b><span id="lz-note">ニュースを、人に言える一言に</span></p><a class="lz-open" id="lz-open" href="hitokoto/">ひらく</a></div>
-  </div>
-  <p class="lz-head"><img src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="32" height="32"><b>無料の道具が11個</b></p>
-  <ul class="lz-icons">
-    <li><a href="hitokoto/" class="lz-talk" aria-current="true" data-img="hitokoto/today.webp" data-bg="#27406b" data-note="ニュースを、人に言える一言に"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M4 5h24a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H16l-7 7v-7H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 11h16M8 16h10" stroke="var(--lz-cut)" stroke-width="2.200" stroke-linecap="round"/></svg></span><b>雑談ネタ</b></a></li>
-    <li><a href="https://yu-ceo.github.io/ai-board-game/" class="lz-play" data-img="assets/launch/play.webp" data-bg="#fffaef" data-note="サイコロで、親子でお店を育てる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5"/><g fill="var(--lz-cut)"><circle cx="10.500" cy="10.500" r="2.400"/><circle cx="21.500" cy="10.500" r="2.400"/><circle cx="16" cy="16" r="2.400"/><circle cx="10.500" cy="21.500" r="2.400"/><circle cx="21.500" cy="21.500" r="2.400"/></g></svg></span><b>すごろく</b></a></li>
-    <li><a href="nurie/" class="lz-make" data-img="assets/launch/make.webp" data-bg="#ffd9e6" data-note="写真が、色づく動画になる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M27 3c2 2-7 13-11 16l-4-4C15 11 25 1 27 3z"/><path d="M11 17l4 4c0 5-5 8-12 7 3-2 2-4 3-7 1-2 3-4 5-4z" opacity=".6"/></svg></span><b>ぬりえ動画</b></a></li>
-    <li><a href="lab/uso-tantei/" class="lz-learn" data-img="assets/launch/learn.webp" data-bg="#f7f3ea" data-note="3つの文から、ウソを1つ見つける"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="13" cy="13" r="10"/><path d="M20 20l8 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M9 9l8 8M17 9l-8 8" stroke="var(--lz-cut)" stroke-width="2.600" stroke-linecap="round"/></svg></span><b>ウソ探し</b></a></li>
-    <li><a href="lab/damase-robo/" class="lz-play" data-img="assets/launch/robo.webp" data-bg="#f6f3ec" data-note="ウソをまぜて、ロボに見抜かれたら負け"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M15 2h2v5h6a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4h6z"/><g fill="var(--lz-cut)"><circle cx="11.500" cy="15" r="2.500"/><circle cx="20.500" cy="15" r="2.500"/><path d="M11 20h10v2H11z"/></g></svg></span><b>AIをだます</b></a></li>
-    <li><a href="lab/kinou-no-nihon/" class="lz-play" data-img="assets/launch/kinou.webp" data-bg="#f6f3ec" data-note="日本でよく読まれたページを当てる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="15" height="21" rx="3" opacity=".45" transform="rotate(-10 10 17)"/><rect x="12" y="4" width="16" height="22" rx="3"/><path d="M17.500 12a3 3 0 1 1 4 2.800c-1 .5-1.500 1-1.500 2.200M20 20.500v.1" fill="none" stroke="var(--lz-cut)" stroke-width="2.200" stroke-linecap="round"/></svg></span><b>調べ物クイズ</b></a></li>
-    <li><a href="https://yu-ceo.github.io/kisei-check/" class="lz-make" data-img="assets/launch/kisei.webp" data-bg="#fbf8f1" data-note="親のスマホの安全を、一緒に確かめる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="8" y="2" width="16" height="28" rx="4"/><path d="M12 15l3 3.500 6-7" fill="none" stroke="var(--lz-cut)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>スマホ点検</b></a></li>
-    <li><a href="https://yu-ceo.github.io/video-check/" class="lz-make" data-img="assets/launch/video.webp" data-bg="#0a0e17" data-note="ショート動画を、伸びる動画の目安と比べる"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4"/><path d="M13 11l8 5-8 5z" fill="var(--lz-cut)"/></svg></span><b>動画診断</b></a></li>
-    <li><a href="https://yu-ceo.github.io/ai-board-trial/" class="lz-talk" data-img="assets/launch/board.webp" data-bg="#fbf8f1" data-note="悩みを選ぶと、次の一歩が1つ届く"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="10" r="5"/><circle cx="6" cy="13" r="3.500" opacity=".55"/><circle cx="26" cy="13" r="3.500" opacity=".55"/><path d="M7 28c0-7 3-11 9-11s9 4 9 11z"/></svg></span><b>AIに相談</b></a></li>
-    <li><a href="https://yu-ceo.github.io/okane-simulator/" class="lz-learn" data-img="assets/launch/okane.webp" data-bg="#0a0e17" data-note="続けたらいくらになるかを計算する"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M11 9l5 7 5-7M16 16v8M11.500 17h9M11.500 20.500h9" fill="none" stroke="var(--lz-cut)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>積立と家賃</b></a></li>
-    <li><a href="https://yu-ceo.github.io/fx-simulator/" class="lz-learn" data-img="assets/launch/fx.webp" data-bg="#0a0e17" data-note="1か月で何円くらい動くかを学ぶ"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="4"/><path d="M6 18l5-6 4 8 5-10 6 7" fill="none" stroke="var(--lz-cut)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>ドル円</b></a></li>
-    <li><a href="diary/" class="lz-diary" data-img="assets/launch/diary.webp" data-bg="#f3efe4" data-note="会社づくりの問題と決定を、毎回短く"><span class="lz-icon"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 7C12 4 7 4 3 5v21c4-1 9-1 13 2 4-3 9-3 13-2V5c-4-1-9-1-13 2z"/><path d="M16 8v18M7 11h5M7 15h5M20 11h5M20 15h5" stroke="var(--lz-cut)" stroke-width="1.800"/></svg></span><b>日記</b></a></li>
-  </ul>
-  <!-- 読み物（note）と動画（TikTok）の入口。英語版には出さない（どちらも日本語のため） -->
-  <div class="lz-more">
-    <a href="https://note.com/yu_ceo/n/n40d686142ed0" target="_blank" rel="noopener"><small>読む・note（途中まで無料）<span class="ext" aria-hidden="true">↗</span></small><b>人見知りの、雑談ネタの仕入れ方</b><span class="screen-reader-only">（新しいタブで開きます）</span></a>
-    <a href="https://www.tiktok.com/@yu_from_l2w" target="_blank" rel="noopener"><small>見る・TikTok<span class="ext" aria-hidden="true">↗</span></small><b>「そのネタ、いただき。」</b><span class="screen-reader-only">（新しいタブで開きます）</span></a>
-  </div>
-  <div class="lz-foot">
-    <a href="#top">もっと見る<span aria-hidden="true"> ↓</span></a><a href="https://line.me/ti/g2/AqeWZKfg1cgkoQAFTDayDzp1tNAcG6-nuNjrlg" target="_blank" rel="noopener">LINE<span class="ext" aria-hidden="true">↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="contact.html">感想を送る</a><a href="en/" hreflang="en" lang="en">English</a>
-  </div>
-</section>
-
-<!-- 上のバー：すりガラス・固定。場面へ移るリンク（塗る・道具・日記）と English。現在地は js/bar_current.js が印をつける -->
-<nav class="bar" aria-label="サイトのメニュー">
-  <a class="bar-logo" href="#top"><i aria-hidden="true"></i>Yu</a>
-  <a class="bar-link" href="#today-scene" data-nav>塗る</a>
-  <a class="bar-link" href="#tools" data-nav>道具</a>
-  <a class="bar-link" href="#diary-latest" data-nav>日記</a>
-  <!-- 言語の切り替え。押したときだけ移る（ブラウザの言語で勝手に移さない・選んだ言語は保存しない） -->
-  <a class="bar-link bar-lang" href="en/" hreflang="en" lang="en">English</a>
-</nav>
-
+<body class="sushi-page">
+<header class="hs-bar"><a href="./"><img class="yu" src="assets/yu_icon.webp" alt="" width="30" height="30">Yu</a><a href="hitokoto/">雑談ネタ</a><a href="dougu.html">道具と日記</a><a href="yu.html">Yuについて</a></header>
 <main>
-  <!-- ① 最初の画面：運営者の1行 → 大見出し → 一文 → 一番大きいボタン → 大きなアバター。文言を変えるときはここを直す -->
-  <section class="hero" id="top">
-    <div class="hero-in">
-      <div class="owner rv">
-        <img src="assets/yu_icon.webp" alt="Yuのアバター（AIで作った画像）" width="44" height="44">
-        <div class="owner-text">
-          <p class="owner-who">会社員のYuが個人で運営しています。</p>
-          <p class="owner-what">AIと作った無料の道具と、AI役員会議の日記を置いています。</p>
-          <p class="owner-meta"><span>Yuの画像はAIで作ったアバターです（顔出しなし）</span><span id="last-updated" hidden></span></p>
-        </div>
-      </div>
-      <p class="who"><b id="company-days" hidden></b></p>
-      <div class="rv d1"><h1><span class="hero-line"><span class="nowrap-unit">会社員が、</span><span class="nowrap-unit">AI役員と</span></span><span class="hero-line"><em>会社を作ってる。</em></span></h1></div>
-      <p class="lead rv d2">面倒な作業をAIと消しながら、小さな道具を作っています。</p>
-      <!-- 一番大きいボタン：同じページの「今日の1枚」へ移るだけ（写真も通信も使わない。js/today_jump.js） -->
-      <div class="hero-cta rv d3">
-        <a class="btn btn-main" id="go-today" href="#today"><span class="arrow" aria-hidden="true">↓</span><span>今日の1枚を塗る<small>（写真なし）</small></span></a>
-      </div>
+<section class="hs-hero"><div class="t"><h1>雑談のネタ、仕入れてます。</h1><p>ニュースを見ない人でも、そのまま言える話。</p></div>
+<div class="stage"><p class="today">今日の一言<b>「昔、ねこ座という星座があったそうですよ。」</b></p><img class="su" src="assets/home/s_neko.webp" alt="" width="760" height="511"></div><div class="counter"></div>
+<div class="btns"><a class="hb" href="hitokoto/nekoza.html">今日の一言を読む</a><a class="hb" href="https://note.com/yu_ceo" target="_blank" rel="noopener">noteを読む<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></div></section>
+<section><div class="me"><img src="assets/home/itamae.webp" alt="案内役の女板前（AIで作った絵）" width="420" height="490" loading="lazy"><div><b>仕入れているのは、人見知りの会社員 Yu です。</b><small>AIと一緒に探して、出典を確かめてから置いています。<a href="yu.html">Yuについて</a></small></div></div>
+<nav class="menu" aria-label="お品書き"><a href="hitokoto/">話のネタ<small>そのまま言える</small></a><a href="#movies">1分動画<small>声と絵で見る</small></a><a href="#notes">読み物<small>noteの記事</small></a><a href="dougu.html">無料の道具<small>登録なし</small></a></nav></section>
+<section class="alt" id="movies"><div class="head"><h2>1分で見る</h2><small>押すと、話の中身と動画が開きます。声はAIで作っています。絵と写真の出どころは、話のページに書いています。</small></div>
+    <div class="row">
+      <a href="hitokoto/nekoza.html"><span class="dish dish-0"><img src="assets/home/s_neko.webp" alt="" width="760" height="511"></span><span><h3>消えたねこ座</h3><small>昔あった、ねこ座</small></span></a>
+      <a href="hitokoto/shokupan.html"><span class="dish dish-1"><img src="assets/home/s_pan.webp" alt="" width="760" height="511" loading="lazy"></span><span><h3>食パンの値上げ</h3><small>小麦を売る値段は、国が決めている</small></span></a>
+      <a href="hitokoto/dracula.html"><span class="dish dish-2"><img src="assets/home/s_dracula.webp" alt="" width="760" height="511" loading="lazy"></span><span><h3>ふたりのドラキュラ</h3><small>昼と夜で、別の映画を撮っていた</small></span></a>
+      <a href="hitokoto/hanabi.html"><span class="dish dish-3"><img src="assets/home/s_hanabi.webp" alt="" width="760" height="511" loading="lazy"></span><span><h3>世界一の花火</h3><small>重さ1.5トンの花火が上がった</small></span></a>
+      <a href="hitokoto/amazon.html"><span class="dish dish-4"><img src="assets/home/s_amazon.webp" alt="" width="760" height="511" loading="lazy"></span><span><h3>ロボットのAI</h3><small>約500台が、同じAIで動いている</small></span></a>
     </div>
-  </section>
-
-  <!-- ①の2 話せる商品（Amazonアソシエイト）。使っていない物も入るので、道具箱（使っている物だけ）とは分ける。
-       場所は、最初の画面のすぐ次（いちばん下では見てもらえないため）。1画面目には広告を置かない。
-       値段・順位・星・商品の写真は載せない。「おすすめ」「使っている」と書かない。一言には出典を付ける。css/talk_items.css -->
+<p class="tail"><a href="hitokoto/past.html">これまでの話</a><a href="https://www.tiktok.com/@yu_from_l2w" target="_blank" rel="noopener">TikTokでも見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p></section>
+<section id="notes"><div class="head"><h2>じっくり読む</h2><small>noteの記事。雑談が苦手な人と、AIを副業に使う人へ</small></div>
+    <div class="row two">
+      <div class="card"><h3>人見知りの会社員が、AIで雑談ネタを3つ仕入れる方法</h3><small>途中まで無料・全部は500円</small><a class="hb" href="https://note.com/yu_ceo/n/n40d686142ed0" target="_blank" rel="noopener">noteで読む<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></div>
+      <div class="card"><h3>副業でAIに書かせた10本、8本に直す所があった</h3><small>途中まで無料・全部は500円</small><a class="hb" href="https://note.com/yu_ceo/n/na1d922ab2a0a" target="_blank" rel="noopener">noteで読む<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></div>
+    </div></section>
   <section class="scene" id="talk-items" aria-labelledby="talk-items-title">
     <div class="inner toolbox-inner">
       <p class="kicker">買い物の前に</p>
@@ -191,207 +114,18 @@
       <p class="tb-disclaimer">私が使った感想ではなく、話のネタとして選びました。一言のもとは、それぞれの出典です。</p>
     </div>
   </section>
-
-  <!-- ② 今日の1枚：1日1つ・全員同じ。指でさわると色がつく。文字は js/today_card_view.js、線画は js/paint_view.js が入れる -->
-  <section class="scene alt" id="today-scene" aria-labelledby="today-h">
-    <div class="inner">
-      <p class="kicker rv">今日の1枚</p>
-      <h2 class="rv d1" id="today-h"><span class="nowrap-unit">指でさわると、</span><span class="nowrap-unit">色がつく。</span></h2>
-      <p class="lead rv d2">写真も登録もいりません。<span class="nowrap-unit">1日1枚、みんな同じ絵です。</span></p>
-    </div>
-    <div class="today" id="today" tabindex="-1">
-      <div class="today-head">
-        <h3 class="today-title" id="today-title"></h3>
-        <span class="chip"><i aria-hidden="true"></i><span id="today-chip-name"></span></span>
-      </div>
-      <div class="canvas" id="canvas">
-        <svg id="art" viewBox="0 0 360 260" role="img" aria-label="塗り絵の絵"></svg>
-        <div class="done" id="paint-done" role="status" hidden>
-          <strong>ほら、意外とやれた。</strong>
-          <span>下のボタンで、あなたの写真でも。</span>
-        </div>
-      </div>
-      <div class="hint">
-        <span id="paint-hint" aria-live="polite"></span>
-        <button type="button" class="pill" id="paint-auto"></button>
-      </div>
-      <p class="tomorrow" id="today-tomorrow"></p>
-    </div>
-  </section>
-
-  <!-- ③ ぬりえシアター（別のページ）。大きな3語の下に、今までの文をそのまま置く。ボタンは枠だけ -->
-  <section class="scene" id="nurie" aria-labelledby="nurie-h">
-    <div class="inner">
-      <p class="kicker rv">ぬりえシアター（別のページ）</p>
-      <h2 class="rv d1" id="nurie-h"><span class="nowrap-unit">あなたの写真が、</span><span class="nowrap-unit">塗り絵の動画に。</span></h2>
-    </div>
-    <ul class="safe-list">
-      <li class="rv"><b>端末の中だけ</b><span>写真を選ぶと、この端末の中で塗り絵の動画になります</span></li>
-      <li class="rv d1"><b>送らない</b><span>写真はどこにも送られません</span></li>
-      <li class="rv d2"><b>無料</b><span>無料・登録なし</span></li>
-    </ul>
-    <div class="shot rv"><img src="assets/tool_nurie.jpg" alt="ぬりえシアターの最初の画面" width="500" height="710" loading="lazy"></div>
-    <div class="after-btn rv"><a class="btn btn-sub" href="nurie/">自分の写真で動画を作る ›</a></div>
-  </section>
-
-  <!-- ④ AI役員。顔のボタンは js/officer_view.js が並べる -->
-  <section class="scene alt" id="officers" aria-labelledby="officers-title">
-    <div class="inner">
-      <p class="kicker rv">会議のメンバー</p>
-      <h2 class="rv d1" id="officers-title"><span class="nowrap-unit">相談相手は、</span><span class="nowrap-unit">AIの役員たち。</span></h2>
-      <p class="lead rv d2">けっこう止められます。<span class="nowrap-unit">顔を押すと、会議の日記に載った発言が読めます。</span></p>
-    </div>
-    <div class="faces rv" id="officer-faces"></div>
-    <div class="say rv" aria-live="polite">
-      <p class="say-who"><span id="officer-name"></span><span class="say-ai">AIの発言</span></p>
-      <blockquote id="officer-line"></blockquote>
-      <a id="officer-link" href="diary/">日記を読む ›</a>
-    </div>
-  </section>
-
-  <!-- ⑤ 夜の一言：決めるのは人間。アバターの2回目 -->
-  <section class="scene night" aria-labelledby="boss-h">
-    <div class="inner">
-      <h2 class="statement rv" id="boss-h"><span class="nowrap-unit">決めるのは、</span><br><em class="nowrap-unit">人間のYuだけ。</em></h2>
-      <p class="statement-sub rv d1">役員とアオイはAI。<span class="nowrap-unit">Yuの画像もAIで作ったアバターです。</span></p>
-      <picture class="rv d2">
-        <source srcset="assets/yu.webp" type="image/webp">
-        <img class="statement-face" src="assets/yu.jpg" alt="Yuのアバター（AIで作った画像）" width="787" height="1400" loading="lazy">
-      </picture>
-    </div>
-  </section>
-
-  <!-- ⑥ 日記（夜のまま続く）。状態（読み込み中・失敗・0件・通常）は js/diary_latest_panel.js が切り替える -->
-  <section class="scene night diary-scene" id="diary-latest" aria-labelledby="diary-title">
-    <div class="inner">
-      <p class="kicker rv">経営会議の日記</p>
-      <h2 class="rv d1" id="diary-title"><span class="nowrap-unit">うまくいかない日も、</span><span class="nowrap-unit">そのまま。</span></h2>
-      <p class="desc rv d2"><span id="diary-count-area" hidden>日記<span id="diary-count"></span>本。</span></p>
-    </div>
-    <div class="diary-body rv">
-      <div id="diary-ok" hidden>
-        <a class="latest" id="diary-latest-card" href="diary/"></a>
-        <ol class="past" id="diary-recent-list"></ol>
-      </div>
-      <div class="skel" id="diary-loading" role="status" aria-label="日記を読み込んでいます" hidden></div>
-      <div class="state" id="diary-failed" hidden>日記を読み込めませんでした。<br>通信の状態を確かめて、もう一度お試しください。<button type="button" class="btn" id="diary-retry">もう一度読み込む</button></div>
-      <div class="state" id="diary-empty" hidden>最初の日記は、次の会議のあとに出ます。</div>
-
-      <p class="links">
-        <a href="diary/">全部の日記 ›</a>
-        <a id="diary-zenn" target="_blank" rel="noopener" hidden>作り方の記事（Zenn）›<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
-      </p>
-    </div>
-  </section>
-
-  <!-- ⑦ 無料の道具。カードは js/tools_view.js が js/tools_data.js から作る -->
-  <section class="scene tools" id="tools" aria-labelledby="tools-title">
-    <div class="inner">
-      <p class="kicker rv">無料の道具</p>
-      <h2 class="rv d1" id="tools-title"><span class="nowrap-unit">会議から</span><span class="nowrap-unit">生まれた道具</span></h2>
-    </div>
-    <div class="wide">
-      <ul class="tool-list rv" id="tool-list"></ul>
-    </div>
-  </section>
-
-  <!-- ⑧ LINE。2つとも出せないときは区画ごと隠す -->
-  <section class="scene alt line-area" id="line-panel" aria-labelledby="line-title">
-    <div class="inner">
-      <p class="kicker rv">LINE</p>
-      <h2 class="rv d1" id="line-title">続きは、LINEで。</h2>
-      <p class="desc rv d2"><span class="nowrap-unit">会議の裏話と、新しい道具のお知らせ。</span><span class="nowrap-unit">見るだけでもOKです。</span></p>
-      <a class="btn btn-line" id="line-openchat" target="_blank" rel="noopener" hidden>オープンチャットに参加<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
-      <p class="links"><a id="line-official" target="_blank" rel="noopener" hidden>お知らせだけなら公式アカウント ›<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
-    </div>
-  </section>
-
-  <!-- ⑨ Yuの道具箱。中身は js/toolbox_view.js が作る。表示できる道具が0件なら区画ごと隠したまま -->
-  <section class="scene" id="toolbox" aria-labelledby="toolbox-title" hidden>
-    <div class="inner toolbox-inner">
-      <p class="kicker">Yuの道具箱</p>
-      <h2 id="toolbox-title">実際に使っている物だけ。</h2>
-      <!-- PR表示：紹介リンクが1件以上あるときだけ toolbox_view.js が出す -->
-      <p class="tb-pr-notice" id="toolbox-pr" hidden><span class="tb-pr" aria-hidden="true">PR</span><span>この区画には広告（PR）を含みます</span></p>
-      <div id="toolbox-genres"></div>
-      <!-- 道具箱の注意書き。文は toolbox_view.js が、表示中の道具に合わせて入れる -->
-      <p class="tb-disclaimer" id="toolbox-disclaimer"></p>
-    </div>
-  </section>
-
-  <!-- ⑩ 締めくくり。お問い合わせは同じサイトの contact.html（フォームのURLは js/site_config.js の CONTACT_FORM_URL） -->
-  <section class="scene alt end" aria-labelledby="end-title">
-    <div class="inner">
-      <h2 class="rv" id="end-title"><span class="nowrap-unit">自分は、</span><span class="nowrap-unit">意外ともっとやれる。</span></h2>
-      <p class="lead rv d1"><span class="nowrap-unit">そう思える驚きを、増やしていきます。</span></p>
-      <div class="after-btn rv d2"><a class="btn btn-sub" id="end-contact" href="contact.html">感想・仕事の相談を送る ›</a></div>
-    </div>
-  </section>
+<section id="tools"><div class="head"><h2>無料の道具と日記</h2><small>登録なしで使えます</small></div><div class="tools"><a href="dougu.html#today">今日の塗り絵</a><a href="nurie/">ぬりえ動画</a><a href="https://yu-ceo.github.io/ai-board-game/">すごろく</a><a href="https://yu-ceo.github.io/kisei-check/">スマホ点検</a><a href="https://yu-ceo.github.io/ai-board-trial/">AIに相談</a><a href="diary/">会社づくりの日記</a><a href="dougu.html">ほかの道具も見る</a></div></section>
 </main>
-
-<!-- ⑪ 共通の注意書き。文言を変えるときは、ここを直す -->
-<footer class="note" id="note">
-  <div class="foot-links">
-    <a id="bar-tiktok" target="_blank" rel="noopener" hidden>TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a>
-    <a href="en/" hreflang="en" lang="en">English</a>
-  </div>
-  <p>このサイトの計算ツールは、入力された数字をもとに計算するだけのものです。特定の商品や売買をすすめるものではなく、将来の結果を約束するものでもありません。計算は端末の中だけで行い、入力内容はどこにも送信されません。実際の判断はご自身の責任で、必要に応じて専門家にご相談ください。</p>
+<footer class="hs-foot">
+  <p class="hs-links"><a href="yu.html">Yuについて</a><a href="contact.html">感想を送る</a><a href="https://www.tiktok.com/@yu_from_l2w" target="_blank" rel="noopener">TikTok<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="https://line.me/ti/g2/AqeWZKfg1cgkoQAFTDayDzp1tNAcG6-nuNjrlg" target="_blank" rel="noopener">LINE<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a href="en/" hreflang="en" lang="en">English</a></p>
+  <p>Yu（会社員・個人で運営）。文章・絵・声は、AIと一緒に作っています。広告（PR）を含みます。</p>
   <p>このサイトでは、第三者配信の広告サービス（Google AdSense）を使っています。Google などの広告配信事業者は、Cookie を使って、このサイトやほかのサイトへの過去のアクセスをもとに広告を出すことがあります。パーソナライズ広告は <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google の広告設定<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a> で無効にできます。広告は、ブラウザの「トラッキングしない」の設定に関係なく表示されます。</p>
   <p>このサイトでは、ページごとの閲覧数と、どのサイトから来たかを知るために、アクセス解析サービス（GoatCounter と、Google タグマネージャー・Google アナリティクス）を使っています。ページを開くと、これらのサービスと通信し、見ているページの場所・来る前のサイト名・IPアドレス・ブラウザの種類などが届きます。Google のサービスは Cookie を使うことがあります。個人を特定する情報は集めません。ブラウザで「トラッキングしない」を設定している場合は計測しません。</p>
 </footer>
-
-<!-- 読み込む順番に意味がある：設定とデータ → 検査 → 表示の部品 → 最後に流れ（main.js）。
-     defer（HTMLを読み終えてから、書いた順に動かす）。公開するときは tools/build_bundle.js が1つのファイルにまとめる（計測の3つは別の1つ） -->
 <script src="js/site_config.js" defer></script>
-<script src="js/tools_data.js" defer></script>
-<script src="js/tools_validate.js" defer></script>
-<script src="js/hero_image.js" defer></script>
-<script src="js/tools_view.js" defer></script>
-<script src="js/link_button.js" defer></script>
-<script src="js/hash_jump.js" defer></script>
-<script src="js/daily_pick.js" defer></script>
-<script src="js/daily_today.js" defer></script>
-<script src="js/paint_text_ja.js" defer></script>
-<script src="js/today_card_view.js" defer></script>
-<script src="js/today_jump.js" defer></script>
-<script src="js/last_updated_view.js" defer></script>
-<script src="js/confetti.js" defer></script>
-<script src="js/paint_data.js" defer></script>
-<script src="js/paint_view.js" defer></script>
-<script src="js/diary_day.js" defer></script>
-<script src="js/company_days.js" defer></script>
-<script src="js/officer_data.js" defer></script>
-<script src="js/officer_view.js" defer></script>
-<script src="js/diary_safety.js" defer></script>
-<script src="js/diary_speakers.js" defer></script>
-<script src="js/diary_validate.js" defer></script>
-<script src="js/diary_validate_story.js" defer></script>
-<script src="js/diary_markup.js" defer></script>
-<script src="js/diary_format3_counts.js" defer></script>
-<script src="js/diary_validate_format3_media.js" defer></script>
-<script src="js/diary_validate_format3_parts.js" defer></script>
-<script src="js/diary_validate_format3.js" defer></script>
-<script src="js/diary_format.js" defer></script>
-<script src="js/diary_pick.js" defer></script>
-<script src="js/diary_load.js" defer></script>
-<script src="js/diary_parts.js" defer></script>
-<script src="js/diary_hero_view.js" defer></script>
-<script src="js/diary_recent_view.js" defer></script>
-<script src="js/diary_latest_panel.js" defer></script>
-<script src="js/asp_tag.js" defer></script>
-<script src="js/asp_tag_place.js" defer></script>
-<script src="js/toolbox_data.js" defer></script>
-<script src="js/toolbox_validate.js" defer></script>
 <script src="js/external_mark.js" defer></script>
-<script src="js/toolbox_link.js" defer></script>
-<script src="js/toolbox_view.js" defer></script>
-<script src="js/home_launch.js" defer></script>
+<script src="js/home_forward.js" defer></script>
 <script src="js/talk_items.js" defer></script>
-<script src="js/scroll_reveal.js" defer></script>
-<script src="js/showcase_zoom.js" defer></script>
-<script src="js/bar_current.js" defer></script>
-<script src="js/main.js" defer></script>
-<!-- アクセス解析は最後に読み込む（失敗しても、ほかの表示に影響させないため） -->
 <script src="js/adsense_loader.js" defer></script>
 <script src="js/gtm_loader.js" defer></script>
 <script src="js/analytics_path.js" defer></script>

@@ -45,14 +45,18 @@ function listStylesheets(html) {
   });
 }
 
+// ホームと「Yuについて」は、寿司のデザイン（2027-01-01 CEO決定）で、上のバーとボタンの形がほかのページと違う
+const SUSHI_PAGES = ["index.html", "yu.html"];
+
 PAGE_FILES.forEach(function (pageFile) {
   const html = readPage(pageFile);
+  const isSushi = SUSHI_PAGES.includes(pageFile);
 
   test("AC-HIG-6：" + pageFile + " は color-scheme の meta があり、共通の css（tokens が最初）を読む。切り替えボタンも明暗の保存も無い", function () {
     assert.ok(html.includes('<meta name="color-scheme" content="light dark">'));
     const sheets = listStylesheets(html);
     assert.strictEqual(sheets[0], "tokens.css", "tokens.css が最初ではありません");
-    SHARED_CSS.forEach(function (name) {
+    (isSushi ? ["tokens.css", "home_sushi.css", "motion.css"] : SHARED_CSS).forEach(function (name) {
       assert.ok(sheets.includes(name), name + " を読んでいません");
     });
     assert.strictEqual(sheets[sheets.length - 1], "motion.css", "motion.css は最後に読む");
@@ -61,6 +65,7 @@ PAGE_FILES.forEach(function (pageFile) {
   });
 
   test("AC-HIG-9：" + pageFile + " の上のバーは共通の形（nav.bar の中に「● Yu」のロゴ）", function () {
+    if (isSushi) { assert.match(html, /<header class="hs-bar"><a href="\.\/">/); return; }
     assert.match(html, /<nav class="bar" aria-label="[^"]+">\s*<a class="bar-logo" href="[^"]+"><i aria-hidden="true"><\/i>Yu<\/a>/);
   });
 
@@ -90,24 +95,24 @@ test("AC-HIG-12：塗りつぶしの主役ボタン（btn-main）は、ホーム
   const count = function (html, className) {
     return (html.match(new RegExp('class="[^"]*\\b' + className + '\\b', "g")) || []).length;
   };
-  assert.strictEqual(count(readPage("index.html"), "btn-main"), 1);
+  assert.strictEqual(count(readPage("dougu.html"), "btn-main"), 1);
   assert.strictEqual(count(readPage("en/index.html"), "btn-main"), 1); // 12-08 決定：英語版も日本語版と同じ形（主役ボタン1つ）
   assert.strictEqual(count(readPage("contact.html"), "btn-main"), 1);
-  assert.strictEqual(count(readPage("index.html"), "btn-line"), 1);
+  assert.strictEqual(count(readPage("dougu.html"), "btn-line"), 1);
   assert.strictEqual(count(readPage("en/index.html"), "btn-line"), 0);
   // 日記の1件の主役はオープンチャット（js/diary_exit_view.js）。LINE の緑ではなく夕焼けの塗り
   const exit = fs.readFileSync(path.join(PORTAL_FOLDER, "js", "diary_exit_view.js"), "utf8");
   assert.ok(exit.includes('"btn btn-main", "オープンチャットで続きを話そう"'));
   assert.ok(!exit.includes("btn-line"));
   // ホームの日記の「読む」・締めくくり・写真のボタンは塗らない
-  const home = readPage("index.html");
+  const home = readPage("dougu.html");
   assert.ok(home.includes('<a class="btn btn-sub" id="end-contact"'));
   assert.ok(home.includes('<a class="btn btn-sub" href="nurie/">'));
   assert.ok(!home.includes("btn-ink"));
 });
 
 test("AC-HIG-13（秘書の決定 12-08）：「写真はどこにも送りません」は写真を使うボタンの下にだけ置く。「今日の1枚を塗る（写真なし）」の下には置かない。「通信はしません」「（仮）」が画面に無い", function () {
-  const home = readPage("index.html");
+  const home = readPage("dougu.html");
   const visible = home.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, "");
   assert.ok(!visible.includes("通信はしません"));
   assert.ok(!visible.includes("（仮）"));

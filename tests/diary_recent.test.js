@@ -101,7 +101,7 @@ test("第3回：前の日記の1行は「N日目」と見出しで、全体が�
 });
 
 test("2026-11-28：入口の並びは 最初の画面 → AI役員 → 日記 → 道具 → LINE → 道具箱 → 締め → 注意書き", function () {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "dougu.html"), "utf8");
   const order = ['id="top"', 'id="officers"', 'id="diary-latest"', 'id="tool-list"', 'id="line-panel"', 'id="toolbox"', 'id="end-contact"', 'id="note"'].map(function (mark) {
     return html.indexOf(mark);
   });

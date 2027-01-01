@@ -6,7 +6,7 @@ set -euo pipefail
 OUT="${1:?書き出すフォルダを指定してください}"
 rm -rf "./$OUT"
 mkdir "$OUT"
-cp index.html contact.html 404.html robots.txt ads.txt google*.html "$OUT/"
+cp index.html dougu.html yu.html contact.html 404.html robots.txt ads.txt google*.html "$OUT/"
 for dir in css js diary assets images nurie en lab hitokoto; do
   if [ -d "$dir" ]; then cp -r "$dir" "$OUT/"; fi
 done
