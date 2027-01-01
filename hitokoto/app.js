@@ -14,6 +14,7 @@ const paint = () => {
     if (i < now) b.style.setProperty('--p', 1); else if (i > now || !v.isConnected) b.style.setProperty('--p', i === now && !t ? 1 : 0); });
   love.setAttribute('aria-pressed', on); love.textContent = on ? '興味ある ✓' : '興味ある';
   const ad = now === SHOP; love.disabled = !t; more.disabled = now === LAST; want.hidden = now !== LAST; play.hidden = ad; buy.hidden = !ad;
+  $('#item').hidden = !t; if (t) { $('#iline').textContent = t.dataset.iline; $('#iname').textContent = t.dataset.iname; $('#item a').href = t.dataset.iurl; }
   play.textContent = v.isConnected ? '一言に戻る' : t ? '▶ 見る' : '▶ 最初から';
   const list = $('#list');
   list.innerHTML = `<h2>${mine.length ? 'きょう話す一言' : 'まだ選んでいません'}</h2><p>${mine.length ? '会う前に、ここだけ見れば大丈夫です。' : '話してみたい一言を押すと、その話へ移ります。'}</p>`;
@@ -60,9 +61,11 @@ $('#close').onclick = () => $('#sheet').close();
 $('#sheet').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 
 // 公開サイトで押したときだけ数を送る（名前は送らない）
-const count = p => { if (location.hostname === 'yu-ceo.pages.dev') new Image().src = 'https://yuceo.goatcounter.com/count?p=' + p + '&e=true&rnd=' + Math.random().toString(36).slice(2); };
+const count = p => { if (location.hostname === 'yu-ceo.pages.dev' && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) new Image().src = 'https://yuceo.goatcounter.com/count?p=' + p + '&e=true&rnd=' + Math.random().toString(36).slice(2); };
 // 商品の一言：見られた数（1回だけ）と、Amazon へ移った数
 buy.href = item.buy; buy.onclick = () => count('pr-hitokoto-' + item.item);
+// 話ごとの紹介リンク：Amazon へ移った数
+$('#item a').onclick = () => count('pr-video-' + T[now].id);
 // 「また見たい」
 const thank = () => { want.disabled = true; want.textContent = 'ありがとう ✓'; };
 if (read('hitokoto-want') === '1') thank();

@@ -36,3 +36,5 @@ article{max-width:720px;margin:auto;padding-inline:16px;display:grid;gap:20px}ar
 /* Amazon の紹介（PR）。部品は toolbox.css・talk_items.css のまま、並びと地の色だけ合わせる */
 #talk-items{background:var(--alt)}#talk-items .inner{max-width:none;padding:0;margin:0;text-align:left}#talk-items .kicker{display:none}#talk-items .tb-pr-notice{justify-content:flex-start;margin-inline:0}#talk-items .tk-card{background:var(--card);border:1px solid var(--line);color:var(--ink)}#talk-items .tk-say{text-wrap:pretty}
 .screen-reader-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 改行は言葉の区切り（.w）の所だけ */
+.w{display:inline-block}.sushi-page h1,.sushi-page h2,.sushi-page h3,.sushi-page b,.sushi-page small{text-wrap:wrap}.me>div{justify-items:start}

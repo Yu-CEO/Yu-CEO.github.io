@@ -45,6 +45,13 @@ footer:has(#want:not([hidden])){grid-template-columns:1fr 1fr}
 #play[hidden],#buy[hidden]{display:none}
 #buy{display:grid;place-content:center;text-align:center;min-height:54px;border-radius:27px;background:#ffd640;color:#1d1714;font-size:18px;font-weight:900;line-height:1.2;text-decoration:none}#buy small{font-size:11px;font-weight:700}
 footer:has(#buy:not([hidden])){grid-template-columns:2fr 1fr}
+/* ホームへ戻る */
+#home{display:inline-flex;align-items:center;min-height:44px;padding-right:8px;color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+/* 話ごとの紹介リンク（PR）。動画を見ているあいだも下に出ている */
+#item{flex:none;width:100%;max-width:640px;margin:0 auto;padding:4px 12px 0}#item[hidden]{display:none}
+#item a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 12px;border:1px solid #ffffff59;border-radius:12px;background:#0003;color:#fff;text-decoration:none;font-size:12px;line-height:1.4}
+#item b{padding:0 5px;border:1px solid #fff;border-radius:4px;font-size:11px}#item strong{display:block;font-size:14px;font-weight:900}#item em{flex:none;font-style:normal;font-size:13px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+#item small{display:block;margin-top:2px;font-size:12px;line-height:1.4;text-align:center}
 
 .nekoza{--c:#27406b}
 .shokupan{--c:#8f5a10}
