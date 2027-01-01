@@ -25,7 +25,8 @@ function withoutCommentsAndMeta(html) {
 
 test("AC-9：index.html・en/index.html に「2026」「時点」を含む手書きの日付が無い（meta とコメントを除く）", function () {
   PAGES.forEach(function (page) {
-    const html = withoutCommentsAndMeta(fs.readFileSync(path.join(PORTAL_FOLDER, page), "utf8"));
+    // リンク先の住所（href）の中の年は、画面に出ないので対象外
+    const html = withoutCommentsAndMeta(fs.readFileSync(path.join(PORTAL_FOLDER, page), "utf8")).replace(/href="[^"]*"/g, "");
     FIXED_DATE_WORDS.forEach(function (word) {
       const found = html.split("\n").filter(function (line) {
         return line.includes(word);

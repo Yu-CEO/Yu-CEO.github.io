@@ -1,0 +1,12 @@
+/*
+ * talk_items.css：ホームの「この商品、話のネタになります。」（Amazon の紹介リンク）の見た目
+ * PR の印とボタンは toolbox.css の部品を使う。
+ */
+.tk-list{display:grid;gap:var(--sp-3);margin:var(--sp-3) 0 0;padding:0;list-style:none;text-align:left}
+.tk-card{padding:var(--sp-3);border-radius:18px;background:var(--surface-2)}
+.tk-say{margin:0;font-size:var(--fs-body);font-weight:var(--fw-head);line-height:1.6}
+.tk-name{margin:var(--sp-2) 0 0;font-size:var(--fs-sub);color:var(--text-2)}
+.tk-foot{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-2) 0 0}
+.tk-foot .tb-btn{max-width:none}
+.tk-src{display:inline-flex;align-items:center;min-height:var(--tap);font-size:var(--fs-foot);color:var(--text-2)}
+@media (min-width:760px){.tk-list{grid-template-columns:1fr 1fr}}

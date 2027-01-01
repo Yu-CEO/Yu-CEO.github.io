@@ -159,7 +159,8 @@ test("AC-2・AC-39・AC-29：外部へのリンクはすべて新しいタブ・
   const blankLinks = INDEX_HTML.match(/<a [^>]*target="_blank"[^>]*>/g) || [];
   assert.ok(blankLinks.length >= 5, "固定バー・日記・LINE・注意書きのリンクが足りません");
   blankLinks.forEach(function (tag) {
-    assert.ok(tag.includes('rel="noopener"'), "rel=\"noopener\" がありません：" + tag);
+    // 広告のリンクは、検索エンジンに広告と伝える sponsored も付ける
+    assert.ok(/rel="(sponsored )?noopener"/.test(tag), "rel=\"noopener\" がありません：" + tag);
   });
 });
 
