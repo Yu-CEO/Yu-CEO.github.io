@@ -138,6 +138,60 @@
     </div>
   </section>
 
+  <!-- ①の2 話せる商品（Amazonアソシエイト）。使っていない物も入るので、道具箱（使っている物だけ）とは分ける。
+       場所は、最初の画面のすぐ次（いちばん下では見てもらえないため）。1画面目には広告を置かない。
+       値段・順位・星・商品の写真は載せない。「おすすめ」「使っている」と書かない。一言には出典を付ける。css/talk_items.css -->
+  <section class="scene" id="talk-items" aria-labelledby="talk-items-title">
+    <div class="inner toolbox-inner">
+      <p class="kicker">買い物の前に</p>
+      <h2 id="talk-items-title"><span class="nowrap-unit">この商品、</span><span class="nowrap-unit">話のネタになります。</span></h2>
+      <p class="tb-pr-notice"><span class="tb-pr" aria-hidden="true">PR</span><span>この区画には広告（PR）を含みます。Amazonのアソシエイトとして、Yuは適格販売により収入を得ています。</span></p>
+      <ul class="tk-list">
+        <li class="tk-card" data-link-name="home-matsuya">
+          <p class="tk-say">「松屋をつくった人、もとは中華料理屋さん。吉野家の牛丼に衝撃を受けて、通ってメモを取っていたそうですよ。」</p>
+          <p class="tk-name">松屋 牛めしの具</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B01MUPEWSP?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=30995ef229b515bb006ba3218ef05ef1&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://www.tbs.co.jp/konosa/archive/202101121/" target="_blank" rel="noopener">出典：TBSの番組ページ<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+      </ul>
+      <details class="tk-more">
+        <summary>ほかの6つも見る</summary>
+      <ul class="tk-list">
+        <li class="tk-card" data-link-name="home-wilkinson">
+          <p class="tk-say">「ウィルキンソンって、宝塚で生まれた炭酸水なんですよ。英国人が、山の中で見つけたそうです。」</p>
+          <p class="tk-name">ウィルキンソン タンサン</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B07Z4S81ZQ?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=f70ae0707b82104fbbccaaa04a6f65a9&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://gourmet.watch.impress.co.jp/docs/interview/kodawari/1609551.html" target="_blank" rel="noopener">出典：アサヒ飲料の担当者への取材（グルメ Watch）<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+        <li class="tk-card" data-link-name="home-kai">
+          <p class="tk-say">「このフライパンの会社、最初に作っていたのはポケットナイフなんですよ。」</p>
+          <p class="tk-name">貝印 軽いフライパン 26cm</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B002GGRDSI?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=1d66dc5b888938530d1fe6a58c774a24&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://kai-group.com/fun/event/edgemuseum/history" target="_blank" rel="noopener">出典：貝印の会社沿革<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+        <li class="tk-card" data-link-name="home-hario">
+          <p class="tk-say">「コーヒーの「V60」、Vの形で60度だから V60 なんですよ。」</p>
+          <p class="tk-name">HARIO V60 コーヒーフィルター</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B0CZ3HJ1SY?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=88e0c9305294bb395d67b98374802579&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://global.hario.com/sp_v60series.html" target="_blank" rel="noopener">出典：HARIO の公式ページ（英語）<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+        <li class="tk-card" data-link-name="home-knorr">
+          <p class="tk-say">「見た目はふつうのコーンスープなのに、たんぱく質はカップスープの約7倍だそうですよ。」</p>
+          <p class="tk-name">クノール たんぱく質がしっかり摂れるスープ</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B092QXFHV9?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=f5788be4f0bf5ff2cb8e903539c0ff98&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://www.ajinomoto.co.jp/knorr_protein_soup/" target="_blank" rel="noopener">出典：味の素のページ（コーンクリームどうしの比較）<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+        <li class="tk-card" data-link-name="home-claude-book">
+          <p class="tk-say">「AIの「Claude」だけで、256ページの本が1冊出ているんですよ。」</p>
+          <p class="tk-name">Claude AI活用 最強の教科書</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/4297159554?tag=yuceo-22" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://gihyo.jp/book/2026/978-4-297-15955-9" target="_blank" rel="noopener">出典：技術評論社のページ<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+        <li class="tk-card" data-link-name="home-ronten">
+          <p class="tk-say">「毎年出ている本で、今回が10冊目。最初の章は、ロボットなどを動かすAIの話だそうですよ。」</p>
+          <p class="tk-name">BCGが読む経営の論点2027</p>
+          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/429612806X?tag=yuceo-22" target="_blank" rel="sponsored noopener">Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://www.bcg.com/ja-jp/press/6november2026-management-issues-read-by-bcg-2027" target="_blank" rel="noopener">出典：BCGの発表<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
+        </li>
+      </ul>
+      </details>
+      <p class="tb-disclaimer">私が使った感想ではなく、話のネタとして選びました。一言のもとは、それぞれの出典です。</p>
+    </div>
+  </section>
+
   <!-- ② 今日の1枚：1日1つ・全員同じ。指でさわると色がつく。文字は js/today_card_view.js、線画は js/paint_view.js が入れる -->
   <section class="scene alt" id="today-scene" aria-labelledby="today-h">
     <div class="inner">
@@ -265,39 +319,6 @@
     </div>
   </section>
 
-  <!-- ⑨の2 話せる商品（Amazonアソシエイト）。使っていない物も入るので、道具箱（使っている物だけ）とは分ける。
-       値段・順位・星・商品の写真は載せない。「おすすめ」「使っている」と書かない。一言には出典を付ける。css/talk_items.css -->
-  <section class="scene" id="talk-items" aria-labelledby="talk-items-title">
-    <div class="inner toolbox-inner">
-      <p class="kicker">買い物の前に</p>
-      <h2 id="talk-items-title"><span class="nowrap-unit">この商品、</span><span class="nowrap-unit">話のネタになります。</span></h2>
-      <p class="tb-pr-notice"><span class="tb-pr" aria-hidden="true">PR</span><span>この区画には広告（PR）を含みます。Amazonのアソシエイトとして、Yuは適格販売により収入を得ています。</span></p>
-      <ul class="tk-list">
-        <li class="tk-card">
-          <p class="tk-say">「松屋をつくった人、もとは中華料理屋さん。吉野家の牛丼に衝撃を受けて、通ってメモを取っていたそうですよ。」</p>
-          <p class="tk-name">松屋 牛めしの具</p>
-          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B01MUPEWSP?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=30995ef229b515bb006ba3218ef05ef1&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener"><span class="tb-pr">PR</span>&nbsp;Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://www.tbs.co.jp/konosa/archive/202101121/" target="_blank" rel="noopener">出典：TBSの番組ページ<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
-        </li>
-        <li class="tk-card">
-          <p class="tk-say">「見た目はふつうのコーンスープなのに、たんぱく質はカップスープの約7倍だそうですよ。」</p>
-          <p class="tk-name">クノール たんぱく質がしっかり摂れるスープ</p>
-          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/B092QXFHV9?th=1&amp;linkCode=ll2&amp;tag=yuceo-22&amp;linkId=f5788be4f0bf5ff2cb8e903539c0ff98&amp;ref_=as_li_ss_tl" target="_blank" rel="sponsored noopener"><span class="tb-pr">PR</span>&nbsp;Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://www.ajinomoto.co.jp/knorr_protein_soup/" target="_blank" rel="noopener">出典：味の素のページ（コーンクリームどうしの比較）<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
-        </li>
-        <li class="tk-card">
-          <p class="tk-say">「AIの「Claude」だけで、256ページの本が1冊出ているんですよ。」</p>
-          <p class="tk-name">Claude AI活用 最強の教科書</p>
-          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/4297159554?tag=yuceo-22" target="_blank" rel="sponsored noopener"><span class="tb-pr">PR</span>&nbsp;Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://gihyo.jp/book/2026/978-4-297-15955-9" target="_blank" rel="noopener">出典：技術評論社のページ<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
-        </li>
-        <li class="tk-card">
-          <p class="tk-say">「毎年出ている本で、今回が10冊目。最初の章は、ロボットなどを動かすAIの話だそうですよ。」</p>
-          <p class="tk-name">BCGが読む経営の論点2027</p>
-          <p class="tk-foot"><a class="tb-btn" href="https://www.amazon.co.jp/dp/429612806X?tag=yuceo-22" target="_blank" rel="sponsored noopener"><span class="tb-pr">PR</span>&nbsp;Amazonで見る<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a><a class="tk-src" href="https://www.bcg.com/ja-jp/press/6november2026-management-issues-read-by-bcg-2027" target="_blank" rel="noopener">出典：BCGの発表<span class="ext" aria-hidden="true"> ↗</span><span class="screen-reader-only">（新しいタブで開きます）</span></a></p>
-        </li>
-      </ul>
-      <p class="tb-disclaimer">私が使った感想ではなく、話のネタとして選びました。一言のもとは、それぞれの出典です。</p>
-    </div>
-  </section>
-
   <!-- ⑩ 締めくくり。お問い合わせは同じサイトの contact.html（フォームのURLは js/site_config.js の CONTACT_FORM_URL） -->
   <section class="scene alt end" aria-labelledby="end-title">
     <div class="inner">
@@ -365,6 +386,7 @@
 <script src="js/toolbox_link.js" defer></script>
 <script src="js/toolbox_view.js" defer></script>
 <script src="js/home_launch.js" defer></script>
+<script src="js/talk_items.js" defer></script>
 <script src="js/scroll_reveal.js" defer></script>
 <script src="js/showcase_zoom.js" defer></script>
 <script src="js/bar_current.js" defer></script>

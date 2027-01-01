@@ -10,3 +10,9 @@
 .tk-foot .tb-btn{max-width:none}
 .tk-src{display:inline-flex;align-items:center;min-height:var(--tap);font-size:var(--fs-foot);color:var(--text-2)}
 @media (min-width:760px){.tk-list{grid-template-columns:1fr 1fr}}
+/* 最初の1つは一言を大きく。ボタンは塗って、押す所だとすぐ分かるようにする */
+#talk-items .inner > .tk-list{grid-template-columns:1fr}
+#talk-items .inner > .tk-list .tk-say{font-size:var(--fs-title3);line-height:1.5}
+.tk-foot .tb-btn{min-height:50px;border-color:#ffd640;border-radius:26px;background:#ffd640;color:#1d1714;font-weight:var(--fw-head)}
+.tk-more{margin-top:var(--sp-3);text-align:left}
+.tk-more summary{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:var(--fw-head);cursor:pointer}

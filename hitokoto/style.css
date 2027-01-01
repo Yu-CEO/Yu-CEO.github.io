@@ -33,16 +33,23 @@ dialog h2{font-size:20px;font-weight:900;line-height:1.35;margin:0;padding-right
 @media(prefers-reduced-motion:no-preference){main{scroll-behavior:smooth}}
 
 /* 公開ページだけの分 */
-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 header{flex:none;width:100%;max-width:640px;margin:0 auto;padding:4px 12px 0;display:flex;align-items:center;justify-content:space-between}
 header h1{font-size:18px;font-weight:900}#info{min-height:44px;padding:0 4px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .top h2{font-size:17px;font-weight:700;line-height:1.35;margin:0}#list h2{font-size:24px;font-weight:900;line-height:1.35;margin:0}
 #want{background:#fff;color:#1d1714;font-size:18px;font-weight:900}#want:disabled{display:block;opacity:.7}#want[hidden]{display:none}
 footer:has(#want:not([hidden])){grid-template-columns:1fr 1fr}
 #body p{margin:10px 0 0}#body p a{display:inline-block}
+/* 商品の一言（PR） */
+.pr{display:inline-block;padding:0 7px;border:2px solid #fff;border-radius:6px;font-size:13px;line-height:1.5}
+.ad{margin:0;padding-top:10px;border-top:1px solid #ffffff40;font-size:12px;line-height:1.5}
+#play[hidden],#buy[hidden]{display:none}
+#buy{display:grid;place-content:center;text-align:center;min-height:54px;border-radius:27px;background:#ffd640;color:#1d1714;font-size:18px;font-weight:900;line-height:1.2;text-decoration:none}#buy small{font-size:11px;font-weight:700}
+footer:has(#buy:not([hidden])){grid-template-columns:2fr 1fr}
 
 .hatsuyume{--c:#27496d}
 .fukubukuro{--c:#8f5a10}
 .nisa{--c:#1f6b4a}
 .kokuren{--c:#1f4a86}
+#shop{--c:#7a2e0e}
+nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 #take{--c:#22303f}
